@@ -1,0 +1,623 @@
+/* Estilos do site.
+   Isolada: todo seletor começa com .novo e nada aqui importa global.css.
+   Só cores de src/lib/novo-palette.ts (conferido em tests/novo-css.test.ts). */
+
+.novo {
+  --cream: #EFE6D4;
+  --mist: #A9BEC6;
+  --petrol-light: #6F8E96;
+  --petrol: #3F5B63;
+  --petrol-deep: #2C4651;
+  --ink: #223644;
+  --kraft: #C9AD86;
+  --brown: #8A6A4A;
+  --white: #FFFDF8;
+  --paper: #F4EDE0;
+  --latte: #DCD7C9;
+  --cocoa: #4A302A;
+  --choco: #3B2620;
+  --coffee: #24150F;
+
+  /* tamanhos de texto: o título das seções é um só; os pequenos vão de 1 (etiqueta) a 5 (abertura de texto) */
+  --t-title: clamp(2.9rem, 8vw, 7.5rem);
+  --t-1: .75rem;
+  --t-2: .85rem;
+  --t-3: .95rem;
+  --t-4: clamp(1.05rem, 1.3vw, 1.3rem);
+  --t-5: clamp(1.1rem, 1.5vw, 1.5rem);
+
+  /* cantos: linha, bloco, cartão, moldura (pílula = 999px, círculo = 50%) */
+  --r-1: 10px;
+  --r-2: 16px;
+  --r-3: 24px;
+  --r-4: 32px;
+
+  /* sombras: pousado, solto, flutuando; em azul no céu, em café na pausa */
+  --sh-1: 0 1px 3px rgb(34 54 68 / .1), 0 10px 20px -10px rgb(34 54 68 / .4);
+  --sh-2: 0 2px 6px rgb(34 54 68 / .08), 0 22px 40px -20px rgb(34 54 68 / .5);
+  --sh-3: 0 2px 10px rgb(34 54 68 / .06), 0 40px 80px -36px rgb(34 54 68 / .5);
+  --shc-1: 0 1px 3px rgb(59 38 32 / .14), 0 10px 20px -10px rgb(59 38 32 / .45);
+  --shc-2: 0 2px 6px rgb(59 38 32 / .08), 0 22px 40px -20px rgb(59 38 32 / .5);
+  --shc-3: 0 2px 10px rgb(59 38 32 / .08), 0 40px 80px -36px rgb(59 38 32 / .55);
+
+  /* movimento: resposta, passagem, cena; chegar, atravessar, saltar */
+  --d-1: .18s;
+  --d-2: .35s;
+  --d-3: .7s;
+  --e-out: cubic-bezier(.2, .7, .1, 1);
+  --e-io: cubic-bezier(.6, 0, .2, 1);
+  --e-pop: cubic-bezier(.34, 1.5, .5, 1);
+
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --text: 'Inter Variable', system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 72px);
+
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.novo *,
+.novo *::before,
+.novo *::after {
+  box-sizing: border-box;
+}
+
+.novo ::selection {
+  background: var(--petrol);
+  color: var(--cream);
+}
+
+.novo a {
+  color: var(--petrol);
+  text-underline-offset: 0.2em;
+}
+
+.novo :focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .novo { --t-title: min(clamp(2.6rem, 14vw, 5rem), 15.2vw); }
+}
+
+/* ───────── Acessibilidade (painel em PainelAcesso.astro) ───────── */
+
+/* só para leitor de tela */
+.novo .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* atalho do teclado: só aparece com foco */
+.novo .pular {
+  position: fixed;
+  z-index: 100;
+  left: var(--gutter);
+  top: 12px;
+  padding: 16px 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font: 600 1rem/1 var(--text);
+  text-decoration: none;
+  outline-color: var(--cream);
+  outline-offset: -6px;
+}
+
+.novo .pular:not(:focus) {
+  translate: 0 -200%;
+}
+
+.novo #conteudo:focus {
+  outline: none;
+}
+
+/* troca de idioma: o conteúdo espera escondido até voltar ao ponto em que a pessoa estava */
+.novo #conteudo,
+.novo .rt-cobot { transition: opacity .25s ease; }
+.novo.volta #conteudo,
+.novo.volta .rt-cobot { opacity: 0; transition: none; }
+
+/* nível do café (src/lib/nivel.ts): caneca vazia e, por cima, a camada do café */
+.novo .nv { aspect-ratio: 1; }
+.novo .nv > img { position: absolute; inset: 0; width: 100%; height: 100%; rotate: none; }
+.novo .nv > .nv-c {
+  transform-origin: 48.67% 49.81%;
+  transform: translate(calc(var(--nt, 0) * .74%), calc(var(--nt, 0) * .4%)) scale(var(--n, 1));
+}
+.novo .nv--corte { aspect-ratio: 1100 / 895; }
+.novo .nv--corte > .nv-c {
+  transform-origin: 38.01% 47.09%;
+  transform: translate(calc(var(--nt, 0) * 1.36%), calc(var(--nt, 0) * .89%)) scale(var(--n, 1));
+}
+
+/* tamanho do texto: todas as medidas em rem acompanham */
+.novo[data-text='1'] { font-size: 1.2rem; }
+.novo[data-text='2'] { font-size: 1.36rem; }
+
+/* alto contraste: fundo liso, sem vidro nem grão, e os tons médios viram os mais escuros da paleta */
+.novo.hc {
+  --petrol: #2C4651;
+  --petrol-light: #3F5B63;
+  --petrol-deep: #223644;
+  --brown: #223644;
+}
+
+.novo.hc .novo-grain,
+.novo.hc .novo-gradient,
+.novo.hc [data-ceu]::after,
+.novo.hc .rt-frags { display: none; }
+.novo.hc .rt-nav nav,
+.novo.hc .rt-nav__name,
+.novo.hc .pp-nav__name,
+.novo.hc .pp-nav__back,
+.novo.hc .pf { background: var(--cream); backdrop-filter: none; box-shadow: 0 0 0 2px var(--ink); }
+.novo.hc p a,
+.novo.hc h2 a,
+.novo.hc h3 a,
+.novo.hc .rt-grey,
+.novo.hc .ob-live,
+.novo.hc .pl-h span { color: var(--ink); }
+.novo.hc :focus-visible { outline-width: 4px; }
+
+/* menos movimento pedido no painel: vale também para o que é só CSS */
+.novo.calm *,
+.novo.calm *::before,
+.novo.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Tipografia: Bricolage em caixa normal, 800, -0.03em; cargo leve e grande; texto em Inter. */
+.novo .novo-name {
+  margin: 0;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.4rem, 12vw, 11rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 96;
+  text-wrap: balance;
+}
+
+.novo .novo-role {
+  margin: 0.35em 0 0;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: clamp(1.6rem, 4.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--petrol);
+}
+
+.novo .novo-h2 {
+  margin: 0 0 0.4em;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.novo .novo-body {
+  max-width: 62ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Grão de papel: ruído SVG em ladrilho, deslocado em passos (vivo). */
+.novo .novo-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.13  0 0 0 0 0.21  0 0 0 0 0.27  0 0 0 1.1 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+  animation: novo-grain 0.9s steps(6) infinite;
+}
+
+@keyframes novo-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novo .novo-grain {
+    animation: none;
+  }
+}
+
+/* Degradê de nuvens de chuva: versão parada em CSS por baixo, canvas WebGL por cima quando vivo. */
+.novo .novo-gradient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 78% 30%, var(--sky-b, var(--mist)) 0%, transparent 70%),
+    radial-gradient(70% 60% at 30% 100%, var(--sky-c, var(--petrol)) 0%, transparent 75%),
+    radial-gradient(55% 45% at 90% 95%, var(--petrol-light) 0%, transparent 70%),
+    linear-gradient(180deg, var(--sky-a, var(--cream)) 0%, var(--sky-a, var(--cream)) 35%, var(--sky-b, var(--mist)) 75%, var(--petrol-light) 100%);
+}
+
+.novo .novo-gradient__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease-out;
+}
+
+.novo .novo-gradient[data-mode='live'] .novo-gradient__canvas {
+  opacity: 1;
+}
+
+/* ───────── Telas de toque: menos peso por quadro e nenhuma emenda com as barras do navegador ───────── */
+@media (hover: none) and (pointer: coarse) {
+  /* o céu tem sempre a altura da tela cheia: a barra do Safari entra e sai sem redesenhar nada */
+  .novo [data-ceu] .novo-gradient { height: 100lvh; bottom: auto; }
+  /* nas bordas ele chega à cor da página, a mesma que o Safari pinta atrás das barras */
+  /* a conta é pela tela baixa (svh), com a barra aberta: dali até o fim da tela alta já é tudo a cor da página */
+  .novo [data-ceu]::before { content: ''; position: absolute; inset: 0 0 auto; height: 100lvh; z-index: 1; background: linear-gradient(var(--page, var(--cream)), transparent 12svh, transparent 66svh, var(--page, var(--cream)) 97svh); }
+  .novo body { background: var(--page, var(--cream)); }
+  .novo.hc [data-ceu]::before { display: none; }
+  /* o grão some antes das barras (a borda dele aparecia como uma linha) e sem mistura de cor, que refazia a tela inteira a cada quadro */
+  .novo .novo-grain { animation: none; inset: 0 0 auto; height: 100svh; mix-blend-mode: normal;
+    -webkit-mask-image: linear-gradient(transparent, #000 12svh, #000 72svh, transparent 97svh); mask-image: linear-gradient(transparent, #000 12svh, #000 72svh, transparent 97svh); }
+  /* desfoque atrás do menu era refeito a cada quadro, porque o céu se move por baixo */
+  .novo body .rt-nav nav, .novo body .rt-nav__name, .novo body .pp-nav__name, .novo body .pp-nav__back, .novo body .pf {
+    backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .novo body .rt-nav nav, .novo body .pf { background: color-mix(in srgb, var(--cream) 92%, transparent); }
+}
+
+/* ───────── A pasta: navbar clássica e folhas que sobem, cada uma com sua aba ───────── */
+
+.novo {
+  --nav-h: 72px;
+  --tab-h: 30px;
+  scroll-padding-top: var(--nav-h);
+}
+
+.novo body {
+  margin: 0;
+}
+
+.novo.novo-menu-open {
+  overflow: hidden;
+}
+
+/* Tons: cada folha, sua aba e a navbar quando está sobre ela. */
+.novo [data-tone='cream'] { background-color: var(--cream); color: var(--ink); }
+.novo [data-tone='kraft'] { background-color: var(--kraft); color: var(--ink); }
+.novo [data-tone='mist'] { background-color: var(--mist); color: var(--ink); }
+.novo [data-tone='petrol'] { background-color: var(--petrol); color: var(--cream); }
+.novo [data-tone='petrolDeep'] { background-color: var(--petrol-deep); color: var(--cream); }
+
+/* Navbar: sem fundo próprio; as cores seguem a folha que está embaixo dela. */
+.novo .novo-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  background-color: transparent;
+  transition: color 0.2s ease-out;
+}
+
+.novo .novo-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.novo .novo-nav__gr {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+  transform-origin: 50% 85%;
+  transition: transform 0.45s cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+
+/* Como o ícone do app na versão antiga: inclina para o lado com um pequeno salto. */
+.novo .novo-nav__gr:hover,
+.novo .novo-nav__gr:focus-visible {
+  transform: rotate(-10deg) translateY(-2px);
+}
+
+.novo .novo-nav__gr:active {
+  transform: rotate(-10deg) translateY(0) scale(0.96);
+  transition-duration: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novo .novo-nav__gr,
+  .novo .novo-nav__gr:hover,
+  .novo .novo-nav__gr:active {
+    transform: none;
+    transition: none;
+  }
+}
+
+.novo .novo-nav .novo-nav__gr {
+  color: var(--cream);
+}
+
+.novo .novo-nav__links {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 32px);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.novo .novo-nav__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+.novo .novo-nav__links a:hover,
+.novo .novo-nav__links a[aria-current='true']:not(.novo-nav__cta) {
+  text-decoration: underline;
+}
+
+.novo .novo-nav .novo-nav__cta {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--petrol);
+  color: var(--cream);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+/* Sobre folhas escuras, GR e Contato invertem para continuar visíveis. */
+.novo .novo-nav[data-tone='petrol'] .novo-nav__gr,
+.novo .novo-nav[data-tone='petrolDeep'] .novo-nav__gr,
+.novo .novo-nav[data-tone='petrol'] .novo-nav__cta,
+.novo .novo-nav[data-tone='petrolDeep'] .novo-nav__cta {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.novo .novo-nav[data-over='start'] {
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.novo .novo-nav .novo-nav__cta--mobile,
+.novo .novo-nav .novo-nav__menu {
+  display: none;
+}
+
+.novo .novo-nav__menu,
+.novo .novo-menu__close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  position: relative;
+}
+
+.novo .novo-nav__menu span,
+.novo .novo-nav__menu span::before,
+.novo .novo-nav__menu span::after,
+.novo .novo-menu__close span::before,
+.novo .novo-menu__close span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.novo .novo-nav__menu span {
+  top: 50%;
+  margin-top: -1px;
+}
+
+.novo .novo-nav__menu span::before { top: -6px; left: 0; margin-left: 0; }
+.novo .novo-nav__menu span::after { top: 6px; left: 0; margin-left: 0; }
+
+.novo .novo-menu__close span::before,
+.novo .novo-menu__close span::after {
+  top: 50%;
+  margin-top: -1px;
+}
+
+.novo .novo-menu__close span::before { transform: rotate(45deg); }
+.novo .novo-menu__close span::after { transform: rotate(-45deg); }
+
+/* Menu em tela cheia (celular) */
+.novo .novo-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  visibility: hidden;
+  opacity: 0;
+  padding: 14px var(--gutter) 40px;
+  background: var(--petrol-deep);
+  color: var(--cream);
+  transition: opacity 0.2s ease-out, visibility 0s linear 0.2s;
+}
+
+.novo .novo-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s ease-out, visibility 0s;
+}
+
+.novo .novo-menu__close {
+  display: block;
+  margin-left: auto;
+}
+
+.novo .novo-menu__list {
+  margin: 8vh 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.novo .novo-menu__list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  color: var(--cream);
+  text-decoration: none;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 11vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid rgba(239, 230, 212, 0.18);
+}
+
+.novo .novo-menu__list a[aria-current='true'] span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
+.novo .novo-menu__code {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+
+.novo .novo-menu :focus-visible,
+.novo .novo-nav :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* As folhas: cada uma gruda no topo e a seguinte sobe por cima, mostrando a própria aba. */
+.novo .novo-layer {
+  position: sticky;
+  top: var(--stick, 0px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + clamp(24px, 5vh, 64px)) var(--gutter) clamp(48px, 10vh, 120px);
+  border-radius: 0 18px 0 0;
+  box-shadow: 0 -10px 28px rgba(34, 54, 68, 0.18);
+}
+
+.novo .novo-layer:first-child {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.novo .novo-layer__tab {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--tab-h) * -1);
+  height: var(--tab-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: 12px 12px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 -6px 14px rgba(34, 54, 68, 0.12);
+}
+
+.novo .novo-layer__code {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+/* Aba Início */
+.novo .novo-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  padding: calc(var(--nav-h) + clamp(24px, 7vh, 90px)) var(--gutter);
+  isolation: isolate;
+}
+
+.novo .novo-start__text {
+  position: relative;
+}
+
+.novo .novo-start .novo-role {
+  color: var(--ink);
+}
+
+@media (max-width: 759px) {
+  .novo {
+    --nav-h: 64px;
+  }
+
+  .novo .novo-nav__links {
+    display: none;
+  }
+
+  .novo .novo-nav .novo-nav__cta--mobile {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0 16px;
+    font-size: 0.875rem;
+  }
+
+  .novo .novo-nav .novo-nav__menu {
+    display: block;
+  }
+
+  .novo .novo-nav__gr {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 479px) {
+  .novo .novo-layer__code {
+    display: none;
+  }
+}

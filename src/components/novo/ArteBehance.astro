@@ -1,0 +1,46 @@
+---
+import { novo } from '../../i18n/novo';
+const { tx } = novo(Astro.currentLocale);
+// Botão do Behance: dinâmico, mas discreto.
+// Sobe na tela uma vez, enche de creme por onde o cursor entra, acompanha o cursor de leve e afunda ao clicar.
+---
+
+<a class="bh" data-bh href="https://www.behance.net/ribestudio" target="_blank" rel="noopener">
+  <span class="bh-b" data-bh-b>
+    <span class="bh-clip" aria-hidden="true"><i data-bh-fill></i></span>
+    <span class="bh-w">{tx('Dá uma olhada no meu Behance', 'Take a look at my Behance')}</span>
+  </span>
+</a>
+
+<script>
+  import { gsap } from 'gsap';
+  const a = document.querySelector<HTMLAnchorElement>('[data-bh]');
+  if (a && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const b = a.querySelector<HTMLElement>('[data-bh-b]')!, fill = a.querySelector<HTMLElement>('[data-bh-fill]')!;
+    const to = (vars: gsap.TweenVars) => gsap.to(b, { duration: .5, ease: 'power3.out', overwrite: 'auto', ...vars });
+    const pour = (on: boolean, x?: number, y?: number) => { const r = a.getBoundingClientRect(), px = x === undefined ? r.width / 2 : x - r.left, py = y === undefined ? r.height / 2 : y - r.top;
+      a.classList.toggle('is-in', on); gsap.set(fill, { left: px, top: py }); gsap.to(fill, { scale: on ? (r.width * 2.1) / 20 : 0, duration: on ? .6 : .4, ease: on ? 'power2.out' : 'power2.in', overwrite: 'auto' }); };
+
+    a.addEventListener('pointerenter', (e) => { pour(true, e.clientX, e.clientY); });
+    a.addEventListener('pointermove', (e) => { const r = a.getBoundingClientRect(); to({ x: (e.clientX - r.left - r.width / 2) * .05, y: (e.clientY - r.top - r.height / 2) * .16 }); });
+    a.addEventListener('pointerleave', (e) => { pour(false, e.clientX, e.clientY); to({ x: 0, y: 0, scale: 1 }); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) pour(true); });
+    a.addEventListener('blur', () => pour(false));
+    a.addEventListener('pointerdown', () => to({ scale: .96, duration: .15 }));
+    for (const ev of ['pointerup', 'pointercancel']) a.addEventListener(ev, () => to({ scale: 1, duration: .3 }));
+
+    const enter = (wait: number) => { gsap.killTweensOf(b); gsap.fromTo(b, { x: 0, y: 110, scale: 1 }, { y: 0, duration: .8, delay: wait, ease: 'power3.out' }); };
+    if (a.closest('[data-ag-room]')) document.addEventListener('arte:on', () => enter(.5)); else enter(.9);
+  }
+</script>
+
+<style>
+  a.bh.bh { position: absolute; z-index: 4; right: 24px; bottom: 24px; color: var(--paper); font: 600 var(--t-3)/1 var(--text); text-decoration: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  .bh-b { position: relative; display: block; border-radius: 999px; background: var(--choco); box-shadow: var(--shc-1); will-change: transform; }
+  .bh-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+  .bh-clip i { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--paper); transform: scale(0); }
+  .bh-w { position: relative; display: flex; gap: .27em; align-items: center; min-height: 54px; padding: 0 26px; white-space: nowrap; transition: color var(--d-1) var(--e-out); }
+  .bh.is-in .bh-w { color: var(--choco); }
+  a.bh.bh:focus-visible { outline: 3px solid var(--choco); outline-offset: 4px; border-radius: 999px; }
+  @media (max-width: 760px) { a.bh.bh { right: 14px; bottom: 16px; font-size: .92rem; } .bh-w { min-height: 50px; padding: 0 20px; } }
+</style>

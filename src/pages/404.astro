@@ -1,0 +1,197 @@
+---
+// Página 404.
+// O endereço errado cai na caneca, o Cobot não acha e devolve as cinco seções, com a física e as pílulas de Ferramentas.
+import Novo from '../layouts/Novo.astro';
+import GradientCanvas from '../components/novo/GradientCanvas.astro';
+import CeuHora from '../components/novo/CeuHora.astro';
+import Marca from '../components/novo/Marca.astro';
+const home = '/', cafe = '/#cafe';
+// só as cinco seções. `tone` são as cores de Ferramentas; `to`, onde a pílula pousa
+const links: [string, string, number, string][] = [['Projetos', '#projetos', 0, 'l'], ['Experiência', '#experiencia', 1, 'r'], ['Café', cafe, 3, 'm'], ['Sobre', '#sobre', 2, 'l'], ['Contato', '#contato', 0, 'r']];
+const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
+---
+<Novo title="Página não encontrada · Giovanna Reis" site>
+  <div class="sky" data-ceu aria-hidden="true"><GradientCanvas /></div>
+  <CeuHora />
+  <header class="top"><a href={home} aria-label="Giovanna Reis"><Marca /></a></header>
+  <main data-nf id="conteudo" tabindex="-1">
+    <div class="say">
+      <h1 aria-label="Página não encontrada">{['Página', 'não', 'encontrada'].map((w, i) => <>{i > 0 && ' '}<span class="w" aria-hidden="true"><span data-w>{w}</span></span></>)}</h1>
+      <p class="en" lang="en" data-late>Page not found</p>
+      <a class="go" href={home} data-late data-go>Voltar ao início</a>
+    </div>
+    <nav aria-label="Caminhos do site"><ul data-pile>{links.map(([t, h, c, to]) => <li data-tone={c} data-to={to}><a href={h.startsWith('#') ? home + h : h} class="p" draggable="false"><i></i><span>{t}</span></a></li>)}</ul></nav>
+    <p class="big" data-big aria-hidden="true"><span class="n" data-n>4</span><span class="zero" data-zero><span class="mug" data-mug>{faces.map((f) => <img src={`/images/cobot/cobot-${f}.webp`} alt="" width="900" height="760" data-face={f} class:list={[{ on: f === 'surpreso' }]} />)}</span></span><span class="n" data-n>4</span></p>
+    <span class="addr" data-addr aria-hidden="true"></span>
+  </main>
+</Novo>
+
+<style is:global>
+  .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .sky::after { content: ''; position: absolute; inset: 0; background: var(--sky-veil, var(--cream)); opacity: var(--sky-o, .52); }
+  .top { position: absolute; z-index: 4; left: 0; top: 0; height: var(--nav-h); display: flex; align-items: center; padding: 0 var(--gutter); }
+  .top a { display: grid; width: 52px; height: 52px; }
+  [data-nf] { --fs: min(30vw, 56svh); position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px; padding-top: clamp(72px, 11svh, 120px); color: var(--ink); overflow: hidden; }
+  .say { position: relative; z-index: 3; display: grid; justify-items: center; padding: 0 var(--gutter); text-align: center; }
+  .say h1 { margin: 0; font: 800 clamp(2.3rem, 5.4vw, 5.2rem)/1 var(--display); letter-spacing: -.035em; }
+  .say .w { display: inline-block; overflow: hidden; padding: .06em .04em .2em 0; margin-bottom: -.2em; vertical-align: top; } .say .w > span { display: inline-block; }
+  .en { margin: 14px 0 22px; font: 500 var(--t-4)/1.4 var(--text); }
+  .novo .go { display: inline-grid; place-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--cream); font: 600 var(--t-3)/1 var(--text); text-decoration: none; transition: background-color var(--d-1) var(--e-out); }
+  .novo .go:hover { background: var(--petrol); }
+  [data-nf] a:focus-visible, .top a:focus-visible { outline: 3px solid var(--petrol); outline-offset: 4px; }
+  /* os números e a caneca pisam na mesma linha, a borda de baixo da tela; o conjunto fica no eixo do título e o vão até cada 4 é igual, contando a asa */
+  .big { position: relative; z-index: 1; margin: 0 0 calc(var(--fs) * -.14); font: 800 var(--fs)/.95 var(--display); letter-spacing: 0; white-space: nowrap; user-select: none; }
+  .n { display: inline-block; transform-origin: 50% 80%; }
+  .zero { position: relative; display: inline-block; width: 1.06em; height: .7em; }
+  .mug { position: absolute; left: .07em; bottom: -.035em; width: .92em; aspect-ratio: 900 / 760; transform-origin: 38% 94%; }
+  .mug img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; } .mug img.on { opacity: 1; }
+  [data-pile] { position: relative; z-index: 2; margin: 0; padding: 0 var(--gutter); list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  /* a mesma pílula de Ferramentas: luz e sombra por dentro e a lateral um tom abaixo, que o script mantém virada para o chão */
+  [data-pile] li { font: 600 clamp(1.08rem, 1.55vw, 1.5rem)/1.1 var(--text); white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  [data-pile] [data-tone='0'] { --bg: var(--ink); --fg: var(--cream); } [data-pile] [data-tone='1'] { --bg: var(--petrol); --fg: var(--white); }
+  [data-pile] [data-tone='2'] { --bg: #8DAAB5; --fg: var(--ink); } [data-pile] [data-tone='3'] { --bg: var(--white); --fg: var(--ink); }
+  .novo .p { position: relative; display: block; border-radius: 999px; color: var(--fg); text-decoration: none; }
+  .p > * { display: block; border-radius: 999px; pointer-events: none; }
+  .p > span { position: relative; padding: .62em 1em; background: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / 0) 70%) var(--bg); box-shadow: inset 0 .4em .55em -.3em rgb(255 255 255 / .3), inset 0 -.5em .7em -.3em rgb(20 35 45 / .2); }
+  .p > i { position: absolute; inset: 0; transform: translateY(4px); background: color-mix(in srgb, var(--bg) 84%, #14232d); box-shadow: 0 .15em .5em rgb(34 54 68 / .16), 0 .5em 1.3em rgb(34 54 68 / .16); }
+  /* com a física ligada, a lista vira camada sobre a cena */
+  .fis nav { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .fis [data-pile] { display: block; padding: 0; }
+  .fis [data-pile] li { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; pointer-events: auto; }
+  .fis [data-pile] li.on { visibility: visible; }
+  .fis .zero { cursor: pointer; }
+  .addr { position: absolute; z-index: 2; left: 0; top: 0; padding: 15px 22px; border-radius: 999px; background: var(--coffee); color: var(--cream); font: 600 1.12rem/1 var(--text); white-space: nowrap; visibility: hidden; pointer-events: none; }
+  @media (max-width: 700px) { [data-nf] { --fs: min(42vw, 50svh); } .addr { font-size: var(--t-3); } .say h1 { font-size: clamp(2.1rem, 11vw, 3rem); } }
+  @media (max-height: 539px) { [data-nf] { --fs: 40svh; gap: 14px; } }
+  @media (max-height: 640px) { [data-nf] { padding-top: 22px; } .en { margin: 6px 0 12px; } .say h1 { font-size: 2rem; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import type MatterNS from 'matter-js';
+  import { cafeWipe } from '../lib/cafe-wipe';
+  import { pegar, type Ponto } from '../lib/pegar';
+  const root = document.querySelector<HTMLElement>('[data-nf]')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-pile] li')], nums = [...root.querySelectorAll<HTMLElement>('[data-n]')];
+  const mug = $('[data-mug]'), zero = $('[data-zero]'), addr = $('[data-addr]'), big = $('[data-big]');
+  const imgs = [...mug.querySelectorAll<HTMLElement>('[data-face]')];
+  // uma página só para os dois idiomas (o servidor entrega o mesmo arquivo): em inglês, o texto troca antes de a cena começar
+  let en = location.pathname.startsWith('/en/');
+  try { en ||= localStorage.getItem('gr-lang') === 'en'; } catch { /* sem armazenamento */ }
+  if (en) {
+    document.documentElement.lang = 'en'; document.title = 'Page not found · Giovanna Reis';
+    $('h1').setAttribute('aria-label', 'Page not found');
+    ['Page', 'not', 'found'].forEach((w, i) => { root.querySelectorAll('[data-w]')[i].textContent = w; });
+    const other = $('.en'); other.lang = 'pt-BR'; other.textContent = 'Página não encontrada';
+    $('.go').textContent = 'Back to home';
+    ['Projects', 'Experience', 'Coffee', 'About', 'Contact'].forEach((t, i) => { items[i].querySelector('span')!.textContent = t; });
+    root.querySelector('nav')!.setAttribute('aria-label', 'Ways around the site');
+    document.querySelectorAll<HTMLAnchorElement>('.top a, .go, .p').forEach((a) => { a.href = `/en${a.getAttribute('href')}`; });
+  }
+  const face = (f: string) => imgs.forEach((i) => i.classList.toggle('on', i.dataset.face === f));
+
+  // tela muito baixa (celular deitado) ou movimento reduzido: a cena fica parada, com os caminhos em linha
+  if (matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)').matches) {
+    root.classList.add('fis');
+    // soltar uma pílula arrastada não é clicar nela: este ouvinte vem antes do café
+    let dragged = false;
+    items.forEach((li) => li.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopImmediatePropagation(); dragged = false; } }, true));
+    root.querySelectorAll<HTMLAnchorElement>('.p, .go').forEach(cafeWipe);
+
+    let path = location.pathname;
+    try { path = decodeURI(path); } catch { /* endereço mal formado: fica como veio */ }
+    const max = innerWidth < 700 ? 24 : 40;
+    addr.textContent = path.length > max ? `${path.slice(0, max - 1)}…` : path;
+
+    const gulp = () => gsap.timeline().to(mug, { scaleY: .86, scaleX: 1.09, duration: .13, ease: 'power2.out' }).to(mug, { scaleY: 1, scaleX: 1, duration: .8, ease: 'elastic.out(1, .45)' });
+    gsap.set('[data-w]', { yPercent: 125 }); gsap.set('[data-late]', { opacity: 0 }); gsap.set([...nums, mug], { opacity: 0 });
+
+    Promise.all([import('matter-js'), document.fonts.ready]).then(([mod]) => {
+      const M: typeof MatterNS = mod.default, engine = M.Engine.create({ enableSleeping: true }); engine.gravity.y = 1.15;
+      const use = items, sides = use.map((li) => li.querySelector<HTMLElement>('i')!);
+      const size = use.map((li) => [li.offsetWidth, li.offsetHeight]);
+      const bodies = size.map(([w, h]) => M.Bodies.rectangle(-900, 0, w, h, { chamfer: { radius: h / 2 - 1 }, restitution: .34, friction: .3, frictionAir: .009, density: .0016 }));
+      let fixed: MatterNS.Body[] = [], mouth = { x: 0, y: 0 }, live = 0, lands: Record<string, number> = {};
+
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      const build = () => {
+        if (fixed.length) M.Composite.remove(engine.world, fixed);
+        const R = root.getBoundingClientRect(), W = R.width, H = R.height, o = { isStatic: true, friction: .4, restitution: .2 };
+        const fs = parseFloat(getComputedStyle(big).fontSize); ctx.font = `800 ${fs}px ${getComputedStyle(big).fontFamily}`;
+        const cap = ctx.measureText('4').actualBoundingBoxAscent, base = zero.offsetTop + big.offsetTop + zero.offsetHeight;
+        const poly = (x: number, w: number, pts: number[][]) => { const v = pts.map(([a, b]) => ({ x: x + a * w, y: base - cap + b * cap })), c = M.Vertices.centre(v as MatterNS.Vector[]); return M.Bodies.fromVertices(c.x, c.y, [v as MatterNS.Vector[]], o); };
+        const zx = big.offsetLeft + zero.offsetLeft, mw = fs * .92, mh = mw * 760 / 900, cx = zx + fs * .42;
+        mouth = { x: cx, y: base - mh * .8 };
+        fixed = [
+          M.Bodies.rectangle(W / 2, Math.min(base, H - 4) + 60, W * 3, 120, o), M.Bodies.rectangle(-60, H / 2, 120, H * 6, o), M.Bodies.rectangle(W + 60, H / 2, 120, H * 6, o),
+          ...nums.map((n) => poly(big.offsetLeft + n.offsetLeft, n.offsetWidth, [[.36, 0], [.84, 0], [.98, .58], [.98, .82], [.84, 1], [.5, 1], [.03, .82], [.03, .6]])),
+          M.Bodies.rectangle(cx, base - mh * .43, mw * .73, mh * .86, { ...o, chamfer: { radius: mw * .08 } }),
+          // o vão entre os números e a caneca é fechado, para nenhuma pílula sumir ali
+          M.Bodies.rectangle(cx + fs * .33, base - cap * .39, fs * .66, cap * .78, o), M.Bodies.rectangle(cx - fs * .33, base - cap * .5, fs * .5, cap, o),
+        ];
+        lands = { l: big.offsetLeft + nums[0].offsetLeft + nums[0].offsetWidth * .56, m: cx, r: big.offsetLeft + nums[1].offsetLeft + nums[1].offsetWidth * .56 };
+        M.Composite.add(engine.world, fixed); bodies.forEach((b) => M.Sleeping.set(b, false));
+      };
+      build();
+
+      let last = 0, acc = 0;
+      const zoom = use.map(() => ({ z: 0 }));
+      gsap.ticker.add((t) => {
+        acc = Math.min(acc + (t - last) * 1000, 50); last = t;
+        while (acc >= 1000 / 60) { for (let i = 0; i < live; i++) { const b = bodies[i]; if (!b.isSleeping) M.Body.setAngularVelocity(b, b.angularVelocity * .97 - Math.sin(b.angle) * .009); }   // peso embaixo: a pílula se endireita e o nome fica legível
+          M.Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
+        for (let i = 0; i < live; i++) { const b = bodies[i]; if (b.position.y > root.offsetHeight + 300) M.Body.setPosition(b, { x: root.offsetWidth / 2, y: -80 });
+          use[i].style.transform = `translate(${b.position.x - size[i][0] / 2}px,${b.position.y - size[i][1] / 2}px) rotate(${b.angle}rad) scale(${zoom[i].z})`;
+          sides[i].style.transform = `translate(${(4 * Math.sin(b.angle)).toFixed(2)}px,${(4 * Math.cos(b.angle)).toFixed(2)}px)`; }
+      });
+
+      // o Cobot devolve os caminhos, um por um; enquanto sobem, atravessam a caneca e os números
+      const pop = (i: number) => {
+        const b = bodies[i], dx = lands[use[i].dataset.to!] - mouth.x, side = Math.sign(dx) || 1;
+        b.collisionFilter.mask = 0; M.Body.setPosition(b, mouth); M.Body.setAngle(b, side * .3);
+        M.Composite.add(engine.world, b); live = i + 1; use[i].classList.add('on');
+        // sobe pequena e cai no lugar dela: dois caminhos em cada 4 e o Café na borda da caneca
+        const up = Math.min(12, Math.sqrt(mouth.y) * .55);
+        M.Body.setVelocity(b, { x: dx / (up * 5) , y: -up }); M.Body.setAngularVelocity(b, side * .02);
+        gsap.to(zoom[i], { z: 1, duration: .4, ease: 'back.out(1.5)' });
+        gsap.delayedCall(.36, () => { b.collisionFilter.mask = -1; });
+        gsap.fromTo(mug, { scaleY: .93, scaleX: 1.04 }, { scaleY: 1, scaleX: 1, duration: .3, ease: 'power2.out', overwrite: true });
+      };
+
+      const aw = addr.offsetWidth, ax = mouth.x - aw / 2, ay = Math.max(mouth.y - innerHeight * .34, 90);
+      const tl = gsap.timeline({ delay: .1 });
+      tl.set(addr, { x: ax, y: ay, scale: .6, opacity: 0, visibility: 'visible' })
+        .fromTo([nums[0], mug, nums[1]], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .9, stagger: .06, ease: 'expo.out' }, 0)
+        // o endereço pedido cai na caneca
+        .to(addr, { opacity: 1, scale: 1, duration: .5, ease: 'expo.out' }, .55).call(() => face('olhando-cima'), [], .6)
+        .to(addr, { y: mouth.y - 24, scaleX: .12, scaleY: .3, duration: .5, ease: 'power3.in' }, 1.6).set(addr, { visibility: 'hidden' }).call(() => { face('piscando'); gulp(); }, [], 2.1)
+        .call(() => face('surpreso'), [], 2.6)
+        .to('[data-w]', { yPercent: 0, duration: .9, stagger: .07, ease: 'expo.out' }, 2.6).to('[data-late]', { opacity: 1, duration: .6, stagger: .1 }, 2.95)
+        .addLabel('pop', 3.3);
+      use.forEach((_, i) => tl.call(pop, [i], `pop+=${(i * .16).toFixed(2)}`));
+      tl.call(() => { face('feliz'); ready = true; blink(); }, [], '+=.5');
+
+      let ready = false;
+      const blink = () => { gsap.delayedCall(2.6 + Math.random() * 2.6, () => { if (!busy) { face('piscando'); gsap.delayedCall(.16, () => { if (!busy) face('feliz'); }); } blink(); }); };
+      let busy = false;
+      // tocar na caneca: ela pula e a pilha vai junto
+      zero.addEventListener('click', () => {
+        if (!ready || busy) return; busy = true; face('surpreso');
+        gsap.timeline({ onComplete: () => { busy = false; face('feliz'); } }).to(mug, { scaleY: .86, scaleX: 1.08, duration: .12 }).to(mug, { y: -46, scaleY: 1.04, scaleX: .98, duration: .26, ease: 'power2.out' }).to(mug, { y: 0, duration: .24, ease: 'power2.in' })
+          .call(() => bodies.forEach((b) => { M.Sleeping.set(b, false); M.Body.setVelocity(b, { x: (Math.random() - .5) * 7, y: -7 - Math.random() * 5 }); M.Body.setAngularVelocity(b, (Math.random() - .5) * .12); }))
+          .to(mug, { scaleY: .88, scaleX: 1.08, duration: .1 }).to(mug, { scaleY: 1, scaleX: 1, duration: .7, ease: 'elastic.out(1, .45)' });
+      });
+      // com o mouse ou com o dedo, dá para pegar uma pílula e jogar
+      use.forEach((li, i) => {
+        const b = bodies[i], at = (v: Ponto) => { const r = root.getBoundingClientRect(); return { x: v.clientX - r.left, y: v.clientY - r.top }; };
+        let c: ReturnType<typeof M.Constraint.create> | null = null, s = { x: 0, y: 0 };
+        li.addEventListener('pointerdown', () => { dragged = false; });
+        pegar(li, { livre: true, pode: () => !c,
+          pega: (e) => { s = at(e); M.Sleeping.set(b, false); c = M.Constraint.create({ pointA: s, bodyB: b, pointB: { x: s.x - b.position.x, y: s.y - b.position.y }, stiffness: .14, damping: .12, length: 0 }); M.Composite.add(engine.world, c); },
+          move: (e) => { const p = at(e); if (Math.hypot(p.x - s.x, p.y - s.y) > 6) dragged = true; if (c) c.pointA = p; M.Sleeping.set(b, false); },
+          solta: () => { if (c) M.Composite.remove(engine.world, c); c = null; const q = b.speed; if (q > 26) M.Body.setVelocity(b, { x: b.velocity.x * 26 / q, y: b.velocity.y * 26 / q }); } });
+      });
+      let w = innerWidth; addEventListener('resize', () => { build(); if (innerWidth !== w) { w = innerWidth; bodies.forEach((b, i) => { if (i < live && b.position.x > w - 40) M.Body.setPosition(b, { x: w / 2, y: 60 }); }); } });
+    });
+  }
+</script>

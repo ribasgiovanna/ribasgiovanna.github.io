@@ -1,0 +1,109 @@
+---
+// Layout do site.
+// Só duas fontes: Bricolage e Inter.
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/inter/standard.css';
+import '../styles/novo.css';
+import Grain from '../components/novo/Grain.astro';
+import PainelAcesso from '../components/novo/PainelAcesso.astro';
+import { novo, otherPath } from '../i18n/novo';
+import { palette } from '../lib/novo-palette';
+
+interface Props {
+  title?: string;
+  /** texto do Google e do link compartilhado; sem ele a página sai sem cartão */
+  description?: string;
+  /** cartão em public/images/compartilhar/<nome>-<idioma>.jpg (1200×630) */
+  card?: string;
+  /** página do site (não rascunho): atalho para o conteúdo, painel de acessibilidade e par de idioma. Precisa de id="conteudo" no <main>. */
+  site?: boolean;
+}
+const { title = 'Giovanna Reis', description, card = 'inicio', site = false } = Astro.props;
+const { lang, tx } = novo(Astro.currentLocale);
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(`/images/compartilhar/${card}-${lang}.jpg`, Astro.site);
+const pair = site && !/404/.test(Astro.url.pathname) ? otherPath(Astro.url.pathname) : undefined;
+---
+
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'pt-BR'} class="novo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {Astro.url.pathname.startsWith('/404') && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <link rel="icon" href="/images/icone/gr.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/images/icone/gr-180.png" />
+    <meta name="theme-color" content={palette.cream} />
+    {description && (
+      <>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Giovanna Reis" />
+        <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {pair && <link rel="alternate" hreflang={lang === 'en' ? 'pt-BR' : 'en'} href={new URL(pair, Astro.site)} />}
+    {site && <script is:inline>
+      // Preferências de acessibilidade antes da primeira pintura.
+      (function () {
+        var d = document.documentElement, g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var t = g('gr-text'), hc = g('gr-hc');
+        if (t === '1' || t === '2') d.dataset.text = t;
+        if (hc === '1' || (hc === null && matchMedia('(prefers-contrast: more)').matches)) d.classList.add('hc');
+        // troca de idioma: o conteúdo só aparece já no ponto em que a pessoa estava (PainelAcesso)
+        try { if (sessionStorage.getItem('gr-volta')) { document.documentElement.classList.add('volta'); setTimeout(function () { document.documentElement.classList.remove('volta'); }, 3000); } } catch (e) {}
+        if (g('gr-calm') !== '1') return;
+        d.classList.add('calm');
+        // "menos movimento": todo script do site pergunta ao navegador, então a resposta muda aqui
+        var mm = window.matchMedia.bind(window);
+        window.matchMedia = function (q) {
+          return mm(String(q).replace(/\(prefers-reduced-motion:\s*reduce\)/g, '(min-width: 0px)').replace(/\(prefers-reduced-motion:\s*no-preference\)/g, '(max-width: 0px)'));
+        };
+      })();
+    </script>}
+    {Astro.url.pathname === '/' && <script is:inline>
+      // A página inicial em português leva quem não tem português no navegador para /en/,
+      // a não ser que a pessoa já tenha escolhido o idioma no menu. Robôs de busca nunca são desviados.
+      (function () {
+        if (/bot|crawl|spider|slurp|lighthouse|preview|whatsapp|facebookexternalhit/i.test(navigator.userAgent)) return;
+        var chosen = null;
+        try { chosen = localStorage.getItem('gr-lang'); } catch (e) {}
+        if (chosen) return;
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        if (!langs.some(function (l) { return /^pt(-|_|$)/i.test(l); })) location.replace('/en/' + location.search + location.hash);
+      })();
+    </script>}
+  </head>
+  <body>
+    {site && <a class="pular" href="#conteudo">{tx('Pular para o conteúdo', 'Skip to content')}</a>}
+    <slot />
+    {site && <PainelAcesso />}
+    <Grain />
+    <script>
+      // Rolagem com inércia.
+      // Sem ela, a roda do mouse no Windows anda em degraus e todo efeito ligado à rolagem "pula".
+      import Lenis from 'lenis';
+      import 'lenis/dist/lenis.css';
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      gsap.registerPlugin(ScrollTrigger);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
+        (window as unknown as { __lenis: Lenis }).__lenis = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+    </script>
+  </body>
+</html>

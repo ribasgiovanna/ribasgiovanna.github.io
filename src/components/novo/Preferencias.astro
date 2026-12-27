@@ -1,0 +1,41 @@
+---
+// Idioma, som e acessibilidade, na barra do topo de todas as páginas. O painel é o PainelAcesso.
+import { novo, otherPath } from '../../i18n/novo';
+const { lang, tx } = novo(Astro.currentLocale);
+const other = lang === 'en' ? 'pt' : 'en';
+---
+<div class="pf">
+  <a class="pf-b" href={otherPath(Astro.url.pathname)} hreflang={other === 'pt' ? 'pt-BR' : 'en'} lang={other === 'pt' ? 'pt-BR' : 'en'} data-lang={other} aria-label={other === 'pt' ? 'PT, ver em português' : 'EN, view in English'}>{other.toUpperCase()}</a>
+  <button type="button" class="pf-b pf-som" data-som aria-pressed="true" aria-label={tx('Som', 'Sound')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><g class="pf-on"><path d="M15.5 9a4.2 4.2 0 0 1 0 6" /><path d="M18 6.5a7.8 7.8 0 0 1 0 11" /></g><path class="pf-off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+  </button>
+  <button type="button" class="pf-b" data-pa-open aria-haspopup="dialog" aria-label={tx('Acessibilidade', 'Accessibility')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" /><path d="M4.5 8.6c2.6.8 5 1.2 7.5 1.2s4.9-.4 7.5-1.2M12 9.8v4.6M12 14.4l-3 6.6M12 14.4l3 6.6" /></svg>
+  </button>
+</div>
+
+<style>
+  .pf { display: flex; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--cream) 78%, transparent); backdrop-filter: blur(10px); }
+  :global(.novo) .pf .pf-b { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; font: 600 var(--t-3)/1 var(--text); text-decoration: none; transition: background-color var(--d-1) var(--e-out); }
+  :global(.novo) .pf .pf-b:hover { background: color-mix(in srgb, var(--mist) 55%, transparent); }
+  svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  svg circle { fill: currentColor; stroke: none; }
+  @media (max-width: 359px) { :global(.novo) .pf .pf-b { width: 40px; } }
+  .pf-on, .pf-off { transition: opacity var(--d-1) var(--e-out); }
+  .pf-som[aria-pressed='true'] .pf-off, .pf-som[aria-pressed='false'] .pf-on { opacity: 0; }
+</style>
+
+<script>
+  import { harp, onSound, setSound, soundOn } from '../../lib/som';
+  const b = document.querySelector<HTMLButtonElement>('[data-som]')!;
+  onSound((on) => b.setAttribute('aria-pressed', String(on)));
+  b.addEventListener('click', () => { setSound(!soundOn()); harp(); });
+  // mouse: todo clique soa. Toque: só no que é clicável. Teclado: nunca (detail 0).
+  // Objetos do café e toca-discos têm o som deles.
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element, touch = (e as PointerEvent).pointerType !== 'mouse';
+    if (!e.detail || t.closest('[data-som], [data-o], [data-som-proprio]')) return;
+    if (touch && !t.closest('a[href], button, summary, input, select, label')) return;
+    harp();
+  }, true);
+</script>

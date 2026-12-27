@@ -1,0 +1,425 @@
+---
+// Ferramentas (só tecnologia): a tampa do Cobot treme, levanta e as ferramentas saltam de dentro e se empilham no papel.
+// Três distâncias: atrás do Cobot (menores e mais apagadas), no plano dele e à frente (maiores, passam diante da caneca).
+// Física com matter-js, carregado só quando a seção chega perto. Sem JS ou com movimento reduzido: lista comum.
+import { skillsCopy } from '../../data/skills';
+import { novo } from '../../i18n/novo';
+const { lang } = novo(Astro.currentLocale);
+const groups = skillsCopy[lang].folders.slice(0, 4);                       // a pasta "Habilidades" não é tecnologia
+const items = groups.flatMap((g, gi) => g.items.map((t) => ({ t, gi })));
+---
+
+<section class="ft" data-ft>
+  <div class="ft-paper"></div>
+  <div class="ft-head">
+    <h2 class="ft-title"><span>{skillsCopy[lang].title}</span></h2>
+    <div class="ft-groups">
+      {groups.map((g, i) => <button type="button" data-g={i} aria-pressed="false"><i data-tone={i}></i>{g.label}</button>)}
+    </div>
+  </div>
+  <button type="button" class="ft-mug" aria-label="Cobot">
+    <img class="ft-sh" src="/images/marcas/cobot-sombra.webp" alt="" />
+    <img src="/images/marcas/cobot.webp" alt="" width="1073" height="902" draggable="false" />
+    {['piscando', 'surpreso', 'apaixonado', 'olhando-cima'].map((f) => <img class="ft-face" data-look={f} data-src={`/images/cobot/cobot-${f}.webp`} alt="" draggable="false" />)}
+    <img class="ft-lid" src="/images/marcas/tampa.webp" draggable="false" alt="" width="798" height="284" />
+  </button>
+  <ul class="ft-pile">
+    {items.map((x, i) => <li data-tone={x.gi} data-layer={[1, 2, 0][i % 3]}><i></i><span>{x.t}</span></li>)}
+  </ul>
+  <div class="ft-ground" aria-hidden="true">{items.map(() => <i></i>)}<i class="ft-ground__mug"></i></div>
+</section>
+
+<style>
+  .ft { position: relative; min-height: 100svh; overflow-x: clip; overflow-y: visible; /* na vertical nada é cortado: a sombra da última fileira passa da divisa */ background: #c9d4d3; color: var(--ink); padding: 12vh var(--gutter) 60px; }
+  .ft-paper { position: absolute; inset: 0; background: url('/images/marcas/papel-cinza.webp') 0 0 / 620px; opacity: .42; }
+  .ft-head { position: relative; z-index: 6; pointer-events: none; }   /* a tampa salta por trás das palavras */
+  .ft-head button { pointer-events: auto; }
+  .ft-title { margin: 0; overflow: hidden; padding: .04em .06em .16em 0; font: 800 var(--t-title)/1 var(--display); letter-spacing: -.035em; }
+  .ft-title span { display: inline-block; }
+  .ft-groups { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 6px; }
+  .ft-groups button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t-4)/1 var(--text); cursor: pointer; transition: opacity var(--d-1) var(--e-out); }
+  .ft-groups i { width: 14px; height: 14px; border-radius: 50%; transition: scale var(--d-2) var(--e-pop); }
+  .ft-groups button:hover i, .ft-groups .on i { scale: 1.45; }
+  .ft-groups:has(.on) button:not(.on) { opacity: .6; }
+  [data-tone='0'] { --c: var(--ink); --fg: var(--cream); }
+  [data-tone='1'] { --c: var(--petrol); --fg: var(--white); }
+  [data-tone='2'] { --c: #8DAAB5; --fg: var(--ink); }
+  [data-tone='3'] { --c: var(--white); --fg: var(--ink); }
+  [data-tone] { --bg: var(--c); }
+  .ft-groups i { background: var(--bg); }
+  .ft-mug { position: relative; display: block; width: clamp(150px, 21vw, 320px); margin: 26vh auto 30px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-4); }
+  .ft-mug img { display: block; width: 100%; height: auto; }
+  .ft-mug .ft-lid { position: absolute; left: 1.5%; top: -11.5%; width: 74.4%; }
+  /* os rostos são as poses do Cobot (só a tela muda), recortadas por dentro da tela */
+  .ft-mug .ft-face { position: absolute; left: -.79%; top: -1.07%; width: 101.58%; height: 102.01%; max-width: none; opacity: 0; clip-path: inset(46.5% 40.5% 28% 15% round 7%); }
+  .ft-mug .ft-face.on { opacity: 1; }
+  .ft-pile { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .ft-pile li { position: relative; --fs: clamp(1.02rem, 1.55vw, 1.5rem); font: 600 var(--fs)/1.1 var(--text); white-space: nowrap; user-select: none; transition: opacity var(--d-1) var(--e-out); }
+  /* volume macio: luz e sombra se desmancham dentro da pílula, e a lateral é só um tom abaixo; o script vira a lateral para o chão em qualquer ângulo */
+  .ft-pile li > * { display: block; border-radius: 999px; pointer-events: none; }
+  .ft-pile li > span { position: relative; padding: .62em 1em; color: var(--fg); background: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / 0) 70%) var(--bg); box-shadow: inset 0 .4em .55em -.3em rgb(255 255 255 / .3), inset 0 -.5em .7em -.3em rgb(20 35 45 / .2); }
+  .ft-pile li > i { position: absolute; inset: 0; transform: translateY(5px); background: color-mix(in srgb, var(--bg) 84%, #14232d); box-shadow: 0 .15em .5em rgb(34 54 68 / .16), 0 .5em 1.3em rgb(34 54 68 / .16); }
+  .ft-pile li.off { opacity: .22; }
+  .ft.is-live { height: 100svh; min-height: 640px; padding-bottom: 0; }
+  .ft.is-live .ft-mug { position: absolute; left: 50%; bottom: var(--floor, 80px); --mw: clamp(150px, 21vw, 320px); margin: 0 0 0 calc(var(--mw) * -.42); z-index: 2; transform-origin: 50% 100%; cursor: grab; user-select: none; }
+  .ft.is-live .ft-mug.held { z-index: 5; cursor: grabbing; }
+  .ft.is-live .ft-mug.air { z-index: 5; }
+  .ft-mug .ft-sh { display: none; }
+  .ft.is-live .ft-mug .ft-sh { display: block; position: absolute; z-index: -1; left: -15.6%; top: -12.6%; width: 131.25%; max-width: none; opacity: .28; }
+  .ft.is-live .ft-pile { position: static; }
+  .ft.is-live .ft-pile li { position: absolute; left: 0; top: 0; opacity: 0; cursor: grab; will-change: transform; z-index: 3; touch-action: pan-y; }
+  .ft.is-live .ft-pile li > i { will-change: transform; }
+  .ft.is-live .ft-pile li[data-layer='0'] { z-index: 1; font-size: calc(var(--fs) * .94); --bg: color-mix(in srgb, var(--c) 80%, #b7c6c7); }
+  .ft.is-live .ft-pile li[data-layer='2'] { z-index: 4; font-size: calc(var(--fs) * 1.08); }
+  .ft-ground { display: none; pointer-events: none; }
+  .ft.is-live .ft-ground { display: block; }
+  .ft-ground i { position: absolute; left: 0; top: 0; width: 100px; height: 20px; margin: -10px 0 0 -50px; opacity: 0; will-change: transform, opacity; background: radial-gradient(closest-side, rgb(24 40 51 / .4), rgb(24 40 51 / .16) 50%, transparent); }
+  .ft.is-live .ft-pile li.in { opacity: 1; }
+  .ft.is-live .ft-pile li.in.off { opacity: .22; }
+  @media (max-width: 600px) {
+    .ft-pile li { --fs: .92rem; } .ft-pile li > span { padding: .58em .86em; }
+    .ft.is-live .ft-pile li[data-layer='0'] { font-size: .88rem; }
+    .ft.is-live .ft-pile li[data-layer='2'] { font-size: .97rem; }
+  }
+  .ft.is-live .ft-pile li:active { cursor: grabbing; }
+
+  /* teste: nuvens do site por trás (ver MarcasXicara) */
+  :global(.has-sky) .ft { background: transparent; }
+  :global(.has-sky) .ft-paper { display: none; }  /* a textura deixava uma linha reta na emenda com as outras seções */
+  :global(.has-sky) .ft-groups i { box-shadow: 0 0 0 2px rgb(239 230 212 / .75); }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import type MatterNS from 'matter-js';
+  import { pegar, type Ponto } from '../../lib/pegar';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.querySelector<HTMLElement>('[data-ft]')!;
+  const pills = [...root.querySelectorAll<HTMLElement>('.ft-pile li')];
+  const btns = [...root.querySelectorAll<HTMLButtonElement>('.ft-groups button')];
+  const mug = root.querySelector<HTMLElement>('.ft-mug')!, lid = root.querySelector<HTMLElement>('.ft-lid')!, title = root.querySelector('.ft-title span')!;
+  let hop: ((g: number) => void) | null = null, pinned = -1;
+  const pick = (g: number) => {
+    btns.forEach((b, i) => { b.classList.toggle('on', i === g); });
+    pills.forEach((p) => p.classList.toggle('off', g >= 0 && p.dataset.tone !== String(g)));
+  };
+  btns.forEach((b, i) => {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { pick(i); hop?.(i); } });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(pinned); });
+    b.addEventListener('click', () => { pinned = pinned === i ? -1 : i; btns.forEach((x, k) => x.setAttribute('aria-pressed', String(k === pinned))); pick(pinned); if (pinned >= 0) hop?.(i); });
+  });
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    root.classList.add('is-live'); gsap.set(mug, { x: 0 });      // o GSAP lê a posição uma vez, antes do deslocamento do cursor
+    const ac = new AbortController(), on = { signal: ac.signal };
+    let M: typeof MatterNS, engine: MatterNS.Engine, bodies: MatterNS.Body[] = [], fixed: MatterNS.Body[] = [], size: [number, number][] = [];
+    let raf = 0, last = 0, acc = 0, seen = false, dead = false, opened = false;
+    const box = () => ({ w: root.clientWidth, h: root.clientHeight, m: { x: mug.offsetLeft, y: mug.offsetTop, w: mug.offsetWidth, h: mug.offsetHeight } });
+    const mouth = () => { const b = box(); return { x: b.m.x + b.m.w * .387, y: b.m.y - b.m.h * .02, w: b.m.w * .5 }; };
+
+    // três distâncias: cada uma tem o próprio chão (mais longe = mais alto na tela) e só esbarra nas da mesma distância
+    // tela estreita: ao lado da caneca só as 4 mais curtas; as mais largas ficam na frente, onde há a largura toda
+    if (root.clientWidth < 700) [...pills].sort((a, b) => a.textContent!.length - b.textContent!.length).forEach((p, i) => { p.dataset.layer = i < 4 ? '1' : i < pills.length * .6 ? '0' : '2'; });
+    const layer = pills.map((p) => Number(p.dataset.layer)), CAT = [2, 4, 8], THICK = [2.5, 3, 4], DRIFT = [-7, 5, 26], SLIDE = [.05, 0, .09];
+    const sides = pills.map((p) => p.querySelector('i')!), grounds = [...root.querySelectorAll<HTMLElement>('.ft-ground i')], mugGround = grounds.pop()!;
+    const zoom = pills.map(() => ({ z: 1 })), age = pills.map(() => 0), goal = pills.map(() => 0), tilt = pills.map(() => 9), tier = pills.map(() => 0), flying = pills.map(() => false), loose = pills.map(() => (Math.random() - .5) * 15);
+    let floors = [0, 0, 0], slide = 0, look = 0, mugX = 0;
+    // no ar só o chão segura; perto do próprio lugar volta a esbarrar nas outras (assim nenhuma pousa em cima do nome da outra)
+    const only = (l: number) => ({ category: CAT[l], mask: CAT[l], group: 0 }), hard = (l: number) => ({ category: CAT[l] | 32, mask: CAT[l], group: 0 });
+    const fly = (i: number) => { flying[i] = true; age[i] = 0; bodies[i].collisionFilter = { category: CAT[layer[i]], mask: 32, group: 0 }; };
+    let rows = [1, 1, 1];
+    // keep: sorteia lugares novos sem mexer nos chãos (senão a caneca mudaria de altura no meio do salto)
+    const plan = (keep = false) => {
+      if (!keep) {      // o arranjo mais baixo de vários sorteios
+        let best = Infinity, won: (() => void) | null = null;
+        for (let k = 0; k < 24; k++) {
+          deal(false); const tall = rows.reduce((s, r, l) => s + r * high[l], 0);
+          if (tall < best) { best = tall; const g = [...goal], t = [...tier], o = [...loose], r = rows; won = () => { g.forEach((v, i) => { goal[i] = v; tier[i] = t[i]; loose[i] = o[i]; }); rows = r; }; }
+        }
+        won?.(); return;
+      }
+      const g0 = [...goal], t0 = [...tier];
+      for (let k = 0; k < 14; k++) { if (deal(keep)) return; }
+      g0.forEach((g, i) => { goal[i] = g; tier[i] = t0[i]; });
+    };
+    const deal = (keep: boolean) => {
+      // quantas fileiras cada distância precisa; os chãos se afastam o bastante para nenhum nome ficar tapado
+      const w = root.clientWidth, tiers = [1, 1, 1];
+      const { m } = box();
+      [0, 1, 2].forEach((l) => {
+        const segs = l === 2 ? [[10, w - 10]] : [[10, m.x + (l ? -6 : tuck)], [m.x + m.w + (l ? 6 : -10), w - 10]];
+        const bins = segs.map(([a, b]) => ({ a, b, rows: [] as number[][], used: [] as number[] }));
+        gsap.utils.shuffle(pills.map((_, i) => i).filter((i) => layer[i] === l)).forEach((i) => {
+          const pw = size[i][0] + 8;
+          let best = bins[0], row = -1;
+          for (let k = 0; row < 0 && k < 9; k++) for (const b of [...bins].sort((x, y) => (y.b - y.a - (y.used[k] ?? 0)) - (x.b - x.a - (x.used[k] ?? 0)))) {
+            if (k < 8 && b.used[k] && b.used[k] + pw > b.b - b.a) continue;      // larga demais para o espaço: ocupa uma fileira sozinha
+            best = b; row = k; break;
+          }
+          (best.rows[row] ??= []).push(i); best.used[row] = (best.used[row] ?? 0) + pw;
+        });
+        bins.forEach((b) => b.rows.forEach((r, k) => { const gap = Math.max(0, b.b - b.a - b.used[k]) / r.length; let x = b.a; r.forEach((i) => { const pw = size[i][0] + 8; goal[i] = x + (pw + gap) / 2; tier[i] = k; x += pw + gap; }); }));
+        tiers[l] = Math.max(1, ...bins.map((b) => b.rows.length));
+        pills.forEach((_, i) => { if (layer[i] === l) loose[i] = (Math.random() - .5) * (tiers[l] > 1 ? 3 : 15); });
+      });
+      if (keep) return tiers.every((t, l) => t <= rows[l]);
+      rows = tiers;
+      return true;
+    };
+    // os chãos, e a altura que falta para a pilha nunca cobrir a lista de grupos (tela pequena ou texto aumentado)
+    const head = root.querySelector<HTMLElement>('.ft-head')!;
+    let high = [0, 0, 0];
+    let base = '';
+    const natural = () => `${root.clientWidth} ${root.clientHeight} ${pills[0].offsetHeight} ${head.offsetHeight}`;
+    const fit = () => {
+      root.style.minHeight = ''; base = natural(); size.forEach(([, ph], i) => { high[layer[i]] = ph; }); plan();
+      const level = () => {
+        const h = root.clientHeight, air = Math.min(16, Math.max(2, (h - 660) * .06)), f2 = h - 30, f1 = f2 - rows[2] * high[2] - air, f0 = f1 - rows[1] * high[1] - air;
+        floors = [f0, f1, f2]; root.style.setProperty('--floor', `${Math.round(h - f1)}px`);
+        return head.offsetTop + head.offsetHeight + 36 - Math.min(f0 - rows[0] * high[0], f1 - mug.offsetHeight * 1.15);
+      };
+      const lack = level(); if (lack > 0) { root.style.minHeight = `${Math.ceil(root.clientHeight + lack + 28)}px`; level(); }
+    };
+    const measure = () => { size = pills.map((p) => [p.offsetWidth, p.offsetHeight]); };
+    // logo que a letra carrega, bem antes de a seção aparecer: a página não muda de altura no meio da leitura
+    const laid = document.fonts.ready.then(() => { if (dead) return; measure(); const h = root.clientHeight; fit(); if (root.clientHeight !== h) ScrollTrigger.refresh(); });
+    const walls = () => {
+      cup = box();
+      const { w, h, m } = box(), B = M.Bodies, o = { isStatic: true, friction: .7, restitution: .2 }, all = { category: 46, mask: 14, group: 0 };
+      if (fixed.length) M.Composite.remove(engine.world, fixed);
+      fixed = [...floors.map((y, l) => B.rectangle(w / 2, y + 100, w * 3, 200, { ...o, collisionFilter: hard(l) })),
+        B.rectangle(-91, h / 2, 200, h * 6, { ...o, collisionFilter: all }), B.rectangle(w + 91, h / 2, 200, h * 6, { ...o, collisionFilter: all }),
+        B.rectangle(m.x + m.w * .387, m.y + m.h * .57, m.w * .74, m.h * .84, { ...o, chamfer: { radius: m.w * .06 }, collisionFilter: only(1) }),    // corpo da caneca
+        B.rectangle(m.x + m.w * .87, m.y + m.h * .47, m.w * .22, m.h * .5, { ...o, chamfer: { radius: m.w * .1 }, collisionFilter: only(1) })];     // alça
+      M.Composite.add(engine.world, fixed);
+      shell = fixed.slice(-2).map((b) => ({ b, x: b.position.x, y: b.position.y })); planned = true;
+    };
+    // com a tampa fechada, um telhado invisível e liso em cima dela: nenhuma ferramenta fica parada na tampa
+    // quanto a fileira de trás pode entrar atrás da caneca; na tela estreita, nada (o nome sumiria)
+    const tuck = root.clientWidth < 700 ? -4 : 14, push = root.clientWidth < 700 ? .6 : .3;
+    let planned = false, shell: { b: MatterNS.Body; x: number; y: number }[] = [];
+    let cup = { w: 0, h: 1, m: { x: 0, y: 0, w: 1, h: 1 } }, held = -1;
+    let roof: MatterNS.Body | null = null, rise = 1, lift = { y0: 0, y1: 0 };
+    const cover = (yes: boolean) => {
+      if (roof) { M.Composite.remove(engine.world, roof); roof = null; }
+      if (!yes) return;
+      const { m } = box(), cx = m.x + m.w * .387, half = m.w * .43, top = m.y - m.h * .36, base = m.y + m.h * .14;
+      const v = [{ x: cx - half, y: base }, { x: cx, y: top }, { x: cx + half, y: base }], c = M.Vertices.centre(v as MatterNS.Vector[]);
+      roof = M.Bodies.fromVertices(c.x, c.y, [v as MatterNS.Vector[]], { isStatic: true, friction: 0, frictionStatic: 0, restitution: .1, collisionFilter: hard(1) });
+      // sobe de dentro da caneca, empurrando para os lados o que estiver em cima
+      const y1 = roof.position.y; rise = 0; M.Body.setPosition(roof, { x: roof.position.x, y: y1 + (base - top) }); lift = { y0: y1 + (base - top), y1 };
+      M.Composite.add(engine.world, roof);
+    };
+    // o que está perto anda mais que o que está longe, com o cursor e com a rolagem
+    // na rolagem as fileiras só se afastam: a da frente nunca sobe por cima dos nomes da do meio
+    const shift = (l: number) => [look * DRIFT[l], (l ? Math.max(0, slide) : Math.min(0, slide)) * SLIDE[l]];
+    // só escreve o que mudou: com tudo parado, o quadro não custa nada
+    const wrote = new WeakMap<HTMLElement, string>();
+    const put = (el: HTMLElement, tf: string) => { if (wrote.get(el) !== tf) { wrote.set(el, tf); el.style.transform = tf; } };
+    const paint = () => {
+      const H = cup.h; look += (mugX - look) * .07; slide = Math.max(-H, Math.min(H, st.start + H * .38 - st.scroll()));      // a rolagem que o ScrollTrigger já leu: medir aqui obrigaria o navegador a refazer a página
+      const { m } = cup;
+      // gira em torno do ponto em que foi pego (ou do pé, quando está pousado)
+      const t = c.r * Math.PI / 180, gx = c.gx - m.w / 2, gy = c.gy - m.h, up0 = Math.max(0, -c.y), k0 = Math.max(0, 1 - up0 / (H * .75));
+      mug.style.translate = `${(look * DRIFT[1] + c.x + gx - gx * Math.cos(t) + gy * Math.sin(t)).toFixed(1)}px ${(c.y + gy - gx * Math.sin(t) - gy * Math.cos(t)).toFixed(1)}px`;
+      mug.style.rotate = `${c.r.toFixed(2)}deg`; mug.style.scale = c.z.toFixed(3);
+      mugGround.style.transform = `translate(${(m.x + m.w * .42 + look * DRIFT[1] + c.x).toFixed(1)}px, ${(floors[1] - 3).toFixed(1)}px) scale(${(m.w * .0112 * (1.2 - k0 * .2)).toFixed(3)}, ${(m.w * .0062).toFixed(3)})`; mugGround.style.opacity = planned ? (k0 * k0 * .8).toFixed(3) : '0';
+      bodies.forEach((b, i) => {
+        if (!pills[i].classList.contains('in')) return;
+        const l = layer[i], [ox, oy] = shift(l), z = zoom[i].z, a = b.angle, x = b.position.x + ox, y = b.position.y + oy + loose[i];
+        put(pills[i], `translate(${(x - size[i][0] / 2).toFixed(1)}px, ${(y - size[i][1] / 2).toFixed(1)}px) rotate(${a.toFixed(3)}rad) scale(${z.toFixed(3)})`);
+        const d = THICK[l] * (1 + (z - 1) * 1.6), key = a + d;
+        if (Math.abs(key - tilt[i]) > .004) { tilt[i] = key; sides[i].style.transform = `translate(${(d * Math.sin(a)).toFixed(2)}px, ${(d * Math.cos(a)).toFixed(2)}px)`; }
+        // sombra no chão: encolhe e some quando a pílula está no alto
+        const up = Math.max(0, floors[l] - b.position.y - size[i][1] / 2), k = Math.max(0, 1 - up / 260), wide = Math.abs(Math.cos(a)) * size[i][0] + Math.abs(Math.sin(a)) * size[i][1];
+        put(grounds[i], `translate(${x.toFixed(1)}px, ${(floors[l] + oy + loose[i] + THICK[l] - 1).toFixed(1)}px) scale(${(wide * .0118 * (1.25 - k * .25)).toFixed(3)}, ${(.7 + l * .28).toFixed(2)})`);
+        grounds[i].style.opacity = pills[i].classList.contains('off') ? '.12' : (k * k * .85).toFixed(3);
+      });
+    };
+    const swell = (i: number, peak: number, up = .28, down = .6) => gsap.timeline({ overwrite: true }).to(zoom[i], { z: peak, duration: up, ease: 'power2.out' }).to(zoom[i], { z: 1, duration: down, ease: 'power2.inOut' });
+    // tudo pousado há meio segundo: a física descansa até alguém mexer
+    // (compara a posição de meio em meio segundo: um tremor que não sai do lugar não conta como movimento)
+    let quiet = 0, still = false, was: number[] = [];
+    const asleep = () => {
+      if (held >= 0 || c.held || c.air || c.moved || (roof && rise < 1) || bodies.some((b, i) => flying[i] || age[i] < 150 || b.speed > .5)) { quiet = 0; return still = false; }
+      if (!still && ++quiet % 60 === 0) {
+        const now = bodies.flatMap((b) => [b.position.x, b.position.y, b.angle * 40]);
+        still = was.length === now.length && now.every((v, k) => Math.abs(v - was[k]) < .4); was = now;
+      }
+      return still;
+    };
+    const loop = (now: number) => {
+      if (!seen || dead) { raf = 0; return; }
+      acc = Math.min(acc + now - (last || now), 50); last = now;
+      while (acc >= 8.33) { stir(); if (!asleep()) M.Engine.update(engine, 8.33); acc -= 8.33; }
+      paint(); raf = requestAnimationFrame(loop);
+    };
+    // o Cobot: pega, balança, solta e cai de volta no lugar; as ferramentas sentem o tranco
+    const c = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, z: 1, gx: 0, gy: 0, tx: 0, ty: 0, held: false, air: false, moved: false };
+    let ready = false, busy = false;
+    const lim = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+    const stir = () => {
+      const px = c.x, py = c.y;
+      if (c.held) {
+        c.vx = lim(c.vx + (c.tx - c.x) * .045 - c.vx * .32, -26, 26); c.vy = lim(c.vy + (c.ty - c.y) * .045 - c.vy * .32, -26, 26);
+      } else {
+        c.vx += -c.x * (c.air ? .0035 : .012) - c.vx * (c.air ? .09 : .2);
+        if (c.air) c.vy += .15;
+      }
+      c.x += c.vx; c.y += c.vy;
+      if (c.y >= 0) {
+        const hit = c.vy; c.y = 0; if (c.vy > 0) c.vy = 0;
+        if (c.air) land(hit);
+      }
+      if (!c.held && !c.air && Math.abs(c.x) < .1 && Math.abs(c.vx) < .05) c.x = c.vx = 0;
+      const lean = c.held ? lim(c.vx * 1.1, -15, 15) : c.air ? lim(c.vx * .7, -10, 10) : -look * 1.5;
+      c.vr += (lean - c.r) * .04 - c.vr * .16; c.r += c.vr;
+      c.z += ((c.held ? 1.07 : 1) - c.z) * .06;
+      if (!c.held && !c.air) { const { m } = cup; c.gx += (m.w / 2 - c.gx) * .1; c.gy += (m.h - c.gy) * .1; }
+      if (px !== c.x || py !== c.y || c.moved) { c.moved = px !== c.x || py !== c.y; shell.forEach((s) => (M.Body.setPosition as (b: MatterNS.Body, p: MatterNS.Vector, speed?: boolean) => void)(s.b, { x: s.x + c.x, y: s.y + c.y }, true)); }
+    };
+    // expressões: as poses que já existem do Cobot
+    const faces = [...root.querySelectorAll<HTMLImageElement>('.ft-face')];
+    let mood = '', until = 0;
+    const face = (f: string, ms = 0) => { mood = f; until = ms ? performance.now() + ms : Infinity; faces.forEach((e) => e.classList.toggle('on', e.dataset.look === f)); if (ms) gsap.delayedCall(ms / 1000 + .02, () => { if (performance.now() >= until) face(''); }); };
+    const wink = () => { if (dead) return; if (seen && !mood) face('piscando', 240); gsap.delayedCall(2.6 + Math.random() * 3.4, wink); };
+    gsap.delayedCall(3, wink);
+    const jolt = (power: number) => {
+      const s = mouth(), W = root.clientWidth; plan(true);
+      bodies.forEach((b, i) => {
+        if (!pills[i].classList.contains('in') || held === i) return;
+        if (b.position.x < 0 || b.position.x > W) M.Body.setPosition(b, { x: lim(b.position.x, 30, W - 30), y: b.position.y });
+        swell(i, 1 + [0, .06, .15][layer[i]] * power, .3, .7); fly(i);
+        const dx = b.position.x - s.x, k = Math.max(.35, 1 - Math.abs(dx) / W) * power; kick(b, Math.sign(dx) * k * 2.4, -9 * k);
+      });
+    };
+    const land = (v: number) => {
+      c.air = false; mug.classList.remove('air');
+      const p = lim(v / 13, .3, 1); jolt(p); c.vr += lim(c.vx * .12, -1.4, 1.4);
+      gsap.timeline().to(mug, { scaleY: 1 - .1 * p, scaleX: 1 + .06 * p, transformOrigin: '50% 100%', duration: .09, ease: 'power2.out' }).to(mug, { scaleY: 1, scaleX: 1, duration: .8, ease: 'elastic.out(1.1,.4)' });
+      if (!busy) gsap.timeline().to(lid, { y: -mug.offsetHeight * .2 * p, rotation: 5 * p, duration: .2, ease: 'power2.out' }).to(lid, { y: 0, rotation: 0, duration: .24, ease: 'power2.in' });
+      face('piscando', 420); gsap.delayedCall(.6, () => { if (!dead && !c.held && !c.air) cover(true); });
+    };
+    const wake = () => { if (!raf && seen && M) { last = 0; raf = requestAnimationFrame(loop); } };
+
+    // tampa: treme, salta, gira de leve e volta a pousar
+    const pop = (air: number) => gsap.timeline()
+      .to(lid, { rotation: 3, y: -4, duration: .06, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 0)
+      .to(mug, { scaleY: .95, scaleX: 1.03, transformOrigin: '50% 100%', duration: .16, ease: 'power2.out' }, .34)
+      .to(mug, { scaleY: 1, scaleX: 1, duration: .7, ease: 'elastic.out(1.1,.4)' }, .5)
+      .to(lid, { y: () => -mug.offsetHeight * .95, x: () => mug.offsetWidth * .2, rotation: 17, duration: .45, ease: 'expo.out' }, .5)
+      .to(lid, { rotation: -6, x: () => mug.offsetWidth * .05, y: '+=16', duration: air, ease: 'sine.inOut' }, .95)
+      .to(lid, { x: 0, y: 0, rotation: 0, duration: .4, ease: 'power3.in' }, .95 + air)
+      .to(mug, { scaleY: .97, duration: .07, yoyo: true, repeat: 1 }, 1.33 + air);
+
+    const shoot = (i: number) => {
+      const s = mouth(), b = bodies[i];
+      M.Body.setPosition(b, { x: s.x + (Math.random() - .5) * s.w * .4, y: s.y - size[i][1] }); M.Body.setAngle(b, (Math.random() - .5) * .5); fly(i);
+      // sai pequena de dentro da caneca e cresce na direção de quem olha; as da frente chegam bem perto
+      zoom[i].z = .3; swell(i, [.98, 1.08, 1.22][layer[i]], .5, .62);
+      M.Body.setVelocity(b, { x: (goal[i] - s.x) * .008, y: -(7 + Math.random() * 2.6) });
+      if (!M.Composite.get(engine.world, b.id, 'body')) M.Composite.add(engine.world, b);
+      pills[i].classList.add('in');
+    };
+    const burst = () => {
+      if (opened || !M) return; opened = true; wake(); face('olhando-cima', 2600);
+      pop(1.7); gsap.delayedCall(2.75, () => { if (!dead) { cover(true); ready = true; } });
+      gsap.utils.shuffle(pills.map((_, i) => i)).sort((a, b) => tier[a] - tier[b]).forEach((i, n) => gsap.delayedCall(.56 + n * .07, () => { if (!dead) shoot(i); }));
+    };
+
+    const build = async () => {
+      if (M || dead) return;
+      const mod = (await import('matter-js')).default; await laid; if (dead) return;
+      M = mod; engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: .0011 } });
+      bodies = size.map(([w, h]) => M.Bodies.rectangle(-500, 0, w, h, { chamfer: { radius: h / 2 - 1 }, restitution: .32, friction: .35, frictionAir: .008, density: .0016 }));
+      bodies.forEach((b, i) => { b.collisionFilter = only(layer[i]); });
+      faces.forEach((f) => { f.src = f.dataset.src!; });
+      walls(); c.gx = cup.m.w / 2; c.gy = cup.m.h;      // os chãos existem antes do primeiro desenho: a sombra da caneca já nasce no lugar
+      // uma ferramenta arremessada nele: balança e se assusta
+      let calm = 0;
+      M.Events.on(engine, 'collisionStart', (e) => e.pairs.forEach(({ bodyA, bodyB }) => {
+        const s = shell.find((x) => x.b === bodyA || x.b === bodyB); if (!s || !ready || c.held || c.air) return;
+        const o = s.b === bodyA ? bodyB : bodyA, i = bodies.indexOf(o), v = M.Body.getVelocity(o); if (i < 0 || flying[i] || Math.hypot(v.x, v.y) < 5 || performance.now() < calm) return;
+        calm = performance.now() + 500; c.vr += lim(v.x * .12, -1.6, 1.6); face('surpreso', 900);
+      }));
+      M.Events.on(engine, 'beforeUpdate', () => { if (roof && rise < 1) { rise = Math.min(1, rise + .012); M.Body.setPosition(roof, { x: roof.position.x, y: lift.y0 + (lift.y1 - lift.y0) * rise }); } });
+      // no salto, cada uma segue para o seu lugar; as de trás nunca param escondidas atrás da caneca
+      M.Events.on(engine, 'beforeUpdate', () => { const { m } = cup; bodies.forEach((b, i) => {
+        if (!pills[i].classList.contains('in') || held === i) return;
+        age[i]++;
+        if (flying[i] && ((b.velocity.y > -.2 && Math.abs(b.velocity.x) < 2 && b.position.y > floors[layer[i]] - (tier[i] + 1.35) * size[i][1] && Math.abs(goal[i] - b.position.x) < 14) || age[i] > 330)) { flying[i] = false; b.collisionFilter = only(layer[i]); }
+        if (flying[i] || age[i] < 150) { const v = M.Body.getVelocity(b), t = Math.max(-15, Math.min(15, (goal[i] - b.position.x) * .05)); M.Body.setVelocity(b, { x: v.x + (t - v.x) * .14, y: v.y }); return; }
+        if (layer[i]) return;
+        const hw = size[i][0] / 2, l = m.x + tuck + 2 - hw, r = m.x + m.w - 12 + hw, x = b.position.x;
+        if (x > l && x < r) { const v = M.Body.getVelocity(b); M.Body.setVelocity(b, { x: v.x + (x - l < r - x ? -push : push), y: v.y }); }
+      }); });
+      // endireita de leve: nenhuma palavra termina de cabeça para baixo
+      M.Events.on(engine, 'beforeUpdate', () => bodies.forEach((b) => { const a = Math.atan2(Math.sin(b.angle), Math.cos(b.angle)); if (Math.abs(a) > .3) M.Body.setAngularVelocity(b, b.angularVelocity * .97 - a * .0022); }));
+      wake();
+      if (st.isActive || st.progress > 0) burst();
+    };
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) build(); }, { rootMargin: '100% 0px' }); near.observe(root);
+    const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }); view.observe(root);
+    const intro = gsap.from(title, { yPercent: 115, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: root, start: 'top 62%' } });
+    const st = ScrollTrigger.create({ trigger: root, start: 'top 38%', onEnter: burst });
+
+    const kick = (b: MatterNS.Body, x: number, y: number) => M.Body.setVelocity(b, { x: b.velocity.x + x, y: b.velocity.y + y });
+    hop = (g) => { if (opened) { wake(); if (ready && !c.held && !c.air) face('olhando-cima', 1100); bodies.forEach((b, i) => { if (pills[i].dataset.tone === String(g) && pills[i].classList.contains('in')) { fly(i); kick(b, 0, -5 - Math.random() * 1.5); swell(i, 1.12); } }); } };
+    // a caneca: um tranco e tudo o que está em volta salta
+    let dragged = false;
+    mug.addEventListener('click', () => {
+      if (dragged) { dragged = false; return; }
+      if (!opened || busy || c.held || c.air) return; busy = true; face('olhando-cima', 1500); pop(.5).eventCallback('onComplete', () => { busy = false; if (!c.held && !c.air) face('apaixonado', 1300); });
+      gsap.delayedCall(.5, () => { if (!dead) { wake(); jolt(1); } });
+    }, on);
+    mug.addEventListener('pointerenter', (e) => { if (ready && !mood) { face('surpreso', 700); c.vr += e.clientX > innerWidth / 2 ? -.5 : .5; } }, on);
+    mug.addEventListener('pointerdown', () => { dragged = false; }, on);
+    let x0 = 0, y0 = 0, bx = 0, by = 0;
+    pegar(mug, { folga: 6, signal: ac.signal, pode: () => ready,
+      pega: (p) => {
+        const r = root.getBoundingClientRect(), { m } = cup; x0 = p.clientX; y0 = p.clientY; wake(); c.held = true; c.air = false; bx = c.x; by = c.y; c.tx = bx; c.ty = by;
+        c.gx = lim(x0 - r.left - m.x - c.x, 0, m.w); c.gy = lim(y0 - r.top - m.y - c.y, 0, m.h);
+        cover(false); mug.classList.add('held'); face('surpreso');
+      },
+      move: (p) => { const { m } = cup; if (Math.hypot(p.clientX - x0, p.clientY - y0) > 6) dragged = true; c.tx = lim(bx + p.clientX - x0, 20 - m.x, root.clientWidth - m.x - m.w - 20); c.ty = lim(by + p.clientY - y0, 30 - m.y, 0); },
+      solta: () => { c.held = false; c.air = true; mug.classList.remove('held'); mug.classList.add('air'); face('olhando-cima'); wake(); } });
+
+    // pegar e arremessar, com o mouse ou com o dedo; um toque rápido faz a pílula pular
+    pills.forEach((p, i) => {
+      let hold: MatterNS.Constraint | null = null, thrown = false, s = { x: 0, y: 0 };
+      const at = (ev: Ponto) => { const r = root.getBoundingClientRect(), [ox, oy] = shift(layer[i]); return { x: ev.clientX - r.left - ox, y: ev.clientY - r.top - oy }; };
+      p.addEventListener('pointerdown', () => { thrown = false; }, on);
+      pegar(p, { signal: ac.signal, pode: () => opened && held < 0 && p.classList.contains('in'),
+        pega: (e) => {
+          const b = bodies[i]; s = at(e); wake();
+          hold = M.Constraint.create({ pointA: s, bodyB: b, pointB: { x: s.x - b.position.x, y: s.y - b.position.y }, stiffness: .12, damping: .12, length: 0 });
+          M.Composite.add(engine.world, hold); held = i; age[i] = 999; flying[i] = false; b.collisionFilter = only(layer[i]); gsap.to(zoom[i], { z: 1.14, duration: .2, ease: 'power2.out', overwrite: true });
+        },
+        move: (e) => { const w = root.clientWidth, n = at(e); if (Math.hypot(n.x - s.x, n.y - s.y) > 6) thrown = true; if (hold) hold.pointA = { x: lim(n.x, 8, w - 8), y: lim(n.y, -40, floors[layer[i]] - 10) }; },
+        solta: () => {
+          const b = bodies[i]; if (hold) M.Composite.remove(engine.world, hold); hold = null; held = -1; gsap.to(zoom[i], { z: 1, duration: .45, ease: 'power2.inOut', overwrite: true });
+          const v = b.velocity, k = Math.hypot(v.x, v.y); if (k > 24) M.Body.setVelocity(b, { x: v.x * 24 / k, y: v.y * 24 / k });
+        } });
+      p.addEventListener('click', (e) => { if (opened && !thrown && (e as PointerEvent).pointerType !== 'mouse') { wake(); kick(bodies[i], (Math.random() - .5) * 5, -9); } }, on);
+    });
+
+    root.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') mugX = (.5 - e.clientX / innerWidth) * 2; }, on);
+    root.addEventListener('pointerleave', () => { mugX = 0; }, on);
+
+    const resize = () => {
+      // a barra do navegador entra e sai sem mudar nada aqui: só refaz se a tela ou a letra mudou
+      const had = root.style.minHeight; root.style.minHeight = ''; const same = natural() === base; root.style.minHeight = had;
+      if (same || !size.length) return;
+      if (!M) { measure(); fit(); return; }
+      bodies.forEach((b, i) => { const [w, hh] = [pills[i].offsetWidth, pills[i].offsetHeight]; M.Body.scale(b, w / size[i][0], hh / size[i][1]); size[i] = [w, hh]; });
+      fit(); Object.assign(c, { x: 0, y: 0, vx: 0, vy: 0, air: false }); mug.classList.remove('air'); walls(); if (roof) cover(true);
+      bodies.forEach((b, i) => { if (pills[i].classList.contains('in')) { M.Body.setPosition(b, { x: goal[i], y: floors[layer[i]] - (tier[i] + .5) * size[i][1] }); flying[i] = false; b.collisionFilter = only(layer[i]); M.Body.setAngle(b, 0); M.Body.setVelocity(b, { x: 0, y: 0 }); } });
+      still = false; wake();
+    };
+    addEventListener('resize', resize, on);
+    return () => { dead = true; hop = null; ac.abort(); near.disconnect(); view.disconnect(); st.kill(); intro.scrollTrigger?.kill(); intro.kill(); cancelAnimationFrame(raf);
+      root.classList.remove('is-live'); pills.forEach((p) => { p.classList.remove('in'); p.style.transform = ''; }); sides.forEach((x) => { x.style.transform = ''; }); root.style.removeProperty('--floor'); root.style.minHeight = ''; mug.style.translate = mug.style.rotate = mug.style.scale = ''; mug.classList.remove('held', 'air'); faces.forEach((f) => f.classList.remove('on')); gsap.set([title, lid, mug], { clearProps: 'all' }); };
+  });
+</script>

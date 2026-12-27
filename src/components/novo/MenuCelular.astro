@@ -1,0 +1,86 @@
+---
+// Menu do celular, até 760 px. O botão que abre (data-mc-open) fica na barra do topo.
+// O botão mora na pílula do menu; ao abrir, um círculo petróleo cresce a partir dele e cobre a tela,
+// como o mergulho no café. A página troca de lugar por baixo, e o círculo se recolhe já na seção escolhida.
+import Marca from './Marca.astro';
+import { novo } from '../../i18n/novo';
+import { links } from '../../data/profile';
+const { tx } = novo(Astro.currentLocale);
+const items = [['projetos', tx('Projetos', 'Projects')], ['experiencia', tx('Experiência', 'Experience')], ['sobre', tx('Sobre', 'About')], ['cafe', tx('Café', 'Coffee')], ['contato', tx('Contato', 'Contact')]];
+---
+<dialog class="mc" data-mc id="menu-celular" aria-label="Menu" tabindex="-1">
+  <div class="mc__top">
+    <a href="#top" class="rt-nav__name" aria-label="Giovanna Reis"><Marca /></a>
+    <span class="mc__pill"><button type="button" class="mc__btn" data-mc-close>{tx('Fechar', 'Close')}</button></span>
+  </div>
+  <nav class="mc__nav" aria-label={tx('Seções', 'Sections')}>
+    {items.map(([id, t], i) => <a href={`#${id}`} style={`--i:${i}`}><span>{t}</span></a>)}
+  </nav>
+  <p class="mc__foot"><a href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a></p>
+</dialog>
+
+<style is:global>
+  .mc__btn { display: none; }
+  @media (max-width: 760px) {
+    html .mc__btn { display: block; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 600 var(--t-3)/1 var(--text); cursor: pointer; touch-action: manipulation; }
+    html .rt-nav nav { gap: 0; padding: 4px; }
+    html .rt-nav nav .rt-nav__cta { display: grid; place-items: center; min-height: 44px; padding: 0 18px; }
+  }
+  /* em telas estreitas não cabe tudo: Contato fica só dentro do menu */
+  @media (max-width: 449px) { html .rt-nav nav .rt-nav__cta { display: none; } }
+  .mc { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom)); border: 0;
+    background: var(--ink); color: var(--cream); overflow-y: auto; overscroll-behavior: contain;
+    clip-path: circle(0 at var(--x, 70%) var(--y, 40px)); transition: clip-path var(--d-2) var(--e-io); }
+  .mc[open] { display: grid; grid-template-rows: auto 1fr auto; }
+  .mc:focus { outline: none; }
+  .mc::backdrop { background: none; }
+  .mc.on { clip-path: circle(150vmax at var(--x, 70%) var(--y, 40px)); transition: clip-path var(--d-3) var(--e-out); }
+  .mc__top { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
+  .mc__pill { padding: 4px; border-radius: 999px; background: var(--cream); }
+  .mc__nav { display: grid; align-content: center; justify-items: start; gap: 2px; padding: 20px 0; }
+  .novo .mc__nav a { display: block; overflow: hidden; padding: .1em .12em .16em 0; color: var(--cream); text-decoration: none; font: 800 clamp(2.4rem, min(13vw, 8.6svh), 4.4rem)/1 var(--display); letter-spacing: -.035em; }
+  .mc__nav span { display: block; translate: 0 130%; transition: translate var(--d-1) var(--e-io); }
+  .mc.on .mc__nav span { translate: 0; transition: translate var(--d-3) var(--e-out) calc(.16s + var(--i) * .045s); }
+  .novo .mc__nav a[aria-current] { color: var(--mist); }
+  .mc__foot { display: flex; gap: 24px; margin: 0; }
+  .novo .mc__foot a { display: grid; place-items: center; min-height: 44px; color: var(--cream); font: 500 var(--t-3)/1 var(--text); }
+  .novo .mc a:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .mc, .mc.on, .mc__nav span, .mc.on .mc__nav span { transition: none; } }
+</style>
+
+<script>
+  import { lerCor, tiras, toque } from '../../lib/bordas';
+  const d = document.querySelector<HTMLDialogElement>('[data-mc]')!, btn = document.querySelector<HTMLButtonElement>('[data-mc-open]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lenis = () => (window as any).__lenis;
+
+  const as = [...d.querySelectorAll<HTMLAnchorElement>('.mc__nav a')];
+  // o menu fica acima de tudo, então a cor das barras do Safari precisa de tiras dentro dele
+  const tira = toque() ? tiras(d) : null;
+  const barras = (on: boolean) => { const c = on ? lerCor(getComputedStyle(d).backgroundColor) : null; tira?.('top', c); tira?.('bottom', c); };
+  let t = 0;
+  const open = () => {
+    clearTimeout(t);
+    const r = btn.getBoundingClientRect();
+    d.style.setProperty('--x', `${r.left + r.width / 2}px`); d.style.setProperty('--y', `${r.top + r.height / 2}px`);
+    // a seção em que a pessoa está
+    const here = as.filter((a) => document.querySelector(a.hash)!.getBoundingClientRect().top < innerHeight / 2).pop();
+    as.forEach((a) => (a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (!d.open) { d.showModal(); d.focus({ preventScroll: true }); }      // o foco fica no menu, sem anel em volta do GR
+    lenis()?.stop(); btn.setAttribute('aria-expanded', 'true');
+    void d.offsetWidth; d.classList.add('on'); barras(true);
+  };
+  const close = () => {
+    d.classList.remove('on'); barras(false); btn.setAttribute('aria-expanded', 'false'); lenis()?.start();
+    clearTimeout(t); t = window.setTimeout(() => d.close(), still ? 0 : 420);
+  };
+  btn.addEventListener('click', open);
+  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  d.addEventListener('close', () => { d.classList.remove('on'); barras(false); btn.setAttribute('aria-expanded', 'false'); lenis()?.start(); });
+  d.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-mc-close]')) close();
+    else if (el.closest('a[href^="#"]')) close();   // o link pula sozinho para a seção, ainda coberta pelo menu
+  });
+  matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches && d.open) d.close(); });
+</script>

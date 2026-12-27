@@ -1,0 +1,206 @@
+---
+// Projetos: os seis no mesmo palco, igual ao de Entender, Construir, Entregar.
+// O Cobot que voa pousa no canto da moldura (`.pl-seat`, a última âncora) e passa a ser a caneca do palco.
+// A moldura não sai do lugar; ao rolar, trocam o nome, a frase e a tela. A troca é uma só: o café sai
+// da caneca, no canto da moldura, e a tela do próximo projeto se abre dentro dele, em círculo.
+// Textos de src/lib/project-stories.ts.
+import { takeData } from '../../lib/takes-data';
+import { storiesOf } from '../../lib/project-stories';
+import { novo } from '../../i18n/novo';
+import { links } from '../../data/profile';
+import CobotCycle from './CobotCycle.astro';
+const { lang, tx } = novo(Astro.currentLocale);
+const stories = storiesOf(lang);
+const { projects } = await takeData(lang);
+const moods = ['feliz', 'olhando-cima', 'surpreso', 'apaixonado', 'piscando'];
+const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpreso', adversia: 'olhando-cima' };
+---
+<section class="pl" id="projetos" aria-labelledby="pl-h">
+  <div class="pl-head"><slot name="head"><h2 class="pl-h" id="pl-h">Projetos <span>em destaque</span></h2></slot></div>
+  <div class="pl-run" data-pl style={`--n:${projects.length}`}>
+    <div class="pl-stage">
+      <div class="pl-copy">
+        <div class="pl-prog" aria-hidden="true">{projects.map(() => <span><i data-pl-seg></i></span>)}</div>
+        <div class="pl-stack">
+          {projects.map((p, i) => (
+            <article class:list={['pl-item', { on: i === 0 }]} data-pl-item>
+              <h3 class="pl-name"><span data-pl-name>{p.title}</span></h3>
+              <div class="pl-rest" data-pl-rest>
+                <p class="pl-say">{stories[p.slug].hook}</p>
+                <p class="pl-kind">{p.kind}</p>
+                <a class="pl-go" href={p.href}>{tx('Ver o projeto', 'View project')}<span class="pl-sr">: {p.title}</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="pl-frame" data-pl-frame>
+        <div class="pl-view">
+          <span class="pl-coffee" data-pl-coffee></span>
+          {projects.map((p) => (
+            <div class="pl-screen" data-pl-screen={p.slug} data-mood={mood[p.slug] ?? 'feliz'}>
+              {p.slug === 'cobot' ? (
+                <CobotCycle compact />
+              ) : (
+                <img src={p.image} alt={p.alt} loading="lazy" style={`object-position:${p.pos === 'center' ? '50% 0' : p.pos}`} />
+              )}
+              {p.clip && p.slug !== 'cobot' && <video data-src={p.clip} data-src-m={p.clip.replace('preview.mp4', 'preview-m.mp4')} data-from={stories[p.slug].from ?? 0} muted playsinline preload="none" style={stories[p.slug].focus && `object-position:${stories[p.slug].focus}`} aria-hidden="true" tabindex="-1"></video>}
+            </div>
+          ))}
+        </div>
+        <span class="pl-seat" data-cobot-anchor data-mood="feliz"></span>
+        <span class="pl-mug" data-pl-mug aria-hidden="true">{moods.map((m) => <img src={`/images/cobot/cobot-${m}.webp`} alt="" width="900" height="760" data-face={m} class:list={[{ on: m === 'feliz' }]} />)}</span>
+      </div>
+    </div>
+  </div>
+  <a class="pl-gh" href={links.github}>{tx('Mais projetos no GitHub', 'More projects on GitHub')}</a>
+</section>
+
+<style is:global>
+  .pl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pl-head { padding: clamp(96px, 14vh, 160px) var(--gutter) 0; }
+  .pl-h span { color: color-mix(in srgb, var(--petrol) 45%, var(--petrol-deep)); }
+  .pl-run { height: calc(var(--n) * 80svh + 100svh); }
+  .pl-stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: center; padding: calc(var(--nav-h) + 2vh) var(--gutter) 4vh; overflow: hidden; }
+
+  .pl-prog { display: flex; gap: 8px; width: min(260px, 70%); margin-bottom: clamp(16px, 3vh, 28px); }
+  .pl-prog span { flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--petrol) 18%, transparent); }
+  .pl-prog i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+  .pl-stack { display: grid; }
+  .pl-item { grid-area: 1 / 1; pointer-events: none; }
+  .pl-item.on { pointer-events: auto; }
+  .pl-name { margin: 0; font: 800 clamp(2.8rem, 5.9vw, 6.4rem)/.95 var(--display); letter-spacing: -.04em; white-space: nowrap; overflow: hidden; padding: .1em .06em .22em 0; }
+  .pl-name span { display: inline-block; }
+  .pl-item:not(.on) .pl-name span { transform: translateY(140%); }
+  .pl-item:not(.on) .pl-rest { opacity: 0; }
+  .pl-say { margin: clamp(4px, 1vh, 12px) 0 0; max-width: 30ch; min-height: 4.05em; font: 500 var(--t-5)/1.35 var(--text); color: var(--ink); text-wrap: pretty; }
+  .pl-kind { margin: 14px 0 22px; font: 400 var(--t-3)/1.4 var(--text); color: var(--ink); }
+  .novo .pl-go { display: inline-grid; place-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--cream); font: 600 var(--t-3)/1 var(--text); text-decoration: none; transition: scale var(--d-1) var(--e-out), background-color var(--d-1) var(--e-out); }
+  .novo .pl-go:hover { background: var(--petrol); }
+  .pl-go:active { scale: .96; }
+  .novo .pl-go:focus-visible, .novo .pl-gh:focus-visible { outline: 3px solid var(--petrol); outline-offset: 4px; }
+
+  .pl-frame { position: relative; justify-self: end; width: min(100%, calc(74svh * 1.6)); padding: clamp(8px, 1.1vw, 16px); border-radius: var(--r-4); background-color: color-mix(in srgb, var(--white) 82%, transparent);
+    background-image: radial-gradient(circle, rgb(63 91 99 / .16) 1.2px, transparent 1.4px); background-size: 22px 22px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, var(--sh-3); }
+  .pl-view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; isolation: isolate; border-radius: calc(var(--r-4) - clamp(8px, 1.1vw, 16px)); }
+  .pl-coffee, .pl-screen { position: absolute; inset: 0; clip-path: circle(0% at 100% 0); }
+  .pl-coffee { background: var(--coffee, var(--coffee)); }
+  .pl-screen { background: var(--white); visibility: hidden; cursor: pointer; }
+  .pl-screen > img, .pl-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pl-screen > video { opacity: 0; transition: opacity var(--d-2) var(--e-out); }
+  .pl-screen > video.play { opacity: 1; }
+  .pl-mug, .pl-seat { position: absolute; left: 97%; top: 3%; width: 16%; aspect-ratio: 900 / 760; translate: -50% -50%; pointer-events: none; z-index: 3; transform-origin: 50% 90%; }
+  .rt-fly .pl-frame:not(.is-seated) .pl-mug { visibility: hidden; }
+  .pl-mug img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+  .pl-mug img.on { opacity: 1; }
+
+  .novo .pl-gh { display: block; margin: 6vh var(--gutter) 16vh; padding: 26px 0; border-top: 1px solid rgb(34 54 68 / .22); color: var(--ink); font: 800 clamp(1.8rem, 4vw, 4rem)/1 var(--display); letter-spacing: -.03em; text-decoration: none; }
+  .novo .pl-gh:hover { color: var(--petrol); }
+
+  @media (max-width: 860px) {
+    .pl-stage { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; }
+    .pl-name { font-size: min(14.6vw, 6.4rem); }
+    .pl-say { min-height: 4.05em; }
+    .pl-kind { margin: 8px 0 16px; }
+    .pl-frame { justify-self: stretch; width: 100%; max-width: 74svh; border-radius: var(--r-3); }
+    .pl-view { aspect-ratio: 4 / 3; border-radius: var(--r-2); }
+    .pl-mug, .pl-seat { left: 90%; top: 0; width: 24%; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { cafeWipe } from '../../lib/cafe-wipe';
+  gsap.registerPlugin(ScrollTrigger);
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = $('[data-pl]'), items = $$('[data-pl-item]'), screens = $$('[data-pl-screen]'), segs = $$('[data-pl-seg]');
+  const coffee = $('[data-pl-coffee]'), mug = $('[data-pl-mug]');
+  const names = items.map((a) => a.querySelector<HTMLElement>('[data-pl-name]')!), rests = items.map((a) => a.querySelector<HTMLElement>('[data-pl-rest]')!);
+  const videos = screens.map((s) => s.querySelector('video'));
+  const N = items.length, OPEN = 'circle(142% at 100% 0)', SHUT = 'circle(0% at 100% 0)';
+  const cobot = screens.findIndex((s) => s.dataset.plScreen === 'cobot'), cycle = screens[cobot]?.querySelector('[data-cb]');
+  let cur = -1, z = 1, seen = false, acting = false;
+
+  const face = (m: string) => mug.querySelectorAll<HTMLElement>('img').forEach((i) => i.classList.toggle('on', i.dataset.face === m));
+
+  /* ---------- vídeos: só o da vez toca; o seguinte já vai carregando; no celular, a versão leve ---------- */
+  const lite = matchMedia('(max-width: 860px)').matches;
+  const load = (i: number) => { const v = videos[i]; if (v && !v.src) { v.src = lite ? v.dataset.srcM! : v.dataset.src!; v.preload = 'auto'; } };
+  videos.forEach((v) => {
+    if (!v) return;
+    const at = Number(v.dataset.from);
+    v.addEventListener('loadedmetadata', () => { if (at) v.currentTime = at; });
+    v.addEventListener('playing', () => v.classList.add('play'));
+    v.addEventListener('ended', () => { v.currentTime = at; v.play().catch(() => {}); });
+  });
+  const media = () => {
+    videos.forEach((v, i) => { if (!v) return; if (i === cur && seen && !still) { load(i); v.play().catch(() => {}); } else v.pause(); });
+    const act = cur === cobot && seen && !still;
+    if (act !== acting) { acting = act; cycle?.dispatchEvent(new Event(act ? 'cb:play' : 'cb:stop')); }
+    if (cur >= 0 && seen && !still && cur + 1 < N) load(cur + 1);
+  };
+
+  // as imagens do palco ficam prontas duas telas antes, para a entrada não engasgar
+  const ready = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    ready.disconnect();
+    run.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); });
+  }, { rootMargin: '200% 0px' });
+  ready.observe(run);
+
+  /* ---------- a troca: uma só, para os seis ---------- */
+  const go = (i: number) => {
+    if (i === cur) return;
+    const first = cur < 0; cur = i;
+    items.forEach((a, k) => a.classList.toggle('on', k === i));
+    const s = screens[i];
+    if (still) {
+      screens.forEach((x, k) => gsap.set(x, { visibility: k === i ? 'visible' : 'hidden', clipPath: OPEN }));
+      names.forEach((n, k) => gsap.set(n, { y: 0, yPercent: k === i ? 0 : 140 })); face(s.dataset.mood!); gsap.set(mug, { scale: i === cobot ? 0 : 1 }); return;
+    }
+    // o texto que sai termina antes de o outro entrar: os dois nunca se sobrepõem
+    names.forEach((n, k) => { if (k !== i) gsap.to(n, { y: 0, yPercent: -140, duration: .24, ease: 'power3.in', overwrite: true }); });
+    rests.forEach((r, k) => { if (k !== i) gsap.to(r, { opacity: 0, duration: .18, overwrite: true }); });
+    if (first) { gsap.set(names[i], { y: 0, yPercent: 0 }); gsap.set(rests[i], { opacity: 1 }); }
+    else {
+      gsap.fromTo(names[i], { y: 0, yPercent: 140 }, { yPercent: 0, duration: .75, delay: .25, ease: 'expo.out', overwrite: true });
+      gsap.fromTo(rests[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, delay: .36, ease: 'power3.out', overwrite: true });
+    }
+    // a caneca inclina e o café abre a próxima tela
+    gsap.timeline()
+      .to(mug, { rotation: -20, duration: .22, ease: 'power2.out' })
+      .to(mug, { rotation: 0, duration: .9, ease: 'elastic.out(1, .5)' }, .5);
+    // no projeto do próprio Cobot, a caneca sai do canto: ela está em cena, dentro da moldura
+    gsap.to(mug, { scale: i === cobot ? 0 : 1, duration: .45, delay: i === cobot ? .55 : 0, ease: i === cobot ? 'back.in(1.6)' : 'back.out(1.6)', overwrite: 'auto' });
+    face('surpreso'); gsap.delayedCall(.8, () => { if (cur === i) face(s.dataset.mood!); });
+    gsap.set(coffee, { zIndex: ++z }); gsap.set(s, { zIndex: ++z, visibility: 'visible' });
+    gsap.fromTo(coffee, { clipPath: SHUT }, { clipPath: OPEN, duration: 1, ease: 'power2.inOut', overwrite: true });
+    gsap.fromTo(s, { clipPath: SHUT }, { clipPath: OPEN, duration: 1, delay: .17, ease: 'power2.inOut', overwrite: true,
+      onComplete: () => screens.forEach((x, k) => { if (k !== cur && cur === i) gsap.set(x, { visibility: 'hidden' }); }) });
+    media();
+  };
+
+  const read = (st: ScrollTrigger) => {
+    const p = st.progress * N;
+    segs.forEach((el, i) => { el.style.transform = `scaleX(${Math.min(1, Math.max(0, p - i))})`; });
+    if (cur >= 0 || seen || st.progress > 0) go(Math.min(N - 1, Math.floor(p)));
+  };
+  const main = ScrollTrigger.create({ trigger: run, start: 'top top', end: 'bottom bottom', onUpdate: read, onRefresh: read });
+  ScrollTrigger.create({ trigger: run, start: 'top 45%', end: 'bottom 20%',
+    onToggle: (s) => { seen = s.isActive; if (seen) read(main); media(); } });
+
+  /* ---------- teclado e clique ---------- */
+  items.forEach((a, i) => a.addEventListener('focusin', () => {
+    if (cur === i && main.isActive) return;
+    const y = main.start + (main.end - main.start) * (i + .4) / N, L = (window as any).__lenis;
+    if (L) L.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+  }));
+  document.querySelectorAll<HTMLAnchorElement>('.pl-go').forEach(cafeWipe);
+  // tocar na tela é o mesmo que tocar no botão; o ponto do toque segue junto, para o café nascer dali
+  screens.forEach((s, i) => s.addEventListener('click', (e) => items[i].querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }))));
+</script>

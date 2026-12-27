@@ -1,0 +1,124 @@
+---
+import { novo } from '../../i18n/novo';
+const { tx } = novo(Astro.currentLocale);
+// Sobre em narrativa, em duas telas.
+// Uma ordem de leitura só: foto de um lado e texto em uma coluna; depois, título grande com os parágrafos embaixo.
+// O azul do retrato segue até o fim do Sobre e só então se desfaz nas nuvens.
+// A foto surge do azul e os títulos se preenchem com a rolagem. Nada prende a tela.
+// Sem JS ou com movimento reduzido: tudo parado e completo.
+---
+
+<section class="sh" data-sh>
+  <div class="sh-me">
+    <div class="sh-dusk" aria-hidden="true"></div>
+    <div class="sh-ph"><img src="/images/sobre/microfone.webp" alt={tx('Giovanna em pé, sorrindo para o lado, com um microfone na mão', 'Giovanna standing, smiling to the side, holding a microphone')} /></div>
+    <div class="sh-in">
+      <h2>{tx('Sou a Giovanna,', 'I’m Giovanna,')}</h2>
+      <p class="sh-m">{tx('desenvolvedora de software e estudante de Engenharia de Software na Pontifícia Universidade Católica do Paraná (PUCPR).', 'a software developer and Software Engineering student at the Pontifical Catholic University of Paraná (PUCPR), in Brazil.')}</p>
+      <p class="sh-m">{tx('Trabalho com automação e inteligência artificial aplicada. Desenvolvo sistemas internos para empresas, que substituem tarefas antes feitas manualmente.', 'I work with automation and applied artificial intelligence. I build internal systems for companies that replace tasks once done by hand.')}</p>
+    </div>
+  </div>
+
+  <div class="sh-more">
+    <div class="sh-row">
+      <h3>{tx('Acompanho cada projeto do começo ao fim.', 'I follow every project from start to finish.')}</h3>
+      <div>
+        <p class="sh-t">{tx('Converso com os usuários, entendo como o trabalho funciona e levanto os requisitos. Depois, desenvolvo e implanto a solução, monitoro o sistema em produção e dou suporte a quem o utiliza.', 'I talk to users, learn how the work is done and gather the requirements. Then I build and deploy the solution, monitor the system in production and support the people who use it.')}</p>
+        <p class="sh-t">{tx('Entre os projetos que já desenvolvi estão automações que lidam com dados sensíveis e assistentes com IA que respondem perguntas sobre documentos.', 'The projects I’ve built include automations that handle sensitive data and AI assistants that answer questions about documents.')}</p>
+      </div>
+    </div>
+    <div class="sh-row">
+      <h3>{tx('Também me dedico a projetos que promovem inclusão.', 'I also dedicate myself to projects that promote inclusion.')}</h3>
+      <div>
+        <p class="sh-t">{tx('Na universidade, fundei o Coffee & Code, clube de tecnologia aberto a qualquer pessoa interessada na área, coordeno a Diretoria da Mulher no campus Curitiba e sou designer do Borboleta Menarca, projeto de extensão sobre dignidade menstrual.', 'At university, I founded Coffee & Code, a tech club open to anyone interested in the field, I coordinate the Women’s Directorate on the Curitiba campus, and I’m a designer for Borboleta Menarca, an outreach project on menstrual dignity.')}</p>
+        <p class="sh-t">{tx('Como voluntária, sou estrategista de mídias sociais da ONG Teia do Bem: planejo o conteúdo, escrevo os briefings e as legendas e cuido da publicação.', 'As a volunteer, I’m the social media strategist for the NGO Teia do Bem: I plan the content, write the briefs and captions, and take care of publishing.')}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sh { position: relative; color: var(--ink); overflow-x: clip; }
+  .sh p, .sh h2, .sh h3 { margin: 0; }
+  .sh h2 { font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
+  .sh h3 { font: 800 clamp(2.7rem, 6.3vw, 7rem)/.98 var(--display); letter-spacing: -.04em; max-width: 13.5em; text-wrap: balance; }
+  .sh-m { font: 500 clamp(1.2rem, 1.75vw, 1.85rem)/1.36 var(--display); letter-spacing: -.012em; text-wrap: pretty; }
+  .sh-t { font: 400 var(--t-5)/1.55 var(--text); text-wrap: pretty; }
+  /* a máscara de cada linha precisa de folga para acentos, vírgula e cedilha */
+  .sh :global(.sh-ln-mask) { padding: .16em .05em .22em; margin: -.16em -.05em -.22em; }
+
+  /* retrato: a foto se desfaz no azul-petróleo do site, sem texto por cima dela */
+  .sh-me { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 104px var(--gutter) 72px; overflow: hidden; background: var(--ink); color: var(--paper); }
+  /* plano único com Ferramentas: o céu inteiro escurece por trás das pílulas e do Cobot, e a foto surge dele; nenhuma borda sobe */
+  .sh-dusk { display: none; }
+  .sh.is-take .sh-dusk { display: block; position: absolute; z-index: -1; inset: -130svh 0 -2px; background: var(--ink); opacity: 0; pointer-events: none; }
+  .sh.is-take .sh-me { background: none; overflow: visible; }
+  .sh-ph { --a: 0%; --t: 0%; position: absolute; right: 0; top: 0; height: 100%; width: 56%; overflow: hidden; mask-image: linear-gradient(90deg, transparent var(--a), #000 calc(var(--a) + 34%)), linear-gradient(transparent, #000 var(--t)); mask-composite: intersect; }
+  .sh-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  /* a base da foto também se desfaz, para o azul continuar sem emenda */
+  .sh-me::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(rgb(34 54 68 / 0), var(--ink)); pointer-events: none; }
+  .sh-me .sh-in { position: relative; z-index: 1; width: min(44vw, 760px); }
+  .sh-me .sh-m { margin-top: 1.1em; max-width: 25em; }
+
+  .sh-more { --fade: 30svh; display: grid; gap: clamp(76px, 15vh, 160px); margin-top: -1px; padding: clamp(72px, 13vh, 140px) var(--gutter) calc(var(--fade) + 5vh); color: var(--paper);
+    background: linear-gradient(var(--ink) calc(100% - var(--fade)), rgb(34 54 68 / .86) calc(100% - var(--fade) * .74), rgb(34 54 68 / .5) calc(100% - var(--fade) * .45), rgb(34 54 68 / .16) calc(100% - var(--fade) * .18), rgb(34 54 68 / 0)); }
+  .sh-row { display: grid; row-gap: clamp(24px, 4.5vh, 48px); }
+  .sh-row > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 5vw, 96px); max-width: 1500px; }
+
+  @media (max-width: 760px) {
+    .sh-me { padding-top: 50svh; align-items: end; }
+    .sh-ph { width: 100%; height: 58svh; mask-image: linear-gradient(#000 62%, transparent), linear-gradient(transparent, #000 var(--t)); }
+    .sh-ph img { object-position: 50% 0; }
+    .sh-me .sh-in { width: auto; }
+    .sh-me::after { content: none; }
+    .sh h3 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+    .sh-t { text-wrap: wrap; }
+    .sh-row { row-gap: 22px; }
+    .sh-row > div { grid-template-columns: minmax(0, 1fr); row-gap: 1.1em; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { SplitText } from 'gsap/SplitText';
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const root = document.querySelector<HTMLElement>('[data-sh]')!;
+  const el = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const many = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+  const me = el('.sh-me'), ph = el('.sh-ph'), img = el('.sh-ph img'), h = el('h2');
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const ac = new AbortController(), base = { refreshPriority: 0 };
+    // o céu escurece ainda em Ferramentas e a foto surge do azul; na saída, a foto desce mais devagar que o texto
+    root.classList.add('is-take');
+    gsap.fromTo('.sh-dusk', { opacity: 0 }, { opacity: 1, ease: 'sine.inOut', scrollTrigger: { ...base, trigger: me, start: 'top 95%', end: 'top 42%', scrub: true } });
+    gsap.fromTo(ph, { opacity: 0, '--t': '70%' }, { opacity: 1, '--t': '0%', ease: 'none', scrollTrigger: { ...base, trigger: me, start: 'top 72%', end: 'top 4%', scrub: true } });
+    gsap.fromTo(img, { scale: 1.22 }, { scale: 1.05, ease: 'none', scrollTrigger: { ...base, trigger: me, start: 'top bottom', end: 'top top', scrub: .6 } });
+    gsap.fromTo(img, { yPercent: 0 }, { yPercent: 9, ease: 'none', immediateRender: false, scrollTrigger: { ...base, trigger: me, start: 'bottom bottom', end: 'bottom top', scrub: true } });
+
+    // a foto acompanha o cursor de leve
+    const x = gsap.quickTo(img, 'x', { duration: 1.1, ease: 'power3' }), y = gsap.quickTo(img, 'y', { duration: 1.1, ease: 'power3' });
+    me.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; x((.5 - e.clientX / innerWidth) * 20); y((.5 - e.clientY / innerHeight) * 12); }, { signal: ac.signal });
+    me.addEventListener('pointerleave', () => { x(0); y(0); }, { signal: ac.signal });
+
+    // o nome sobe letra por letra; os textos, linha por linha
+    SplitText.create(h, {
+      type: 'lines,chars', mask: 'lines', linesClass: 'sh-ln', autoSplit: true,
+      onSplit: (s) => gsap.from(s.chars, { yPercent: 130, rotate: 7, transformOrigin: '0 100%', duration: 1.15, ease: 'expo.out', stagger: .028, scrollTrigger: { ...base, trigger: h, start: 'top 80%', once: true } }),
+    });
+    many('.sh-m, .sh-t').forEach((e) => SplitText.create(e, {
+      type: 'lines', mask: 'lines', linesClass: 'sh-ln', aria: 'none', autoSplit: true,
+      onSplit: (s) => gsap.from(s.lines, { yPercent: 125, duration: 1.05, ease: 'expo.out', stagger: .08, scrollTrigger: { ...base, trigger: e, start: 'top 88%', once: true } }),
+    }));
+    // os títulos se preenchem palavra por palavra, na ordem de leitura
+    many('h3').forEach((e) => SplitText.create(e, {
+      type: 'words', aria: 'none', autoSplit: true,
+      onSplit: (s) => gsap.fromTo(s.words, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { ...base, trigger: e, start: 'top 88%', end: 'top 48%', scrub: .4 } }),
+    }));
+
+    document.fonts.ready.then(() => { if (!ac.signal.aborted) ScrollTrigger.refresh(); });
+    return () => { ac.abort(); root.classList.remove('is-take'); };
+  });
+</script>

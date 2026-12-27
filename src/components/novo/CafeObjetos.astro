@@ -1,0 +1,205 @@
+---
+// Objetos 3D em volta do bento da Pausa para o café: hobbies que não têm uma sala própria.
+// Musculação (halter), videogame (controle), webtoon (celular) e doramas (TV). Clique = ação + som sintetizado.
+// O slot é a grade de cartões (precisa de data-grid, que treme quando o halter cai).
+// Imagens em /images/objetos.
+import { novo } from '../../i18n/novo';
+const { tx } = novo(Astro.currentLocale);
+const O = '/images/objetos/';
+const face = [[81, 41.2], [88, 29.6], [81, 18.1], [74, 29.6]];
+---
+
+<div class="ob-wrap" data-wrap>
+  <slot />
+    <button type="button" class="ob-o ob-tv" data-o="tv" aria-label={tx('Doramas', 'Asian dramas')} aria-pressed="false">
+      <span class="ob-b"><img src={O + 'tv.webp'} alt="" width="900" height="764" />
+        <span class="ob-tv__s"><span class="ob-tv__on" data-tv-on><img src={O + 'dorama.webp'} alt="" width="900" height="675" /><canvas data-rain width="260" height="190"></canvas></span></span>
+      </span>
+    </button>
+    <button type="button" class="ob-o ob-halter" data-o="halter" aria-label={tx('Musculação', 'Weight training')}>
+      <span class="ob-b"><img src={O + 'halter.webp'} alt="" width="900" height="543" /></span>
+    </button>
+    <button type="button" class="ob-o ob-controle" data-o="controle" aria-label={tx('Videogame', 'Video games')}>
+      <span class="ob-b"><img src={O + 'controle.webp'} alt="" width="900" height="546" />
+        {face.map(([x, y]) => <img class="ob-key" data-key src={O + 'controle.webp'} alt="" width="900" height="546" style={`--x:${x}%;--y:${y}%`} />)}
+      </span>
+    </button>
+    <button type="button" class="ob-o ob-celular" data-o="celular" aria-label="Webtoon">
+      <span class="ob-b"><img src={O + 'celular.webp'} alt="" width="553" height="900" />
+        <span class="ob-cel__s"><span class="ob-cel__t" data-strip><img src={O + 'webtoon.webp'} alt="" width="420" height="1493" /><img src={O + 'webtoon.webp'} alt="" width="420" height="1493" /></span></span>
+      </span>
+    </button>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { audio as siteAudio, onSound } from '../../lib/som';
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T & HTMLElement>(s)!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- som: tudo sintetizado, baixo, só no clique; quem liga e desliga é o botão da barra (lib/som) ---
+  let ctx: AudioContext | null = null, out: GainNode, noiseBuf: AudioBuffer;
+  const audio = () => {
+    const c = siteAudio();
+    if (c && !ctx) {
+      ctx = c;
+      out = c.createGain(); out.gain.value = 0.55; out.connect(c.destination);
+      noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return c;
+  };
+  const env = (c: AudioContext, t: number, peak: number, dur: number, attack = 0.002) => {
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(out); return g;
+  };
+  const tone = (c: AudioContext, t: number, f: number, peak: number, dur: number, type: OscillatorType = 'sine', to = f) => {
+    const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = env(c, t, peak, dur); o.connect(g); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const hiss = (c: AudioContext, t: number, f: number, q: number, peak: number, dur: number, to = f, attack = 0.002, type: BiquadFilterType = 'bandpass') => {
+    const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const b = c.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + dur);
+    s.connect(b).connect(env(c, t, peak, dur, attack)); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+  };
+  const clank = (v = 1) => { const c = audio(); if (!c) return; const t = c.currentTime;
+    tone(c, t, 92, 0.6 * v, 0.2, 'sine', 48); hiss(c, t, 2600, 0.8, 0.22 * v, 0.045);
+    [[523, 0.13, 0.5], [1187, 0.1, 0.42], [1914, 0.07, 0.3], [2871, 0.045, 0.2]].forEach(([f, p, d]) => tone(c, t, f, p * v, d)); };
+  const key = (k: number) => { const c = audio(); if (!c) return; const t = c.currentTime;
+    hiss(c, t, 3600 + k * 260, 3, 0.4, 0.014); tone(c, t, 240, 0.12, 0.03, 'triangle', 150); hiss(c, t + 0.055, 4700, 3, 0.16, 0.01); };
+  const rumble = () => { const c = audio(); if (!c) return; const t = c.currentTime;
+    const o = c.createOscillator(), l = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 58; l.type = 'lowpass'; l.frequency.value = 260;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.03); g.gain.setValueAtTime(0.3, t + 0.34); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+    o.connect(l).connect(g).connect(out); o.start(t); o.stop(t + 0.5); };
+  const swipe = () => { const c = audio(); if (!c) return; hiss(c, c.currentTime, 700, 1.1, 0.16, 0.24, 2600, 0.05); };
+  let rain: { s: AudioBufferSourceNode; g: GainNode } | null = null, dropT = 0;
+  const rainStop = (fade = 0.5) => { clearInterval(dropT); if (!rain || !ctx) return; const { s, g } = rain; rain = null;
+    const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fade / 4); s.stop(t + fade * 2); };
+  const rainStart = () => { const c = audio(); if (!c) return; rainStop(0.1); const t = c.currentTime;
+    const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.055, t + 0.9);
+    s.connect(hp).connect(lp).connect(g).connect(out); s.start(t); rain = { s, g };
+    dropT = window.setInterval(() => { if (ctx) tone(ctx, ctx.currentTime, 1100 + Math.random() * 1500, 0.018, 0.05, 'sine', 700); }, 130); };
+
+  onSound((v) => { if (!v) rainStop(0.1); });   // desligar na barra do topo cala a chuva
+
+  const objs = [...document.querySelectorAll<HTMLElement>('[data-o]')];
+  const body = (n: string) => $(`[data-o="${n}"] .ob-b`);
+  const click = (n: string, fn: () => void) => $(`[data-o="${n}"]`).addEventListener('click', fn);
+
+  // --- halter: sobe, cai e o que está em volta sente ---
+  let lift: gsap.core.Timeline | null = null;
+  click('halter', () => {
+    if (calm) { clank(); return; }
+    if (lift?.isActive()) return;
+    const h = body('halter'), others = objs.filter((o) => o.dataset.o !== 'halter').map((o) => o.querySelector('.ob-b')!);
+    lift = gsap.timeline()
+      .to(h, { y: 5, scaleY: 0.96, duration: 0.12, ease: 'power2.out' })
+      .to(h, { y: -92, rotation: -9, scaleY: 1, duration: 0.5, ease: 'power3.out' })
+      .to(h, { y: 0, rotation: 2, duration: 0.27, ease: 'power3.in' })
+      .add(() => clank())
+      .addLabel('hit')
+      .to(h, { scaleY: 0.9, scaleX: 1.04, duration: 0.05 }, 'hit')
+      .fromTo('[data-grid]', { y: 0 }, { keyframes: { y: [0, 9, -4, 2, 0] }, duration: 0.42, ease: 'power1.out', immediateRender: false }, 'hit')
+      .fromTo(others, { y: 0 }, { keyframes: { y: [0, -13, 0, -3, 0] }, duration: 0.5, stagger: 0.03, ease: 'power1.inOut', immediateRender: false }, 'hit')
+      .to(h, { scaleY: 1, scaleX: 1, y: -11, rotation: -2, duration: 0.13, ease: 'power2.out' }, 'hit+=0.05')
+      .to(h, { y: 0, rotation: 0, duration: 0.12, ease: 'power2.in' }, 'hit+=0.18')
+      .add(() => clank(0.3), 'hit+=0.3');
+  });
+
+  // --- controle: os quatro botões afundam e ele vibra ---
+  let pad: gsap.core.Timeline | null = null;
+  click('controle', () => {
+    pad?.progress(1).kill();
+    const keys = gsap.utils.toArray<HTMLElement>('[data-key]'), c = body('controle');
+    pad = gsap.timeline();
+    keys.forEach((k, i) => { pad!.add(() => key(i), i * 0.1).set(k, { opacity: 1 }, i * 0.1).fromTo(k, { scale: 1 }, { scale: 0.86, duration: 0.05 }, i * 0.1).to(k, { scale: 1, duration: 0.09 }).set(k, { opacity: 0 }); });
+    pad.add(rumble, 0.5);
+    if (!calm) pad.fromTo(c, { x: -2.5, rotation: -1.1 }, { x: 2.5, rotation: 1.1, duration: 0.032, repeat: 13, yoyo: true, ease: 'none', immediateRender: false }, 0.5).to(c, { x: 0, rotation: 0, duration: 0.12 });
+  });
+
+  // --- celular: a tira nunca acaba (duas cópias, posição por módulo) ---
+  const strip = $('[data-strip]'), pos = { v: 0 };
+  const draw = () => { const h = strip.scrollHeight / 2; strip.style.transform = `translate3d(0,${-(((pos.v % 1) + 1) % 1) * h}px,0)`; };
+  let target = 0;
+  click('celular', () => { target += 0.31; swipe(); gsap.to(pos, { v: target, duration: calm ? 0 : 1.05, ease: 'expo.out', overwrite: true, onUpdate: draw }); });
+  if (!calm) {
+    $('[data-o="celular"]').addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; target += 0.06; gsap.to(pos, { v: target, duration: 0.9, ease: 'power2.out', overwrite: true, onUpdate: draw }); });
+  }
+
+  // --- TV: liga na cena da chuva; outro clique desliga ---
+  const tv = $('[data-o="tv"]'), on = $('[data-tv-on]'), cv = $<HTMLCanvasElement>('[data-rain]'), g2 = cv.getContext('2d')!;
+  const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * 280, y: Math.random() * 190, l: 7 + Math.random() * 9, v: 330 + Math.random() * 190 }));
+  const paint = (dt: number) => { g2.clearRect(0, 0, 260, 190); g2.strokeStyle = 'rgba(243,236,223,.42)'; g2.lineWidth = 1; g2.beginPath();
+    for (const d of drops) { d.y += d.v * dt; if (d.y > 190) { d.y = -d.l; d.x = Math.random() * 280; } g2.moveTo(d.x, d.y); g2.lineTo(d.x - d.l * 0.16, d.y + d.l); } g2.stroke(); };
+  const tick = (_t: number, ms: number) => paint(Math.min(ms, 50) / 1000);
+  let isOn = false, quiet = 0;
+  gsap.set(on, { autoAlpha: 0 });
+  const off = () => { isOn = false; tv.setAttribute('aria-pressed', 'false'); clearTimeout(quiet); rainStop(0.25);
+    gsap.timeline({ onComplete: () => gsap.ticker.remove(tick) }).to(on, { scaleY: 0.015, filter: 'brightness(3)', duration: calm ? 0 : 0.16, ease: 'power3.in' }).to(on, { scaleX: 0, duration: calm ? 0 : 0.12 }).set(on, { autoAlpha: 0 }); };
+  tv.addEventListener('click', () => {
+    key(0); gsap.killTweensOf(on);
+    if (isOn) { off(); return; }
+    isOn = true; tv.setAttribute('aria-pressed', 'true'); rainStart();
+    paint(0); if (!calm) gsap.ticker.add(tick);
+    gsap.timeline().set(on, { autoAlpha: 1, scaleX: calm ? 1 : 0.05, scaleY: calm ? 1 : 0.015, filter: 'brightness(3)' })
+      .to(on, { scaleX: 1, duration: calm ? 0 : 0.14, ease: 'power2.out' }).to(on, { scaleY: 1, duration: calm ? 0 : 0.26, ease: 'expo.out' })
+      .to(on, { filter: 'brightness(1)', duration: calm ? 0 : 0.5 }, '<');
+    clearTimeout(quiet); quiet = window.setTimeout(() => rainStop(2), 9000); // a cena fica; o som some sozinho
+  });
+  // saiu da tela ou abriu o mundo de um hobby: a TV desliga e a chuva para
+  const wrap = $('[data-wrap]');
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && isOn) off(); }).observe(wrap);
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { if (isOn) off(); }));
+  // chegada: os objetos pousam no bento, um depois do outro, uma vez só
+  if (!calm) {
+    const bodies = objs.map((o) => o.querySelector('.ob-b')!);
+    gsap.set(bodies, { y: -70, autoAlpha: 0 });
+    const land = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; land.disconnect();
+      gsap.to(bodies, { y: 0, duration: 0.62, stagger: 0.09, ease: 'bounce.out' }); gsap.to(bodies, { autoAlpha: 1, duration: 0.2, stagger: 0.09 }); }, { threshold: 0.3 });
+    land.observe(wrap);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) rainStop(0.1); });
+</script>
+
+<style>
+  .ob-wrap { position: relative; width: min(940px, 100vw - 460px); margin: 190px auto 0; }
+
+  /* objetos: apoiados no bento, não espalhados */
+  .ob-o { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: translate var(--d-2) var(--e-pop), rotate var(--d-2) var(--e-pop), scale var(--d-1) var(--e-out); }
+  .ob-o:active { scale: .97; }
+  .ob-o:focus-visible { outline: 2px solid var(--paper); outline-offset: 6px; border-radius: var(--r-3); }
+  .ob-b { position: relative; display: block; transform-origin: 50% 100%; filter: drop-shadow(0 10px 12px rgb(20 9 6 / .42)); }
+  .ob-b > img { display: block; width: 100%; height: auto; }
+  .ob-tv { width: 206px; left: 5%; bottom: calc(100% - 5px); }
+  .ob-halter { width: 196px; right: 3%; bottom: calc(100% - 7px); }
+  .ob-controle { width: 214px; right: calc(100% - 22px); bottom: 7%; rotate: -13deg; }
+  .ob-celular { width: 122px; left: calc(100% - 8px); bottom: -14px; rotate: 9deg; }
+  @media (hover: hover) {
+    .ob-tv:hover { rotate: -2deg; } .ob-halter:hover { translate: 0 -8px; rotate: -4deg; }
+    .ob-controle:hover { rotate: -7deg; } .ob-celular:hover { rotate: 4deg; }
+  }
+  @media (hover: none) {
+    .ob-tv:active { rotate: -2deg; } .ob-halter:active { translate: 0 -8px; rotate: -4deg; }
+    .ob-controle:active { rotate: -7deg; } .ob-celular:active { rotate: 4deg; }
+  }
+  .ob-tv__s { position: absolute; left: 12.9%; top: 15.3%; width: 65.6%; height: 62.4%; overflow: hidden; border-radius: 13% / 16%; }
+  .ob-tv__s::after { content: ''; position: absolute; inset: 0; background: radial-gradient(90% 70% at 18% 8%, rgb(255 246 230 / .17), transparent 60%); box-shadow: inset 0 0 14px rgb(20 9 6 / .6); border-radius: inherit; }
+  .ob-tv__on { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+  .ob-tv__on img { position: absolute; width: 175%; max-width: none; left: -39%; top: -57%; height: auto; }
+  .ob-tv__on canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ob-key { position: absolute; inset: 0; opacity: 0; clip-path: circle(3.9% at var(--x) var(--y)); transform-origin: var(--x) var(--y); filter: brightness(.72); }
+  .ob-cel__s { position: absolute; left: 9.7%; top: 5%; width: 80.4%; height: 90.2%; overflow: hidden; border-radius: 15% / 7.8%; background: #f3ecdf; box-shadow: inset 0 0 0 1px #3b2620; }
+  .ob-cel__t { display: block; will-change: transform; } .ob-cel__t img { display: block; width: 100%; height: auto; }
+  @media (max-width: 1180px) {
+    .ob-wrap { width: min(760px, 100%); margin: 220px auto 200px; }
+    .ob-controle { right: auto; left: 4%; bottom: auto; top: calc(100% + 26px); }
+    .ob-celular { left: auto; right: 9%; bottom: auto; top: calc(100% - 18px); }
+  }
+  @media (max-width: 760px) {
+    .ob-tv { width: 158px; } .ob-halter { width: 146px; } .ob-controle { width: 172px; } .ob-celular { width: 104px; }
+  }
+</style>

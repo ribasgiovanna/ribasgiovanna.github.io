@@ -1,0 +1,204 @@
+---
+// O caminho de um evento no Cobot, num plano só.
+// A câmera acompanha o comando: canal da equipe no Discord → VM (systemd, Python, SQLite) → fórum → de volta à VM no fim do prazo.
+// Evento, prazo e linhas do terminal são ilustrativos.
+// `compact`: versão da moldura da seção Projetos.
+import { novo } from '../../i18n/novo';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+// o comando e os campos ficam como no bot de verdade, que é em português; o resto acompanha o idioma
+const { tx } = novo(Astro.currentLocale);
+const event = tx('Evento de tecnologia', 'Tech event'), due = tx('sexta, 18h', 'Friday, 6 pm'), online = tx('serviço no ar', 'service running');
+const tags = tx(['presencial', 'gratuito', 'workshop'], ['in person', 'free', 'workshop']);
+const fields = [['titulo', event], ['prazo', due], ['modalidade', tags[0]], ['valor', tags[1]], ['tipo', tags[2]]];
+const logA = [['systemd', online], ['cobot', tx('/evento criar recebido', '/evento criar received')], ['cobot', tx('post montado, 3 tags', 'post built, 3 tags')], ['sqlite', tx('prazo salvo', 'deadline saved')]];
+const logB = [['systemd', online], ['cobot', tx('confere prazos a cada 30 s', 'checks deadlines every 30 s')], ['sqlite', tx('inscrições encerradas', 'registration closed')], ['cobot', tx('remove o post', 'removes the post')]];
+const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
+---
+<div class:list={['cb', { 'cb--mini': compact }]} data-cb={compact ? 'mini' : 'full'} role="img"
+  aria-label={tx('O caminho de um evento no Cobot: alguém da equipe escreve /evento criar no Discord; o comando chega ao bot em Python, numa VM Ubuntu na Oracle Cloud mantida pelo systemd; o prazo é salvo no SQLite e o post sai no fórum com as tags; a cada 30 segundos o bot confere os prazos e, quando as inscrições terminam, remove o post',
+    'The life of an event in Cobot: someone on the team types /evento criar on Discord; the command reaches the Python bot, on an Ubuntu VM at Oracle Cloud kept running by systemd; the deadline is saved in SQLite and the post goes to the forum with its tags; every 30 seconds the bot checks the deadlines and, when registration closes, removes the post')}>
+  <div class="cb-world" data-cb-world>
+    <section class="cb-scene">
+      <div class="cb-win cb-win--chat" data-cb-chat>
+        <p class="cb-head">Discord <span>{tx('canal da equipe', 'team channel')}</span></p>
+        <div class="cb-body">
+          <p class="cb-cmd"><span>{[...'/evento criar'].map((c) => <i data-cb-c>{c === ' ' ? '\u00a0' : c}</i>)}</span></p>
+          {fields.map(([k, v]) => <p class="cb-row" data-cb-f><span>{k}</span><b>{v}</b></p>)}
+        </div>
+      </div>
+    </section>
+    <section class="cb-scene cb-scene--vm">
+      <div class="cb-win cb-win--vm">
+        <p class="cb-head">VM Ubuntu <span>Oracle Cloud</span></p>
+        <div class="cb-body cb-logs">
+          <div data-cb-loga>{logA.map(([k, v]) => <p class="cb-row" data-cb-a><span>{k}</span><b>{v}</b></p>)}</div>
+          <div class="cb-logb" data-cb-logb>{logB.map(([k, v], i) => <p class="cb-row" data-cb-b><span>{k}</span><b>{v}{i === 1 && <i class="cb-scan"><i data-cb-scan></i></i>}</b></p>)}</div>
+        </div>
+      </div>
+      <div class="cb-side">
+        <div class="cb-mugbox">
+          <span class="cb-pack" data-cb-pack>/evento criar</span>
+          <div class="cb-mug" data-cb-mug>{faces.map((f) => <img src={`/images/cobot/cobot-${f}.webp`} alt="" width="900" height="760" data-face={f} class:list={[{ on: f === 'feliz' }]} />)}</div>
+        </div>
+        <div class="cb-db" data-cb-db><p class="cb-db__t">SQLite</p><p class="cb-row"><span>{tx('evento', 'event')}</span><b>{event}</b></p><p class="cb-row"><span>{tx('prazo', 'due')}</span><b>{due}</b></p></div>
+      </div>
+    </section>
+    <section class="cb-scene">
+      <div class="cb-win cb-win--forum">
+        <p class="cb-head">Discord <span>{tx('fórum de eventos', 'events forum')}</span></p>
+        <div class="cb-body cb-forum">
+          <div class="cb-post" data-cb-post>
+            <p class="cb-title">{event}</p>
+            <p class="cb-chips">{tags.map((t) => <span data-cb-t>{t}</span>)}</p>
+            <p class="cb-until">{tx('Inscrições até', 'Register by')} {due}</p>
+          </div>
+          {[0, 1].map(() => <div class="cb-ghost" data-cb-ghost><i></i><i></i></div>)}
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="cb-rail"><i class="cb-line"></i><i class="cb-dot" data-cb-dot></i>{['Discord', 'VM', tx('Fórum', 'Forum')].map((t, i) => <span class:list={[{ on: i === 0 }]} data-cb-stop>{t}</span>)}</div>
+</div>
+
+<style is:global>
+  .cb { position: absolute; inset: 0; container-type: size; color: var(--ink); background: var(--paper); overflow: hidden; }
+  .cb p { margin: 0; }
+  .cb i { font-style: normal; }
+  .cb-world { --u: min(1cqw, 1.78cqh); position: absolute; inset: 0 auto calc(var(--u) * 9) 0; width: 300%; display: grid; grid-template: 100% / repeat(3, 1fr); }
+  .cb-scene { display: grid; place-items: center; align-content: center; padding-top: calc(var(--u) * 1.5); }
+  .cb-scene--vm { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: calc(var(--u) * 3.5); }
+  .cb-win { width: calc(var(--u) * 58); border-radius: calc(var(--u) * 2.2); overflow: hidden; background: var(--white); box-shadow: var(--sh-2); }
+  .cb-win--vm { width: calc(var(--u) * 51); background: var(--ink); color: var(--cream); }
+  .cb-win--forum { overflow: visible; }
+  .cb-head { display: flex; justify-content: space-between; gap: 1em; padding: calc(var(--u) * 1.7) calc(var(--u) * 2.4); border-bottom: 1px solid rgb(34 54 68 / .12); font: 700 max(12px, calc(var(--u) * 1.75))/1.1 var(--text); }
+  .cb-head span { font-weight: 500; }
+  .cb-win--vm .cb-head { border-color: rgb(239 230 212 / .18); }
+  .cb-body { display: grid; gap: calc(var(--u) * 1.5); padding: calc(var(--u) * 2.4); }
+  .cb-cmd { justify-self: start; margin-bottom: calc(var(--u) * .6) !important; padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 1.2); background: var(--ink); color: var(--cream); font: 600 calc(var(--u) * 3)/1.1 var(--text); }
+  .cb-row { display: grid; grid-template-columns: calc(var(--u) * 13) 1fr; align-items: baseline; font: 500 max(12px, calc(var(--u) * 1.95))/1.25 var(--text); }
+  .cb-row b { font-weight: 600; }
+  .cb-win--vm .cb-row { grid-template-columns: calc(var(--u) * 10.5) 1fr; }
+  .cb-win--vm .cb-row span { color: var(--mist); }
+  .cb-logs > div { grid-area: 1 / 1; display: grid; align-content: start; gap: calc(var(--u) * 1.8); }
+  .cb-logb { opacity: 0; }
+  .cb-scan { display: block; height: 3px; margin-top: calc(var(--u) * .7); border-radius: 3px; overflow: hidden; background: rgb(239 230 212 / .22); }
+  .cb-scan i { display: block; height: 100%; background: var(--kraft); transform: scaleX(0); transform-origin: left; }
+  .cb-side { display: grid; justify-items: center; gap: calc(var(--u) * 1.4); }
+  .cb-mugbox { position: relative; width: calc(var(--u) * 22); }
+  .cb-mug { position: relative; aspect-ratio: 900 / 760; transform-origin: 50% 92%; }
+  .cb .cb-mug img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+  .cb .cb-mug img.on { opacity: 1; }
+  /* o comando mora na boca da caneca; --k o leva de volta à cena do Discord, sem medir nada na página */
+  .cb-pack { --k: 0; position: absolute; left: 46%; top: 12%; z-index: 2; padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6); border-radius: 99px; background: var(--coffee, var(--coffee)); color: var(--cream); font: 600 max(12px, calc(var(--u) * 2))/1 var(--text); white-space: nowrap; translate: calc(-50% + var(--k) * 100cqw) -50%; opacity: 0; }
+  .cb-db { width: calc(var(--u) * 31); display: grid; gap: calc(var(--u) * .7); padding: calc(var(--u) * 1.6) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.6); background: var(--cream); }
+  .cb-db__t { font: 700 max(12px, calc(var(--u) * 1.75))/1.2 var(--text); }
+  .cb-db .cb-row { grid-template-columns: calc(var(--u) * 7.5) 1fr; font-size: max(11.5px, calc(var(--u) * 1.65)); }
+  .cb-post { --k: 0; position: relative; z-index: 2; display: grid; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 2.2); border-radius: calc(var(--u) * 1.6); background: var(--white); box-shadow: var(--sh-1), 0 0 0 1px rgb(34 54 68 / .1); translate: calc(var(--k) * 74cqw) 0; }
+  .cb-title { font: 800 calc(var(--u) * 3.6)/1.05 var(--display); letter-spacing: -.03em; }
+  .cb-chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .8); }
+  .cb-chips span { padding: calc(var(--u) * .8) calc(var(--u) * 1.4); border-radius: 99px; background: var(--cream); font: 500 max(11.5px, calc(var(--u) * 1.65))/1 var(--text); }
+  .cb-until { font: 500 max(12px, calc(var(--u) * 1.75))/1.2 var(--text); }
+  .cb-ghost { display: grid; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2); }
+  .cb-ghost i { height: calc(var(--u) * 1.3); width: 52%; border-radius: 99px; background: rgb(34 54 68 / .13); }
+  .cb-ghost i + i { width: 30%; background: rgb(34 54 68 / .08); }
+  .cb-rail { --u: min(1cqw, 1.78cqh); position: absolute; left: 50%; bottom: calc(var(--u) * 2.8); width: calc(var(--u) * 58); translate: -50% 0; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; padding-top: calc(var(--u) * 2.6); font: 500 max(12.5px, calc(var(--u) * 1.75))/1 var(--text); }
+  .cb-rail span { font-weight: 500; transition: color var(--d-2) var(--e-out); color: var(--petrol); }
+  .cb-rail span.on { font-weight: 700; color: var(--ink); }
+  .cb-line { position: absolute; left: 16.667%; right: 16.667%; top: calc(var(--u) * .7 - 1px); height: 2px; border-radius: 2px; background: rgb(34 54 68 / .2); }
+  .cb-dot { position: absolute; left: 16.667%; top: 0; width: calc(var(--u) * 1.4); aspect-ratio: 1; border-radius: 50%; background: var(--coffee); translate: -50% 0; }
+  @container (max-width: 640px) {
+    .cb-world, .cb-rail { --u: 2.1cqw; }
+    .cb-win, .cb-win--vm { width: calc(var(--u) * 41); }
+    .cb-rail { width: calc(var(--u) * 41); bottom: calc(var(--u) * 2.6); }
+    .cb-scene--vm { grid-template-columns: auto; gap: calc(var(--u) * 2.4); }
+    .cb-row { grid-template-columns: calc(var(--u) * 12) 1fr; }
+    .cb-title { font-size: calc(var(--u) * 3.1); }
+    .cb-chips span { padding-inline: calc(var(--u) * 1); }
+    .cb--mini .cb-post { padding: calc(var(--u) * 1.6); }
+    .cb--mini .cb-world, .cb--mini .cb-rail { --u: 1.8cqw; }
+    .cb--mini .cb-world { bottom: calc(var(--u) * 8); }
+    .cb--mini .cb-scene { padding-top: calc(var(--u) * 1.5); }
+    .cb--mini .cb-scene--vm { grid-template-columns: auto auto; gap: 0; }
+    .cb--mini .cb-win--vm { width: calc(var(--u) * 40); } .cb--mini .cb-win--vm .cb-row { grid-template-columns: calc(var(--u) * 8.6) 1fr; }
+    .cb--mini .cb-mugbox { width: calc(var(--u) * 15); margin-left: calc(var(--u) * -2); }
+    .cb--mini .cb-db, .cb--mini .cb-win--chat .cb-row:nth-of-type(n + 5), .cb--mini .cb-ghost + .cb-ghost { display: none; }
+    .cb--mini .cb-body { gap: calc(var(--u) * 1); padding: calc(var(--u) * 1.8) calc(var(--u) * 2.2); }
+    .cb--mini .cb-logs > div { gap: calc(var(--u) * 1.1); }
+  }
+  /* movimento reduzido: a cena parada é a da VM, com o registro completo */
+  @media (prefers-reduced-motion: reduce) { .cb-world { transform: translateX(-33.3333%); } .cb-dot { left: 50%; } }
+  html.calm .cb-world { transform: translateX(-33.3333%); } html.calm .cb-dot { left: 50%; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-cb]').forEach((cb) => {
+    const q = gsap.utils.selector(cb);
+    const stops = q('[data-cb-stop]') as HTMLElement[];
+    const at = (k: number) => () => stops.forEach((s, i) => s.classList.toggle('on', i === k));
+    if (reduce) { at(1)(); return; }
+    const world = q('[data-cb-world]'), dot = q('[data-cb-dot]'), mug = q('[data-cb-mug]'), pack = q('[data-cb-pack]'), post = q('[data-cb-post]'), db = q('[data-cb-db]');
+    const imgs = q('[data-face]') as HTMLElement[];
+    const face = (f: string) => () => imgs.forEach((i) => i.classList.toggle('on', i.dataset.face === f));
+
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: .2, paused: true });
+    // a câmera e o ponto da linha andam juntos
+    const go = (k: number, label: string, dur = 1.25) => tl
+      .to(world, { xPercent: -100 / 3 * k, duration: dur, ease: 'power3.inOut' }, label)
+      .to(dot, { left: `${16.667 + 33.333 * k}%`, duration: dur, ease: 'power3.inOut' }, label)
+      .call(at(k), [], `${label}+=${dur * .5}`);
+
+    tl.set(q('[data-cb-c]'), { opacity: 0 }).set(q('[data-cb-f]'), { opacity: 0, y: 8 }).set(q('[data-cb-a]'), { opacity: 0 }).set(q('[data-cb-b]'), { opacity: 0 })
+      .set(q('[data-cb-loga]'), { opacity: 1 }).set(q('[data-cb-logb]'), { opacity: 1 }).set(q('[data-cb-scan]'), { scaleX: 0 }).set(db, { opacity: 0, y: -14, scale: .9 })
+      .set(pack, { '--k': -1, y: 0, scale: .6, opacity: 0 }).set(post, { '--k': -1, scale: .2, opacity: 0 }).set(q('[data-cb-t]'), { opacity: 0, scale: .6 }).set(q('[data-cb-ghost]'), { y: 0 })
+      .call(face('feliz')).call(at(0))
+      // 1. alguém da equipe escreve o comando
+      .to(q('[data-cb-c]'), { opacity: 1, duration: .01, stagger: .07 }, .5)
+      .to(q('[data-cb-f]'), { opacity: 1, y: 0, duration: .35, stagger: .22, ease: 'power3.out' }, '+=.15')
+      // 2. o comando sai do Discord, atravessa e cai no bot, dentro da VM
+      .addLabel('send', '+=.7')
+      .to(pack, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(1.7)' }, 'send');
+    tl.addLabel('leave', 'send+=.3');
+    go(1, 'leave');
+    tl.to(pack, { '--k': 0, duration: 1.25, ease: 'power3.inOut' }, 'send+=.3')
+      .to(pack, { y: -46, duration: .7, ease: 'sine.out' }, 'send+=.5')
+      .to(q('[data-cb-a]')[0], { opacity: 1, duration: .2 }, 'send+=.9')
+      .call(face('surpreso'), [], 'send+=1.3')
+      .to(pack, { y: 14, scale: 0, duration: .4, ease: 'power2.in' }, 'send+=1.55')
+      .addLabel('in', 'send+=1.95')
+      .to(mug, { scaleY: .88, scaleX: 1.08, duration: .13, ease: 'power2.out' }, 'in')
+      .to(mug, { scaleY: 1, scaleX: 1, duration: .8, ease: 'elastic.out(1, .45)' }, 'in+=.13')
+      .call(face('feliz'), [], 'in+=.6')
+      .to(q('[data-cb-a]').slice(1), { opacity: 1, duration: .2, stagger: .65 }, 'in+=.2')
+      .to(db, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'expo.out' }, 'in+=1.5')
+      // 3. o post sai da caneca e pousa no fórum
+      .addLabel('pub', 'in+=3');
+    go(2, 'pub');
+    tl.to(post, { opacity: 1, duration: .2 }, 'pub')
+      .to(post, { '--k': 0, scale: 1, duration: 1.35, ease: 'power3.inOut' }, 'pub')
+      .to(q('[data-cb-t]'), { opacity: 1, scale: 1, duration: .35, stagger: .1, ease: 'back.out(1.6)' }, 'pub+=1.35')
+      // 4. de volta à VM: a conferência, até o prazo acabar
+      .addLabel('back', 'pub+=3.4').set(q('[data-cb-loga]'), { opacity: 0 }, 'back').set(q('[data-cb-b]')[0], { opacity: 1 }, 'back').call(face('olhando-cima'), [], 'back');
+    go(1, 'back');
+    tl.to(q('[data-cb-b]')[1], { opacity: 1, duration: .2 }, 'back+=1.1')
+      .fromTo(q('[data-cb-scan]'), { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power1.inOut', repeat: 2, repeatDelay: .1, immediateRender: false }, 'back+=1.3')
+      .to(q('[data-cb-b]')[2], { opacity: 1, duration: .2 }, 'back+=4.3').call(face('surpreso'), [], 'back+=4.3')
+      .to(db, { opacity: 0, y: -14, scale: .9, duration: .4, ease: 'power2.in' }, 'back+=5')
+      .to(q('[data-cb-b]')[3], { opacity: 1, duration: .2 }, 'back+=5')
+      // 5. o post some do fórum e a lista fecha o espaço
+      .addLabel('del', 'back+=5.9');
+    go(2, 'del');
+    tl.to(post, { opacity: 0, scale: .9, duration: .4, ease: 'power2.in' }, 'del+=1.5')
+      .to(q('[data-cb-ghost]'), { y: () => -(post[0] as HTMLElement).offsetHeight, duration: .8, stagger: .06, ease: 'expo.inOut' }, 'del+=1.7')
+      .addLabel('home', 'del+=3.3');
+    // as letras somem fora de cena, antes de a câmera voltar ao começo
+    tl.set([q('[data-cb-c]'), q('[data-cb-f]')], { opacity: 0 }, 'home');
+    go(0, 'home', 1.5);
+
+    if (cb.dataset.cb === 'mini') {   // na seção Projetos, quem manda é o palco
+      cb.addEventListener('cb:play', () => tl.restart()); cb.addEventListener('cb:stop', () => tl.pause());
+    } else new IntersectionObserver(([e]) => { e.isIntersecting ? tl.play() : tl.pause(); }, { threshold: .2 }).observe(cb);
+  });
+</script>

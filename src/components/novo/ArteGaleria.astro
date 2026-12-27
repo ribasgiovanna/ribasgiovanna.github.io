@@ -1,0 +1,103 @@
+---
+// Mundo da Arte: tela cheia em WebGL (src/lib/arte-gl.ts).
+// Sem legenda nas peças: só o texto alternativo, na lista para teclado e leitor de tela.
+import { arts } from '../../data/hobbies';
+import ArteBehance from './ArteBehance.astro';
+import { novo } from '../../i18n/novo';
+const { lang, tx } = novo(Astro.currentLocale);
+// 'sala' = o mesmo mural com as medidas das outras salas da página inicial (fundo au lait, título gigante, cantos de 22 px).
+// `room`: dentro da página inicial (título h2, sem Voltar próprio); só roda entre os eventos 'arte:on' e 'arte:off'.
+interface Props { mode: 'mergulho' | 'mural' | 'sala'; room?: boolean }
+const { mode, room = false } = Astro.props;
+const Tag = room ? 'div' : 'main', Head = room ? 'h2' : 'h1';
+---
+
+<Tag class:list={['ag', `ag--${mode}`, { 'ag--room': room }]} data-ag={mode} data-ag-room={room ? '' : undefined}>
+  <Head class="ag-h">{mode === 'sala' ? <span>{tx('Algumas das artes que eu faço', 'Some of the art I make')}</span> : 'Arte'}</Head>
+  {mode === 'sala' && !room && <a class="ag-back" href="/#cafe">Voltar</a>}
+  <canvas class="ag-c" data-c aria-hidden="true"></canvas>
+  <ul class="ag-list" data-list>{arts.map((a, i) => <li><button type="button" data-i={i}><img src={a.src} alt={a.alt[lang]} width={a.w} height={a.h} loading="lazy" decoding="async" /></button></li>)}</ul>
+  {mode === 'sala' ? <ArteBehance /> : <a class="ag-be" href="https://www.behance.net/ribestudio" target="_blank" rel="noopener">Dá uma olhada no meu Behance</a>}
+  <div class="ag-ctl" data-ctl inert>
+    <button type="button" data-prev aria-label={tx('Anterior', 'Previous')}>‹</button>
+    <button type="button" data-ag-close aria-label={tx('Fechar', 'Close')}>×</button>
+    <button type="button" data-next aria-label={tx('Próxima', 'Next')}>›</button>
+  </div>
+  <p class="ag-sr" data-live aria-live="polite"></p>
+</Tag>
+
+<script>
+  import { mergulho, mural, type Gallery } from '../../lib/arte-gl';
+  const root = document.querySelector<HTMLElement>('[data-ag]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-i]')], imgs = btns.map((b) => b.querySelector('img')!);
+  const ctl = $('[data-ctl]'), live = $('[data-live]');
+  const pieces = imgs.map((i) => ({ src: i.getAttribute('src')!, w: +i.getAttribute('width')!, h: +i.getAttribute('height')! }));
+  let from: HTMLElement | null = null, g: Gallery | null = null, isOpen = false;
+  let ready = false, active = false;
+  // criada na primeira vez que a sala abre: a página não carrega WebGL à toa
+  const start = async () => {
+  active = true;
+  if (ready) { g?.home(); g?.start(); return; }
+  ready = true;
+  try {
+    g = (root.dataset.ag === 'mergulho' ? mergulho : mural)({ head: root.dataset.ag === 'sala' ? $('.ag-h') : undefined, canvas: $<HTMLCanvasElement>('[data-c]'), pieces, calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onChange: (i) => { isOpen = i !== null; root.classList.toggle('is-open', isOpen); ctl.inert = !isOpen; live.textContent = i === null ? '' : imgs[i].alt; if (!isOpen && from) { from.focus({ preventScroll: true }); from = null; } } });
+    root.classList.add('is-gl');
+    await document.fonts.ready;
+    if (active) g.start();
+  } catch { /* sem WebGL2: a lista vira uma grade comum */ }
+  if (g) {
+    const G = g;
+    btns.forEach((b, i) => b.addEventListener('click', () => { from = b; G.open(i); $('[data-next]').focus({ preventScroll: true }); }));
+    $('[data-prev]').addEventListener('click', () => G.step(-1)); $('[data-next]').addEventListener('click', () => G.step(1)); $('[data-ag-close]').addEventListener('click', () => G.close());
+    addEventListener('keydown', (e) => { if (!isOpen || !active) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); G.close(); } if (e.key === 'ArrowRight') G.step(1); if (e.key === 'ArrowLeft') G.step(-1); }, true); // antes da página: Esc fecha a peça, não a sala
+    document.addEventListener('visibilitychange', () => (document.hidden ? G.stop() : active && G.start()));
+  }
+  };
+  if (root.dataset.agRoom === undefined) start();
+  else {
+    document.addEventListener('arte:load', () => imgs.forEach((i) => { i.loading = 'eager'; }), { once: true });
+    document.addEventListener('arte:on', start);
+    document.addEventListener('arte:off', () => { active = false; g?.stop(); });
+  }
+</script>
+
+<style>
+  .ag { position: relative; min-height: 100svh; background: var(--coffee); color: var(--paper); }
+  .ag--mergulho { background: radial-gradient(70% 75% at 50% 50%, #5a3a30 0%, #38221b 45%, #1a0e0a 100%); }
+  .ag-h { margin: 0; padding: 96px 24px 24px; font: 800 clamp(4rem, 12vw, 9rem)/.9 var(--display); letter-spacing: -.05em; }
+  .ag-list { list-style: none; margin: 0; padding: 0 24px 90px; columns: 3 240px; column-gap: 14px; }
+  .ag-list button { display: block; width: 100%; padding: 0; margin: 0 0 14px; border: 0; background: none; } .ag-list img { display: block; width: 100%; height: auto; border-radius: var(--r-1); }
+  .ag-c { display: none; }
+  .is-gl { height: 100svh; overflow: clip; }
+  .is-gl .ag-c { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .is-gl .ag-list, .ag-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  /* só aparece com o foco do teclado: tira de miniaturas */
+  .is-gl .ag-list:focus-within { z-index: 5; left: 0; right: 0; bottom: 84px; width: auto; height: 132px; margin: 0; padding: 12px 24px; clip-path: none; display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--coffee); }
+  .is-gl .ag-list:focus-within button { width: auto; margin: 0; } .is-gl .ag-list:focus-within img { width: auto; height: 104px; max-width: none; }
+  .ag--mergulho.is-gl .ag-h { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; color: #7a5342; font-size: clamp(6rem, 21vw, 20rem); transition: opacity var(--d-3) var(--e-out); }
+  .ag--mergulho.is-open .ag-h { opacity: 0; }
+  .ag--mural.is-gl .ag-h { position: absolute; left: 24px; bottom: 24px; z-index: 2; padding: 14px 22px 17px; border-radius: 999px; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1; background: rgb(243 230 207 / .94); color: var(--choco); }
+  .ag-be { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 var(--t-3)/1 var(--text); color: var(--choco); text-decoration: none; }
+  .ag-be { position: absolute; z-index: 3; right: 24px; bottom: 24px; background: rgb(243 230 207 / .94); transition: scale var(--d-1) var(--e-out), opacity var(--d-2) var(--e-out); } .ag-be:active { scale: .96; }
+  .ag-ctl { position: absolute; z-index: 4; left: 50%; bottom: 20px; translate: -50% 90px; display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(243 230 207 / .94);
+    box-shadow: var(--shc-1); visibility: hidden; transition: translate var(--d-2) var(--e-out), visibility 0s var(--d-2); }
+  .is-open .ag-ctl { translate: -50% 0; visibility: visible; transition: translate var(--d-2) var(--e-out) var(--d-1), visibility 0s; }
+  .ag-ctl button { width: 48px; height: 48px; padding: 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--choco); font: 500 1.7rem/1 var(--text); cursor: pointer; transition: background-color var(--d-1) var(--e-out), scale var(--d-1) var(--e-out); }
+  .ag-ctl button:hover { background: rgb(59 38 32 / .12); } .ag-ctl button:active { scale: .94; }
+  .ag a:focus-visible, .ag button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .ag .ag-list button:focus-visible { outline-width: 4px; }
+  .ag .ag-ctl button:focus-visible { outline-color: var(--choco); outline-offset: -4px; }
+  .ag--sala { background: var(--latte); color: var(--choco); }
+  .ag--sala .ag-h { position: relative; box-sizing: border-box; max-width: 1240px; margin: 0 auto; padding: 96px var(--gutter) 5vh; font-size: clamp(3.2rem, 5.9vw, 6rem); line-height: .94; letter-spacing: -.045em; }
+  .ag--sala .ag-h span { display: block; max-width: 50%; text-wrap: balance; }
+  .ag--sala.is-gl .ag-h { z-index: 2; pointer-events: none; transition: opacity var(--d-2) var(--e-out); will-change: transform; }
+  .ag--sala.is-open .ag-h { opacity: 0; }
+  .ag-back { position: absolute; z-index: 3; left: var(--gutter); top: 18px; padding: 12px 20px; border-radius: 999px; background: var(--choco); color: var(--paper); font: 600 var(--t-3)/1.25 var(--text); text-decoration: none; }
+  .ag-back:active { scale: .96; }
+  .ag--sala :global(.bh) { transition: opacity var(--d-2) var(--e-out); } .ag--sala.is-open :global(.bh) { opacity: 0; visibility: hidden; }
+  .ag--sala .ag-back:focus-visible { outline-color: var(--choco); }
+  .ag--room.is-gl { height: 100dvh; min-height: 0; }
+  @media (max-width: 760px) { .ag--sala:not(.ag--room) .ag-h { padding-top: 140px; } .ag--sala .ag-h span { max-width: none; } .is-open .ag-be, .is-open .ag-h { opacity: 0; } .ag--mural.is-gl .ag-h { left: 14px; bottom: 16px; font-size: 1.2rem; } .ag-be { right: 14px; bottom: 16px; padding: 0 14px; font-size: var(--t-2); } }
+</style>

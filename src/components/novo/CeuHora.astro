@@ -1,0 +1,57 @@
+---
+// O céu muda conforme a hora de quem visita (cores e contraste em src/lib/ceu.ts). Fica logo depois do fundo `[data-ceu]`: página inicial, projetos e 404.
+import { KEYS } from '../../lib/ceu';
+const keys = KEYS.map(([h, t]) => [h, ...[t.a, t.b, t.c, t.veil].flat().map((v) => Math.round(v * 255)), t.o]);
+---
+
+<script is:inline define:vars={{ keys }}>
+  // antes da primeira pintura: sem isto, à noite o céu de dia piscaria na abertura
+  (function () {
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60, i = 0;
+    while (h >= keys[i + 1][0]) i++;
+    var x = keys[i], y = keys[i + 1], k = (h - x[0]) / (y[0] - x[0]), s = document.querySelector('[data-ceu]').style;
+    var at = function (n) { return x[n] + (y[n] - x[n]) * k; };
+    ['a', 'b', 'c', 'veil'].forEach(function (name, n) {
+      s.setProperty('--sky-' + name, 'rgb(' + [1, 2, 3].map(function (m) { return Math.round(at(n * 3 + m)); }).join(' ') + ')');
+    });
+    s.setProperty('--sky-o', at(13).toFixed(3));
+    // a cor da página é a que o Safari usa atrás das barras dele: a mesma da borda do céu
+    document.documentElement.style.setProperty('--page', 'rgb(' + [1, 2, 3].map(function (m) { var a = at(m); return Math.round(a + (at(9 + m) - a) * at(13)); }).join(' ') + ')');
+  })();
+</script>
+
+<script>
+  import { gsap } from 'gsap';
+  import { sky } from '../../lib/gradient-shader';
+  import { blend, skyAt, type Rgb, type Tones } from '../../lib/ceu';
+  import { lerCor, soltaSombra, tiras, toque } from '../../lib/bordas';
+
+  const back = document.querySelector<HTMLElement>('[data-ceu]')!;
+  const css = (c: Rgb) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const now = () => { const d = new Date(); return skyAt(d.getHours() + d.getMinutes() / 60); };
+  // projetos e 404: a barra do Safari segue o céu (no início, index.astro também cuida do azul e do café)
+  const tira = toque() && !document.querySelector('[data-cup]') ? tiras() : null;
+  if (toque()) soltaSombra(document.querySelectorAll<HTMLElement>('.rt-canvas, .pl-frame, .pp-frame'));
+  let shown = now(), move: gsap.core.Tween | undefined;
+
+  const paint = (t: Tones) => {
+    shown = sky.tones = t;
+    for (const k of ['a', 'b', 'c', 'veil'] as const) back.style.setProperty(`--sky-${k}`, css(t[k]));
+    back.style.setProperty('--sky-o', t.o.toFixed(3));
+    const page = css(t.a.map((v, i) => v + (t.veil[i] - v) * t.o) as Rgb);
+    document.documentElement.style.setProperty('--page', page);
+    tira?.('top', lerCor(page)); tira?.('bottom', lerCor(page));
+  };
+  // acompanha o relógio com a página aberta; ao voltar para a aba depois de horas, a passagem é suave
+  const follow = () => {
+    if (document.hidden) return;
+    const from = shown, to = now(), s = { k: 0 };
+    move?.kill();
+    if (calm) return paint(to);
+    move = gsap.to(s, { k: 1, duration: 2.4, ease: 'sine.inOut', onUpdate: () => paint(blend(from, to, s.k)) });
+  };
+  paint(shown);
+  setInterval(follow, 60_000);
+  document.addEventListener('visibilitychange', follow);
+</script>

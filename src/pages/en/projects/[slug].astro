@@ -1,0 +1,9 @@
+---
+// A mesma página de projeto, em inglês.
+import Page from '../../projetos/[slug].astro';
+import { projectPages } from '../../../lib/project-pages';
+export async function getStaticPaths() {
+  return projectPages('en');
+}
+---
+<Page {...Astro.props} />

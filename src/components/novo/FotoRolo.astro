@@ -1,0 +1,244 @@
+---
+import { novo } from '../../i18n/novo';
+// Sala de Fotografia: uma parede elástica que ocupa a tela, sem rolagem.
+// As fotos perto do cursor crescem e as outras se apertam; as sequências da câmera andam conforme o cursor chega perto.
+// Fotos em public/hobbies/fotos; ordem por cor, das quentes para as frias.
+// `room`: dentro da página inicial (h2, sem Voltar próprio); só roda entre 'fotografia:on' e 'fotografia:off'.
+const { room = false } = Astro.props as { room?: boolean };
+const { lang, tx } = novo(Astro.currentLocale);
+const T = room ? 'h2' : 'h1';
+const S = '/hobbies/fotos/';
+// n: quantidade de quadros da sequência; volta: vai e volta em vez de recomeçar
+type Photo = { id: string; w: number; h: number; alt: string; en: string; n?: number; back?: boolean };
+const photos: (Photo | null)[] = [
+  { id: 'catedral', w: 1800, h: 866, alt: 'Nave de uma catedral gótica iluminada em tons dourados', en: 'The nave of a Gothic cathedral lit in golden tones' },
+  { id: 'gato', w: 1800, h: 1200, alt: 'Gato branco e laranja sentado ao lado de um vaso de lavanda', en: 'White and orange cat sitting next to a pot of lavender' },
+  { id: 'abobada', w: 1800, h: 1200, alt: 'Abóbada de uma catedral, com o sol entrando pelos vitrais', en: 'A cathedral vault with sunlight coming through the stained glass' },
+  { id: 'lago', w: 1800, h: 1200, alt: 'Construção à beira de um lago ao pôr do sol', en: 'A building by a lake at sunset' },
+  { id: 'escultura', w: 1800, h: 1344, alt: 'Escultura da Pietà diante de arcos de mármore', en: 'A Pietà sculpture in front of marble arches' },
+  { id: 'roseta', w: 1800, h: 1201, alt: 'Cruz dourada e rosácea azul no interior de uma catedral', en: 'A golden cross and a blue rose window inside a cathedral' },
+  { id: 'tijolos', w: 1800, h: 1200, alt: 'Prédio de tijolos vermelhos ao lado de um prédio claro, vistos de baixo', en: 'A red brick building next to a pale one, seen from below' },
+  { id: 'flores', w: 1800, h: 1200, alt: 'Flores vermelhas entre folhas verdes', en: 'Red flowers among green leaves' },
+  { id: 'equinacea', w: 1012, h: 1800, alt: 'Equináceas cor-de-rosa em um jardim', en: 'Pink coneflowers in a garden' },
+  { id: 'banca', w: 1800, h: 1003, alt: 'Banca de rua com vasinhos de flores de crochê', en: 'A street stall with little pots of crocheted flowers' },
+  { id: 'cerejeira', w: 1350, h: 1800, alt: 'Cerejeira florida contra o céu azul', en: 'A cherry tree in bloom against a blue sky' },
+  { id: 'trem', w: 1800, h: 828, n: 5, alt: 'Monotrilho branco e laranja chegando à estação', en: 'A white and orange monorail arriving at the station' },
+  { id: 'parque', w: 1800, h: 1013, alt: 'Gramado do Central Park com os prédios de Nova York ao fundo', en: 'A Central Park lawn with New York buildings in the background' },
+  { id: 'grou', w: 1200, h: 1260, n: 7, alt: 'Dois grous andando na grama sob a luz do fim da tarde', en: 'Two cranes walking on the grass in late afternoon light' },
+  null, // o título é uma das peças da parede
+  { id: 'grou-perto', w: 1800, h: 1795, alt: 'Grou de cabeça vermelha visto de perto na grama', en: 'A red-headed crane up close on the grass' },
+  { id: 'copas', w: 1800, h: 1200, alt: 'Copas de árvores contra a luz', en: 'Treetops against the light' },
+  { id: 'esquilo', w: 1800, h: 760, n: 4, back: true, alt: 'Esquilo preto farejando o meio-fio', en: 'A black squirrel sniffing the curb' },
+  { id: 'praia', w: 1800, h: 1016, alt: 'Sol refletido no mar, com um morro ao fundo', en: 'The sun reflected on the sea, with a hill in the background' },
+  { id: 'oculus', w: 1800, h: 1200, alt: 'Interior do Oculus, em Nova York, com a luz entrando pelo teto', en: 'Inside the Oculus, in New York, with light coming through the roof' },
+  { id: 'torre', w: 1800, h: 1200, alt: 'Torre do Woolworth Building entre prédios escuros', en: 'The Woolworth Building tower between dark buildings' },
+  { id: 'letreiros', w: 1800, h: 1200, alt: 'Letreiros da Times Square ao entardecer', en: 'Times Square signs at dusk' },
+  { id: 'ponte', w: 1800, h: 1200, alt: 'Ponte do Brooklyn e um poste antigo contra o céu azul', en: 'The Brooklyn Bridge and an old lamppost against a blue sky' },
+  { id: 'predios', w: 1800, h: 1223, alt: 'Prédios antigos de pedra vistos de baixo', en: 'Old stone buildings seen from below' },
+  { id: 'rua', w: 1800, h: 1201, alt: 'Prédios claros dos dois lados de uma faixa de céu', en: 'Pale buildings on either side of a strip of sky' },
+  { id: 'horizonte', w: 1800, h: 1345, alt: 'Barco passando em frente aos prédios à beira da água', en: 'A boat passing in front of the buildings at the water’s edge' },
+  { id: 'vidro', w: 1800, h: 1200, alt: 'Sol refletido no topo do One World Trade Center', en: 'The sun reflected at the top of One World Trade Center' },
+  { id: 'arranha-ceus', w: 1800, h: 1200, alt: 'Arranha-céus de vidro contra o céu lilás', en: 'Glass skyscrapers against a lilac sky' },
+];
+---
+
+<div class="fr" data-fr data-room-mode={room ? '' : undefined}>
+  {!room && <a class="fr-back" href="/#cafe">Voltar</a>}
+  {photos.map((p) => p ? (
+    <button class="fr-t" type="button" aria-expanded="false" aria-label={lang === 'en' ? p.en : p.alt} data-w={p.w} data-h={p.h} data-back={p.back ? '' : undefined}>
+      {Array.from({ length: p.n ?? 1 }, (_, i) => {
+        const f = p.n ? `${S}${p.id}-${i}` : `${S}${p.id}`;
+        return <img src={`${f}.webp`} data-big={`${f}-g.webp`} alt="" loading={room ? 'lazy' : undefined} draggable="false" decoding="async" class={i ? undefined : 'is-now'} />;
+      })}
+    </button>
+  ) : (
+    <div class="fr-t fr-title"><T>{tx('Fotografia', 'Photography')}</T></div>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fr]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const sum = (a: number[]) => a.reduce((p, q) => p + q, 0);
+  const bell = (d: number, s: number) => Math.exp(-(d * d) / (2 * s * s));
+
+  const tiles = [...root.querySelectorAll<HTMLElement>('.fr-t')].map((el) => {
+    const title = el.classList.contains('fr-title');
+    return {
+      el, title, w: +(el.dataset.w ?? 0), a: title ? 2.4 : +el.dataset.w! / +el.dataset.h!,
+      imgs: [...el.querySelectorAll('img')], back: 'back' in el.dataset,
+      t: 0, now: 0, big: false, near: 0,
+      cx: .5, f: 0, v: 0, goal: 0, // centro em repouso; fração da largura da fileira, velocidade e destino
+    };
+  });
+  type Tile = (typeof tiles)[number];
+  type Row = { t: Tile[]; cy: number; f: number; v: number; goal: number };
+  const TITLE = tiles.findIndex((t) => t.title);
+  const DESK = [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16], [17, 18, 19, 20, 21], [22, 23, 24, 25, 26, 27]];
+  const PHONE = [[0, 1, 4], [2, 3, 5], [6, 7, 8], [9, 10, 11], [14], [13, 12, 15], [16, 17], [18, 19, 20], [22, 23, 21], [25, 24], [26, 27]];
+
+  const GAP = 6;
+  let W = 0, H = 0, small = false, rows: Row[] = [], opened: Tile | null = null, intro = false;
+  let cx = .5, cy = .5; // centro da lente, de 0 a 1
+
+  const goals = () => {
+    const focus = opened ?? (intro ? tiles[TITLE] : null);
+    const aH = H - GAP * (rows.length + 1);
+    if (focus) {
+      // a mesma elasticidade, levada ao limite: a escolhida chega perto da proporção real, as outras viram frestas
+      for (const r of rows) {
+        const aW = W - GAP * (r.t.length + 1), mine = r.t.includes(focus);
+        if (mine) {
+          const maxW = aW * (r.t.length > 1 ? (small ? .86 : .88) : 1), cap = focus.title ? 1e4 : focus.w * 1.15;
+          const h = Math.min(aH * (small ? .72 : .84), maxW / focus.a, cap / focus.a), w = Math.min(maxW, h * focus.a);
+          r.goal = h / aH;
+          const rest = sum(r.t.filter((t) => t !== focus).map((t) => t.a));
+          for (const t of r.t) t.goal = t === focus ? (rest ? w / aW : 1) : (1 - w / aW) * t.a / rest;
+        } else { const s = sum(r.t.map((t) => t.a)); for (const t of r.t) t.goal = t.a / s; }
+      }
+      const g = rows.find((r) => r.t.includes(focus))!;
+      for (const r of rows) if (r !== g) r.goal = (1 - g.goal) / (rows.length - 1);
+      return;
+    }
+    const lens = still ? 0 : 1;
+    let total = 0;
+    for (const r of rows) {
+      const g = bell(cy - r.cy, small ? .13 : .2) * lens; r.goal = 1 + g * 1.9; total += r.goal;
+      let s = 0;
+      for (const t of r.t) { t.near = g * bell(cx - t.cx, small ? .24 : .13); t.goal = t.a * (1 + t.near * 1.9); s += t.goal; }
+      for (const t of r.t) t.goal /= s;
+    }
+    for (const r of rows) r.goal /= total;
+  };
+
+  const place = () => {
+    const aH = H - GAP * (rows.length + 1);
+    let y = GAP;
+    for (const r of rows) {
+      const h = r.f * aH, aW = W - GAP * (r.t.length + 1);
+      let x = GAP;
+      for (const t of r.t) {
+        const w = t.f * aW, st = t.el.style;
+        st.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+        st.width = `${Math.max(0, w).toFixed(2)}px`; st.height = `${Math.max(0, h).toFixed(2)}px`;
+        x += w + GAP;
+      }
+      y += h + GAP;
+    }
+  };
+  const settle = () => { goals(); for (const r of rows) { r.f = r.goal; r.v = 0; for (const t of r.t) { t.f = t.goal; t.v = 0; } } place(); };
+
+  const layout = () => {
+    const was = small, first = !rows.length;
+    W = root.clientWidth; H = root.clientHeight; if (!W) return; // sala fechada
+    small = W < 761;
+    if (first || was !== small) {
+      const map = small ? PHONE : DESK;
+      rows = map.map((r, i) => ({ t: r.map((n) => tiles[n]), cy: (i + .5) / map.length, f: 0, v: 0, goal: 0 }));
+      for (const r of rows) { const s = sum(r.t.map((t) => t.a)); let x = 0; for (const t of r.t) { t.cx = (x + t.a / 2) / s; x += t.a; } }
+      settle();
+    } else if (still) settle(); else place();
+  };
+
+  const frame = (t: Tile) => {
+    const n = t.imgs.length; if (n < 2) return;
+    let i = Math.floor(t.t) % (t.back ? 2 * n - 2 : n); if (i >= n) i = 2 * n - 2 - i;
+    const next = t.imgs[i]; if (i === t.now || !next.complete) return;
+    t.imgs.forEach((m) => m.classList.remove('is-was')); t.imgs[t.now].classList.replace('is-now', 'is-was'); next.classList.add('is-now'); t.now = i;
+  };
+  // a versão grande só é baixada quando a foto é aberta
+  const sharpen = (t: Tile) => {
+    if (t.big) return; t.big = true;
+    for (const im of t.imgs) if (im.dataset.big) { const b = new Image(); b.src = im.dataset.big; b.decode().then(() => { im.src = b.src; }).catch(() => {}); }
+  };
+
+  const close = () => {
+    if (!opened) return;
+    opened.el.setAttribute('aria-expanded', 'false'); opened = null; root.classList.remove('is-open');
+    if (still) settle();
+  };
+  const open = (t: Tile) => {
+    close(); opened = t; intro = false; sharpen(t);
+    t.el.setAttribute('aria-expanded', 'true'); root.classList.add('is-open');
+    if (still) settle();
+  };
+
+  let moved = 0;
+  root.addEventListener('click', (e) => {
+    if (moved > 12) return; // arrastar o dedo só passeia pela parede
+    const t = tiles.find((q) => q.el === (e.target as Element).closest('.fr-t'));
+    if (!t || t.title || t === opened) return close();
+    open(t);
+  });
+  // com uma foto aberta, o Esc fecha só a foto, não a sala
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && opened) { e.stopImmediatePropagation(); close(); } }, true);
+  const load = () => tiles.forEach((t) => t.imgs.forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); }));
+
+  let start = () => {}, stop = () => {};
+  new ResizeObserver(layout).observe(root);
+
+  if (still) { start = layout; stop = close; }
+  else {
+    let mx = .5, my = .5, inside = false, idle = 9, clock = 0, before = 0, raf = 0, active = false, born = 0, px = 0, py = 0;
+    const at = (e: PointerEvent) => { const b = root.getBoundingClientRect(); mx = clamp((e.clientX - b.left) / b.width, 0, 1); my = clamp((e.clientY - b.top) / b.height, 0, 1); idle = 0; inside = true; };
+    root.addEventListener('pointerdown', (e) => { moved = 0; px = e.clientX; py = e.clientY; at(e); });
+    root.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType !== 'mouse') moved = Math.max(moved, Math.hypot(e.clientX - px, e.clientY - py)); at(e); });
+    root.addEventListener('pointerleave', () => { inside = false; });
+    root.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') inside = false; });
+    root.addEventListener('pointercancel', () => { inside = false; });
+    tiles.forEach((t) => t.el.addEventListener('focus', () => {
+      if (!t.el.matches(':focus-visible')) return;
+      moved = 0; mx = t.cx; my = rows.find((r) => r.t.includes(t))!.cy; idle = -20;
+    }));
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(.034, (now - before) / 1000 || .016); before = now;
+      born += dt; if (intro && born > .55) intro = false;
+      if (!inside) idle += dt;
+      // sem ninguém mexendo, a parede respira: a lente passeia devagar
+      if (idle > 1.6 && !opened) { clock += dt; mx += (.5 + .4 * Math.sin(clock * .42) - mx) * dt * 1.4; my += (.5 + .4 * Math.sin(clock * .61 + .8) - my) * dt * 1.4; }
+      const s = 1 - Math.exp(-dt * 9); cx += (mx - cx) * s; cy += (my - cy) * s;
+      goals();
+      const K = 130, C = 2 * Math.sqrt(K);
+      for (const r of rows) {
+        r.v += ((r.goal - r.f) * K - r.v * C) * dt; r.f += r.v * dt;
+        for (const t of r.t) { t.v += ((t.goal - t.f) * K - t.v * C) * dt; t.f += t.v * dt; }
+      }
+      place();
+      // quanto mais perto do cursor, mais a sequência anda
+      for (const t of tiles) {
+        if (t.imgs.length < 2) continue;
+        const p = opened ? +(opened === t) : intro ? 0 : t.near;
+        if (p > .12) { t.t += dt * 6 * Math.min(1, p * 1.3); frame(t); }
+      }
+    };
+    start = () => {
+      active = true; intro = true; born = 0; before = 0; idle = 9; inside = false; clock = 0; mx = my = cx = cy = .5;
+      rows = []; layout(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    };
+    stop = () => { active = false; cancelAnimationFrame(raf); close(); };
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); before = 0; if (active && !document.hidden) raf = requestAnimationFrame(tick); });
+  }
+
+  if (root.hasAttribute('data-room-mode')) {
+    document.addEventListener('fotografia:load', load, { once: true });
+    document.addEventListener('fotografia:on', () => start());
+    document.addEventListener('fotografia:off', () => stop());
+  } else { load(); start(); }
+</script>
+
+<style>
+  .fr { position: relative; isolation: isolate; height: 100svh; min-height: 480px; overflow: clip; background: var(--latte); color: var(--paper); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .fr-t { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: var(--r-1); overflow: hidden; background: var(--brown); contain: strict; cursor: pointer; will-change: transform; }
+  .fr-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; pointer-events: none; }
+  .fr-t img.is-now, .fr-t img.is-was { visibility: visible; } /* o quadro anterior fica por baixo até o novo aparecer */
+  .fr-t img.is-now { z-index: 1; }
+  .fr-t:focus-visible { outline: 4px solid var(--paper); outline-offset: -8px; }
+  .fr-title { container-type: size; display: grid; place-items: center; background: var(--choco); cursor: default; }
+  .fr-title :is(h1, h2) { margin: 0; padding-bottom: .1em; color: inherit; font: 800 min(18.5cqw, 78cqh)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+  .fr-back { position: absolute; left: 20px; top: 20px; z-index: 5; padding: 13px 20px; border-radius: 999px; background: var(--choco); color: var(--paper); font: 600 var(--t-3)/1 var(--text); text-decoration: none; }
+  .fr-back:active { scale: .96; }
+  .fr-back:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+</style>

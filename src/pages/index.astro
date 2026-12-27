@@ -1,0 +1,1777 @@
+---
+// Página inicial. Um Cobot só (poses em /images/cobot) atravessa a página inteira, voando entre as
+// âncoras [data-cobot-anchor]; o shader de nuvens fica fixo atrás de tudo.
+// Os textos dos papéis da cena 2 e das linhas do terminal são ilustrativos.
+import Novo from '../layouts/Novo.astro';
+import GradientCanvas from '../components/novo/GradientCanvas.astro';
+import { takeData } from '../lib/takes-data';
+import { ico } from '../lib/scene-icons';
+import ProjetosPalco from '../components/novo/ProjetosPalco.astro';
+import MarcasXicara from '../components/novo/MarcasXicara.astro';
+import FerramentasTampa from '../components/novo/FerramentasTampa.astro';
+import SobreHistoria from '../components/novo/SobreHistoria.astro';
+import CafeObjetos from '../components/novo/CafeObjetos.astro';
+import MenuCelular from '../components/novo/MenuCelular.astro';
+import Preferencias from '../components/novo/Preferencias.astro';
+import CeuHora from '../components/novo/CeuHora.astro';
+import Marca from '../components/novo/Marca.astro';
+import ArteGaleria from '../components/novo/ArteGaleria.astro';
+import FotoRolo from '../components/novo/FotoRolo.astro';
+import VoluntariadoRastro from '../components/novo/VoluntariadoRastro.astro';
+import { arts, recipes, songs } from '../data/hobbies';
+import { novo } from '../i18n/novo';
+
+const { lang, tx } = novo(Astro.currentLocale);
+const { links } = await takeData();
+// Pausa para o café: cartões compactos; cada um abre o mundo daquele hobby. Dados de hobbies.ts.
+const pick = <T,>(xs: T[], get: (x: T) => string, key: string) => xs.find((x) => get(x).includes(key))!;
+const cardArt = pick(arts, (a) => a.src, 'flower');
+const cardPhotos = ['letreiros', 'gato', 'cerejeira'].map((k) => `/hobbies/fotos/${k}.webp`);
+const cardRecipe = pick(recipes, (r) => r.photo, 'torta-caramelo');
+const wSongs = songs.map((m) => ({ t: m.title, a: m.artist, c: m.cover, p: m.preview }));
+const roomBg: Record<string, string> = { arte: '#2C3639', fotografia: '#2a1411', cozinha: '#EFE6D4', musica: '#24150f', voluntariado: '#DCD7C9' };
+
+const moods = ['feliz', 'piscando', 'apaixonado', 'surpreso', 'olhando-cima'] as const;
+const fragments = ['python', 'SELECT *', 'RAG', 'pgvector', 'systemd', 'pytest', 'git push', 'LangGraph', 'webhook', 'Docker'];
+// Cena 2: um objeto só que se transforma.
+// Textos de dentro (pedidos, cidades, pergunta, resposta, números) são ilustrativos.
+const pains = [
+  { k: 'planilha', l: tx('planilha manual', 'manual spreadsheet'), x: 12, y: 20 },
+  { k: 'relogio', l: tx('prazo apertado', 'tight deadline'), x: 80, y: 18 },
+  { k: 'repetir', l: tx('tarefa repetida', 'repeated task'), x: 88, y: 62 },
+  { k: 'email', l: tx('e-mail sem resposta', 'unanswered email'), x: 12, y: 76 },
+  { k: 'doc', l: tx('documento perdido', 'lost document'), x: 50, y: 90 },
+];
+const order = tx('Pedido', 'Order'), pending = tx('pendente', 'pending'), blank = tx('em branco', 'blank'), duplicate = tx('duplicado', 'duplicate');
+const rows = [
+  [`${order} 1042`, 'Curitiba', pending],
+  [`${order} 1043`, '', blank],
+  [`${order} 1044`, 'Londrina', pending],
+  [`${order} 1043`, '', duplicate],
+  [`${order} 1045`, 'Maringá', pending],
+  [`${order} 1046`, 'Curitiba', pending],
+];
+const askQ = tx('Quais pedidos estão atrasados?', 'Which orders are late?');
+const askA = tx('Três pedidos passaram do prazo. Já avisei os responsáveis.', 'Three orders are past due. I’ve already let the people in charge know.');
+const stages = [
+  { t: tx('Entender', 'Understand'), d: tx('Todo sistema começa ouvindo quem vai usá‑lo: levanto as necessidades antes de escrever código.', 'Every system starts by listening to the people who will use it: I gather their needs before writing any code.') },
+  { t: tx('Construir', 'Build'), d: tx('Automações, sistemas e assistentes com IA que tiram das pessoas o trabalho manual.', 'Automations, systems and AI assistants that take manual work off people’s hands.') },
+  { t: tx('Entregar', 'Deliver'), d: tx('Coloco em produção e acompanho depois: implantação, suporte e monitoramento.', 'I put it into production and stay with it: deployment, support and monitoring.') },
+];
+---
+
+<Novo
+  title={tx('Giovanna Reis · Engenheira de Software', 'Giovanna Reis · Software Engineer')}
+  description={tx('Automação, inteligência artificial aplicada e sistemas internos, do levantamento de requisitos ao suporte. Conheça meus projetos e um pouco de mim.', 'Automation, applied artificial intelligence and internal systems, from gathering requirements to support. See my projects and get to know me a little.')}
+  site
+>
+  <div class="rt-sky" data-ceu aria-hidden="true"><GradientCanvas /></div>
+  <CeuHora />
+
+  <header class="rt-nav">
+    <a href="#top" class="rt-nav__name" aria-label="Giovanna Reis"><Marca /></a>
+    <div class="rt-nav__r">
+    <nav aria-label={tx('Seções', 'Sections')}>
+      <button type="button" class="mc__btn" data-mc-open aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-celular">Menu</button>
+      <a href="#projetos">{tx('Projetos', 'Projects')}</a>
+      <a href="#experiencia">{tx('Experiência', 'Experience')}</a>
+      <a href="#sobre">{tx('Sobre', 'About')}</a>
+      <a href="#cafe">{tx('Café', 'Coffee')}</a>
+      <a href="#contato" class="rt-nav__cta">{tx('Contato', 'Contact')}</a>
+    </nav>
+    <Preferencias />
+    </div>
+  </header>
+  <MenuCelular />
+
+  <!-- O personagem: um elemento fixo, cinco expressões empilhadas (troca sem piscar). -->
+  <button class="rt-cobot" data-cobot aria-label={tx('Cobot, a caneca', 'Cobot, the mug')} type="button">
+    <span class="rt-cobot__body" data-cobot-body>
+      {moods.map((m) => (
+        <img src={`/images/cobot/cobot-${m}.webp`} alt="" data-face={m} width="900" height="760"
+          class:list={[{ on: m === 'feliz' }]} />
+      ))}
+    </span>
+    <span class="rt-cobot__shadow" aria-hidden="true"></span>
+  </button>
+
+  <main class="rt-main has-sky" id="conteudo" tabindex="-1">
+    <!-- 1. Abertura -->
+    <section class="rt-hero" id="inicio" data-cobot-zone data-hero>
+      <div class="rt-frags" aria-hidden="true">
+        {fragments.map((f, i) => <span data-depth={(i % 4) + 1} style={`--i:${i}`}>{f}</span>)}
+      </div>
+      <div class="rt-hero__anchor" data-cobot-anchor data-mood="feliz"><img class="rt-hero__still" src="/images/cobot/cobot-feliz.webp" alt="" width="900" height="760" loading="lazy" /></div>
+      <div class="rt-hero__msgs">
+        <p class="rt-hero__title" data-hero-phrase>
+          <span>{tx('Entre pessoas e sistemas,', 'Between people and systems,')}</span>
+          <span class="rt-grey">{tx('faço a tecnologia acontecer.', 'I make technology happen.')}</span>
+        </p>
+        <div class="rt-hero__id" data-hero-id>
+          <h1 class="rt-hero__name" data-hero-name>Giovanna Reis</h1>
+          <p class="rt-hero__role" data-hero-role>{tx('Engenheira de software', 'Software engineer')}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cena presa: ouvir, construir, entregar (com o Cobot) -->
+    <section class="rt-work" data-cobot-zone data-work>
+      <div class="rt-work__copy">
+        <div class="rt-progress" aria-hidden="true">
+          {stages.map((_, i) => <span class="rt-progress__seg"><i data-seg={i}></i></span>)}
+        </div>
+        <div class="sr">{stages.map((st) => <><h2>{st.t}</h2><p>{st.d}</p></>)}</div>
+        <div class="rt-bigword" data-bigword aria-hidden="true">
+          {stages.map((st, i) => <span data-word={i}>{st.t}</span>)}
+        </div>
+        <div class="rt-descs" aria-hidden="true">
+          {stages.map((st, i) => <p data-desc={i}>{st.d}</p>)}
+        </div>
+      </div>
+      <div class="rt-canvas" data-canvas aria-hidden="true">
+        <div class="rt-canvas__anchor" data-cobot-anchor data-mood="surpreso" data-canvas-anchor></div>
+
+        {pains.map((p) => (
+          <span class="ob-pain" data-pain style={`left:${p.x}%;top:${p.y}%`}>
+            <span class="ob-pain__ico" data-pain-in><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ico[p.k]} /></span>
+            <span class="ob-pain__l">{p.l}</span>
+          </span>
+        ))}
+
+        <!-- o objeto: um elemento só, com camadas que trocam enquanto ele muda de forma -->
+        <div class="ob" data-obj aria-hidden="true">
+          <div class="ob-lay ob-sheet" data-sheet>
+            <div class="ob-sheet__head"><span>{tx('pedido', 'order')}</span><span>{tx('cidade', 'city')}</span><span>{tx('situação', 'status')}</span></div>
+            {rows.map((r) => (
+              <div class="ob-row" data-row>
+                <span>{r[0]}</span><span class:list={[{ empty: !r[1] }]}>{r[1] || '—'}</span>
+                <span class="ob-tag" data-bad={r[2] !== pending ? '1' : undefined}>
+                  <b data-tag-old>{r[2]}</b><b data-tag-ok class="ok">{tx('conferido', 'checked')}</b>
+                </span>
+              </div>
+            ))}
+            <span class="ob-scan" data-scan></span>
+            <div class="ob-prog"><span data-prog-l data-done={tx('tudo conferido', 'all checked')}>{tx('conferindo…', 'checking…')}</span><i><b data-prog></b></i></div>
+          </div>
+
+          <div class="ob-lay ob-report" data-report>
+            <span class="ob-report__ico" data-report-ico><svg viewBox="0 0 24 24" set:html={ico.saida} /></span>
+            <strong>{tx('Relatório pronto', 'Report ready')}</strong>
+            <span class="ob-report__l"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="ob-lay ob-chat" data-chat>
+            <div class="ob-chat__top"><svg viewBox="0 0 24 24" set:html={ico.brilho} /><span>{tx('assistente', 'assistant')}</span></div>
+            <div class="ob-chat__file" data-file><svg viewBox="0 0 24 24" set:html={ico.saida} /><span>{tx('relatório.pdf', 'report.pdf')}</span></div>
+            <p class="ob-bub ob-bub--q">{askQ.split(' ').map((w) => <span data-qw>{w} </span>)}</p>
+            <p class="ob-dots" data-dots><i></i><i></i><i></i></p>
+            <p class="ob-bub ob-bub--a">{askA.split(' ').map((w) => <span data-aw>{w} </span>)}</p>
+          </div>
+
+          <div class="ob-lay ob-app" data-app>
+            <div class="ob-app__top"><i></i><i></i><i></i><span>{tx('Painel de pedidos', 'Orders dashboard')}</span>
+              <em class="ob-live" data-live><b></b>{tx('no ar', 'live')}</em></div>
+            <div class="ob-app__body">
+              <div class="ob-app__side" data-side><span class="on">{tx('Pedidos', 'Orders')}</span><span>{tx('Relatórios', 'Reports')}</span><span>{tx('Assistente', 'Assistant')}</span></div>
+              <div class="ob-app__main">
+                <div class="ob-kpis">
+                  {([[tx('Pedidos', 'Orders'), 128], [tx('Em dia', 'On time'), 125], [tx('Atrasados', 'Late'), 3]] as [string, number][]).map(([l, n]) => (
+                    <div class="ob-kpi" data-kpi><span>{l}</span><strong data-n={n}>{n}</strong></div>
+                  ))}
+                </div>
+                <div class="ob-chart">
+                  <svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                    <polyline data-chart pathLength="1" points="0,72 30,66 60,70 90,52 120,56 150,40 180,44 210,30 240,34 270,20 300,22" />
+                  </svg>
+                </div>
+                <div class="ob-up">{Array.from({ length: 30 }).map(() => <i data-up></i>)}</div>
+              </div>
+            </div>
+            {[0, 1, 2].map((i) => (
+              <svg class="ob-cur" data-cur={i} viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.6L9.8 19z" /></svg>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Projetos -->
+    <ProjetosPalco>
+      <div class="rt-sec__head" slot="head">
+        <div class="rt-anchor-side" data-cobot-anchor data-mood="olhando-cima"></div>
+        <h2 class="rt-h2" id="pl-h" data-split><span>{tx('Projetos', 'Featured')}</span> <span class="rt-grey">{tx('em destaque', 'projects')}</span></h2>
+      </div>
+    </ProjetosPalco>
+
+    <!-- 4. Experiência (marcas de xícara) e 5. Ferramentas (a tampa do Cobot) -->
+    <MarcasXicara />
+    <FerramentasTampa />
+
+    <!-- 6. Sobre -->
+    <div id="sobre"><SobreHistoria /></div>
+
+    <!-- a caneca do Cobot vista de cima; o café cresce e toma conta da tela -->
+    <section class="rt-cup" data-cup aria-labelledby="cafe-t">
+      <div class="rt-cup__stage">
+        <div class="rt-cup__mug nv" data-nv><img src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
+        <div class="rt-cup__coffee" aria-hidden="true"></div>
+        <div class="rt-cup__copy">
+          <h2 class="rt-cup__h" id="cafe-t" aria-label={tx('Uma pausa para o café', 'A coffee break')}>{tx('Uma pausa para o café', 'A coffee break').split(' ').map((w) => (
+            <span class="rt-cup__w" aria-hidden="true">{[...w].map((c) => <span class="rt-cup__c">{c}</span>)}</span>
+          ))}</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pausa para o café: cartões compactos, um por hobby; cada um abre o mundo dele na mesma página -->
+    <div class="rt-fim" data-fim>
+    <section class="rt-cafe" id="cafe" data-cafe aria-label="Hobbies">
+      <CafeObjetos>
+      <div class="rt-cafe__grid" data-grid>
+        <button type="button" class="hc hc--musica" data-open="musica" style={`--bg:${roomBg.musica}`}>
+          <span class="hc__tag">{tx('Música', 'Music')}</span>
+          <span class="hc__rec" aria-hidden="true">
+            <span class="vinyl hc__disc"><img class="vinyl__label" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" /></span>
+            <img class="hc__sleeve" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" />
+          </span>
+        </button>
+        <button type="button" class="hc hc--fotografia" data-open="fotografia" style={`--bg:${roomBg.fotografia}`}>
+          <span class="hc__tag">{tx('Fotografia', 'Photography')}</span>
+          <span class="hc__stack">{cardPhotos.map((src) => <img src={src} alt="" loading="lazy" />)}</span>
+        </button>
+        <button type="button" class="hc hc--arte" data-open="arte" style={`--bg:${roomBg.arte}`}>
+          <img class="hc__fill" src={cardArt.src} alt="" loading="lazy" />
+          <span class="hc__tag">{tx('Arte', 'Art')}</span>
+        </button>
+        <button type="button" class="hc hc--voluntariado" data-open="voluntariado" style={`--bg:${roomBg.voluntariado}`}>
+          <img class="hc__fill" src="/hobbies/voluntariado/capa.webp" alt="" loading="lazy" />
+          <span class="hc__tag">{tx('Voluntariado', 'Volunteering')}</span>
+        </button>
+        <button type="button" class="hc hc--cozinha" data-open="cozinha" style={`--bg:${roomBg.cozinha}`}>
+          <img class="hc__fill" src={cardRecipe.photo} alt="" loading="lazy" />
+          <span class="hc__tag">{tx('Cozinha', 'Cooking')}</span>
+        </button>
+      </div>
+      </CafeObjetos>
+      <p class="rt-cafe__toast" data-toast data-text={tx('Ainda tem café.', 'There’s still coffee left.')} aria-live="polite"></p>
+    </section>
+    <!-- 8. Contato: a volta do mergulho: a câmera recua, os hobbies encolhem dentro do café e a caneca reaparece nas nuvens -->
+    <div class="fx-gap" aria-hidden="true"></div>
+    <section class="fx" data-fx aria-labelledby="fx-t">
+      <div class="fx-stage">
+        <div class="fx-shadow" aria-hidden="true"></div>
+        <div class="fx-mug nv" data-nv><img src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
+        <div class="fx-disc" aria-hidden="true"></div>
+        <div class="fx-copy">
+          <h2 class="fx-t" id="fx-t">{tx('Aceita mais um café?', 'Another cup of coffee?').split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="fx-w"><span>{w}</span></span></>))}</h2>
+          <p class="fx-l">{tx('Tem alguma ideia, projeto ou assunto em tecnologia? Me chama para batermos um papo.', 'Have an idea, a project or anything tech on your mind? Get in touch and let’s talk.')}</p>
+          <ul class="fx-a">
+            <li><a href={`mailto:${links.email}`}>{links.email}</a></li>
+            <li><a href={links.linkedin}>LinkedIn</a></li>
+            <li><a href={links.github}>GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <span class="fx-end" id="contato"></span>
+    </section>
+    </div>
+
+    <!-- os mundos: um por hobby, abertos por cima da página -->
+    <div class="rt-world" data-world hidden role="dialog" aria-modal="true">
+      <button type="button" class="rt-world__back" data-close>{tx('Voltar', 'Back')}</button>
+      <p class="rt-world__door" aria-hidden="true">{tx('No fundo da xícara…', 'At the bottom of the cup…')}</p>
+      <div class="rt-world__scroll" data-lenis-prevent>
+
+        <article class="w-room" data-room="arte">
+          <ArteGaleria mode="sala" room />
+        </article>
+
+        <article class="w-room" data-room="fotografia">
+          <FotoRolo room />
+        </article>
+
+        <article class="w-room" data-room="cozinha">
+          <!-- cardápio: o título mostra os pratos, rolando sozinho ou seguindo o cardápio -->
+          <h2 class="w-room__h ck-title"><span class="ck-sr">{tx('Cozinha', 'Cooking')}</span><span class="ck-roll" aria-hidden="true" data-ck-roll></span></h2>
+          <div class="ck">
+            <div class="ck-menu" data-ck-menu>
+              <span class="ck-pill" data-ck-pill aria-hidden="true"></span>
+              <ol class="ck-list">{recipes.map((r, i) => (
+                <li><button type="button" class="ck-item" data-ck={i} data-name={r.name[lang]} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="ck-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="ck-name">{r.name[lang]}</span>
+                </button></li>
+              ))}</ol>
+            </div>
+            <div class="ck-stage" data-ck-stage>
+              {recipes.map((r, i) => (
+                <img class:list={['ck-ph', { 'is-on': i === 0 }]} src={r.photo} alt={r.alt[lang]} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" data-ck-ph={i} />
+              ))}
+              <span class="ck-count" aria-hidden="true"><b data-ck-count>01</b> / {String(recipes.length).padStart(2, '0')}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="w-room" data-room="musica">
+          <h2 class="w-room__h">{tx('Música', 'Music')}</h2>
+          <div class="w-radio" data-radio data-som-proprio>
+            <ul class="w-crate" data-crate>{wSongs.map((m, i) => (
+              <li class:list={['w-sleeve', i === 0 && 'is-out']} data-song={i}>
+                <span class="vinyl w-sleeve__disc" aria-hidden="true"><img class="vinyl__label" src={m.c} alt="" width="300" height="300" loading="lazy" decoding="async" /></span>
+                <button type="button" class="w-cover" data-src={m.p} data-t={m.t} data-a={m.a} data-cover={m.c}
+                aria-label={`${m.t}, ${m.a}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <img src={m.c} alt="" width="300" height="300" loading="lazy" decoding="async" draggable="false" />
+                <span class="w-cover__tip" aria-hidden="true"><span>{m.a}</span><b>{m.t}</b></span>
+              </button></li>
+            ))}</ul>
+            <div class="w-player">
+              <div class="w-tt" data-tt aria-hidden="true">
+                <span class="w-tt__platter">
+                  <span class="vinyl w-tt__disc"><img class="vinyl__label" data-pcover src={wSongs[0].c} alt="" width="300" height="300" /></span>
+                </span>
+                <span class="w-tt__arm"><i class="w-tt__rod"></i><i class="w-tt__head"></i></span>
+                <span class="w-tt__pivot"></span>
+                <span class="w-tt__led"></span>
+              </div>
+              <div class="w-player__info">
+                <p class="w-player__a" data-na>{wSongs[0].a}</p>
+                <p class="w-player__t" data-nt aria-live="polite">{wSongs[0].t}</p>
+                <p class="w-player__time"><span data-time>0:00</span> / <span data-dur>0:30</span></p>
+                <div class="w-player__bar" aria-hidden="true"><span data-bar></span></div>
+                <div class="w-player__ctrl">
+                  <button type="button" class="w-btn w-btn--prev" data-prev aria-label={tx('Música anterior', 'Previous song')}><i aria-hidden="true"></i></button>
+                  <button type="button" class="w-btn w-btn--play" data-play data-on={tx('Pausar', 'Pause')} data-off={tx('Tocar', 'Play')} aria-label={tx('Tocar', 'Play')}><i aria-hidden="true"></i></button>
+                  <button type="button" class="w-btn w-btn--next" data-next aria-label={tx('Próxima música', 'Next song')}><i aria-hidden="true"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="w-room__credit">{tx('Prévias cortesia do Apple Music.', 'Previews courtesy of Apple Music.')}</p>
+        </article>
+
+        <article class="w-room" data-room="voluntariado">
+          <VoluntariadoRastro room />
+        </article>
+
+      </div>
+    </div>
+
+  </main>
+</Novo>
+
+<style is:global>
+  html.novo body { background: var(--page, var(--cream)); color: var(--ink); }
+  .rt-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .rt-sky::after { content: ''; position: absolute; inset: 0; background: var(--sky-veil, var(--cream)); opacity: var(--sky-o, .52); }
+  .rt-main { position: relative; z-index: 1; overflow-x: clip; }
+  /* mesmo grão, sem misturar a tela inteira a cada quadro (deixava a rolagem pesada) */
+  :global(.novo .novo-grain) { mix-blend-mode: normal; inset: -8%; }
+  @media (hover: none) and (pointer: coarse) { :global(.novo .novo-grain) { inset: 0; } }
+  /* textos sobre as nuvens: a cor tem de passar também nos trechos mais escuros do céu */
+  .rt-grey { color: color-mix(in srgb, var(--petrol) 45%, var(--petrol-deep)); }
+
+  /* nav */
+  .rt-nav { position: fixed; z-index: 45; inset: 0 0 auto; height: var(--nav-h); display: flex;
+    align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+  .rt-nav a { color: var(--ink); text-decoration: none; font: 500 var(--t-3)/1 var(--text); }
+  /* o anel creme mantém o GR visível também sobre os fundos petróleo */
+  .rt-nav__name { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    background: color-mix(in srgb, var(--cream) 78%, transparent); backdrop-filter: blur(10px); }
+  .rt-nav__r { display: flex; align-items: center; gap: 8px; }
+  .rt-nav nav { display: flex; gap: 6px; align-items: center; padding: 4px; border-radius: 999px;
+    background: color-mix(in srgb, var(--cream) 70%, transparent); backdrop-filter: blur(10px); }
+  .rt-nav nav a { padding: 10px 14px; border-radius: 999px; transition: background-color var(--d-1) var(--e-out); }
+  .rt-nav nav a:hover { background: color-mix(in srgb, var(--mist) 55%, transparent); }
+  .rt-nav__cta { background: var(--ink); color: var(--cream) !important; }
+  .rt-nav__cta:hover { background: var(--petrol-deep) !important; }
+  .rt-nav nav a { display: grid; place-items: center; min-height: 44px; }
+  @media (max-width: 1080px) { html[data-text] .rt-nav nav a { font-size: var(--t-2); padding-inline: 11px; } }
+  @media (max-width: 760px) { .rt-nav nav a:not(.rt-nav__cta) { display: none; } }
+
+  /* o Cobot */
+  .rt-cobot { position: fixed; z-index: 40; left: 0; top: 0; width: 200px; aspect-ratio: 900 / 760;
+    padding: 0; border: 0; background: none; cursor: pointer; will-change: transform;
+    -webkit-tap-highlight-color: transparent; }
+  .rt-cobot__body { position: absolute; inset: 0; display: block; transform-origin: 50% 90%; }
+  .rt-cobot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    opacity: 0; pointer-events: none; user-select: none; }
+  .rt-cobot img.on { opacity: 1; }
+  .rt-cobot__shadow { position: absolute; left: 22%; right: 30%; bottom: -6%; height: 9%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(34 54 68 / .28), transparent); z-index: -1; }
+  .rt-cobot:focus-visible { outline: 3px solid var(--petrol); outline-offset: 6px; border-radius: var(--r-3); }
+  [data-cobot-anchor] { pointer-events: none; }
+  html.rt-reduce .rt-cobot { display: none; }
+  .rt-cobot.is-away .rt-cobot__body, .rt-cobot.is-away .rt-cobot__shadow { opacity: 0; scale: .6; }
+  .rt-cobot.is-seated { visibility: hidden; pointer-events: none; }
+  .rt-cobot.is-away { pointer-events: none; visibility: hidden; transition: visibility 0s var(--d-2); }
+  .rt-cobot__body, .rt-cobot__shadow { transition: opacity var(--d-2) var(--e-out), scale var(--d-2) var(--e-out); }
+
+  /* 1. abertura */
+  .rt-hero { position: relative; min-height: 100svh; display: grid; place-items: center; align-content: center;
+    gap: 18px; padding: calc(var(--nav-h) + 4vh) var(--gutter) 8vh; text-align: center; overflow: hidden; }
+  .rt-hero__anchor { width: clamp(220px, 24vw, 360px); aspect-ratio: 900 / 760; }
+  /* com menos movimento o Cobot não viaja pela página: fica parado na abertura */
+  .rt-hero__still { display: none; width: 100%; height: auto; }
+  html.rt-reduce .rt-hero__still { display: block; }
+  html.rt-reduce .rt-frags span:is(:nth-child(5), :nth-child(8), :nth-child(9)) { display: none; }   /* ficariam sob o nome */
+  .rt-hero__title { font: 800 clamp(2.4rem, 6.4vw, 6.2rem)/0.98 var(--display); letter-spacing: -0.03em;
+    margin: 0; text-wrap: balance; }
+  @media (max-width: 760px) { html[data-text] .rt-hero__title { font-size: min(2.4rem, 11.4vw); } html[data-text] .rt-hero__name { font-size: min(2.6rem, 13vw); } html[data-text] .rt-frags { display: none; } }
+  .rt-hero__title > span { display: block; }
+  .rt-hero { height: 100svh; min-height: 0; }
+  .rt-hero__msgs { display: grid; place-items: center; }
+  .rt-hero__msgs > * { grid-area: 1 / 1; }
+  /* folga nas máscaras: a onda das letras e os descendentes não são cortados */
+  .rt-hero__msgs .rt-split-line-mask { padding: .2em 0 .16em; margin: -.2em 0 -.16em; }
+  .rt-hero__id { display: grid; justify-items: center; gap: clamp(6px, 1.2vh, 14px); }
+  .rt-hero__name { perspective: 900px; margin: 0; font: 800 clamp(2.6rem, 11vw, 11rem)/0.9 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
+  .rt-hero__role { margin: 0; font: 500 clamp(1.05rem, 1.8vw, 1.7rem)/1.2 var(--text); color: var(--ink); }
+  html:not(.rt-reduce) .rt-hero__id { visibility: hidden; }
+  html.rt-reduce .rt-hero { height: auto; min-height: 100svh; }
+  html.rt-reduce .rt-hero__msgs { display: grid; gap: 40px; }
+  html.rt-reduce .rt-hero__msgs > * { grid-area: auto; }
+  .rt-frags { position: absolute; inset: 0; pointer-events: none; }
+  @media (max-width: 760px) and (max-height: 640px) { .rt-frags { display: none; } }   /* tela baixa: não sobra espaço em volta do título */
+  .rt-frags span { position: absolute; font: 500 clamp(.8rem, 1.1vw, 1rem)/1 var(--text); color: var(--ink);
+    opacity: .55; white-space: nowrap; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+    border-radius: 999px; }
+  .rt-frags span:nth-child(1) { left: 8%; top: 22%; } .rt-frags span:nth-child(2) { left: 78%; top: 18%; }
+  .rt-frags span:nth-child(3) { left: 9%; top: 84%; } .rt-frags span:nth-child(4) { left: 86%; top: 82%; }
+  .rt-frags span:nth-child(5) { left: 4%; top: 46%; } .rt-frags span:nth-child(6) { left: 88%; top: 40%; }
+  .rt-frags span:nth-child(7) { left: 28%; top: 12%; } .rt-frags span:nth-child(8) { left: 64%; top: 84%; }
+  .rt-frags span:nth-child(9) { left: 30%; top: 86%; } .rt-frags span:nth-child(10) { left: 66%; top: 10%; }
+  @media (max-width: 760px) {
+    .rt-frags span:nth-child(n+7) { display: none; }
+    .rt-frags span:nth-child(1) { left: 8%; top: 20%; } .rt-frags span:nth-child(2) { left: auto; right: 8%; top: 16%; }
+    .rt-frags span:nth-child(3) { left: 12%; top: 82%; } .rt-frags span:nth-child(4) { left: auto; right: 9%; top: 84%; }
+    html.rt-reduce .rt-frags span:nth-child(4) { display: none; }
+    .rt-frags span:nth-child(5) { left: 30%; top: 13%; } .rt-frags span:nth-child(6) { left: 42%; top: 88%; }
+  }
+
+  /* 2. cena presa */
+  .rt-work { position: relative; height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(24px, 4vw, 72px); align-items: center; padding: calc(var(--nav-h) + 2vh) var(--gutter) 4vh; }
+  .rt-progress { display: flex; gap: 8px; width: min(260px, 70%); margin-bottom: clamp(16px, 3vh, 28px); }
+  .rt-progress__seg { flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--petrol) 18%, transparent); }
+  .rt-progress__seg i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+  .rt-bigword { display: grid; margin: 0; font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
+  html[lang='en'] .rt-bigword { font-size: min(6.2vw, 6.4rem); }   /* "Understand" é maior que "Construir" */
+  @media (max-width: 760px) { html[lang] .rt-bigword { font-size: var(--t-title); } }
+  .rt-bigword > span { grid-area: 1 / 1; }
+  .rt-bigword .rt-split-line-mask { padding: .4em 0 .14em; margin: -.4em 0 -.14em; }
+  .rt-descs { display: grid; margin-top: clamp(14px, 2.4vh, 24px); max-width: 36ch; }
+  .rt-descs p { grid-area: 1 / 1; margin: 0; font: 400 var(--t-4)/1.5 var(--text); color: var(--ink); }
+  .rt-canvas { position: relative; height: min(72svh, 640px); border-radius: var(--r-4); overflow: hidden;
+    background-color: color-mix(in srgb, var(--white) 82%, transparent);
+    background-image: radial-gradient(circle, rgb(63 91 99 / .16) 1.2px, transparent 1.4px); background-size: 22px 22px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, var(--sh-3); }
+  .rt-canvas__anchor { position: absolute; left: 97%; top: 3%; width: 16%; aspect-ratio: 900 / 760; translate: -50% -50%; }
+  .rt-canvas { overflow: visible; }
+  .rt-canvas > :not(.rt-canvas__anchor) { z-index: 1; }
+
+  /* cena 2: um objeto só que se transforma */
+  .rt-canvas > .ob-pain { z-index: 4; }
+  .ob-pain { position: absolute; display: grid; justify-items: center; gap: 10px; }
+  .ob-pain__ico { width: clamp(64px, 6vw, 100px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center;
+    background: var(--petrol-deep); color: var(--cream); box-shadow: var(--sh-2); }
+  .ob-pain__ico svg, .ob svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ob-pain__ico svg { width: 46%; }
+  .ob-pain__l { padding: 6px 12px; border-radius: 999px; background: var(--white); font: 600 var(--t-1)/1 var(--text);
+    color: var(--ink); white-space: nowrap; box-shadow: var(--sh-1); }
+
+  .ob { position: absolute; left: 50%; top: 50%; width: 50%; height: 62%; border-radius: var(--r-3); background: var(--white);
+    box-shadow: var(--sh-2); }
+  .ob-lay { position: absolute; inset: 0; padding: 5% 6%; overflow: hidden; border-radius: inherit; }
+  .ob-sheet { display: grid; align-content: start; gap: 2.4%; }
+  .ob-sheet__head, .ob-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; align-items: center; }
+  .ob-sheet__head { font: 600 var(--t-1)/1 var(--text); color: var(--petrol-light); padding: 0 12px 4px; }
+  .ob-row { padding: 9px 12px; border-radius: var(--r-1); background: var(--paper); font: 500 var(--t-1)/1 var(--text); color: var(--ink); }
+  .ob-row .empty { color: var(--brown); }
+  .ob-tag { justify-self: start; display: grid; }
+  .ob-tag b { grid-area: 1 / 1; padding: 5px 9px; border-radius: 999px; font: 600 var(--t-1)/1 var(--text); background: var(--cream); color: var(--petrol); }
+  .ob-tag[data-bad] b:first-child { background: color-mix(in srgb, var(--kraft) 45%, var(--white)); color: var(--cocoa); }
+  .ob-tag b.ok { background: color-mix(in srgb, var(--mist) 45%, var(--white)); color: var(--petrol-deep); opacity: 0; }
+  .ob-scan { position: absolute; left: 3%; right: 3%; top: 10%; height: 3px; border-radius: 3px; background: var(--kraft);
+    box-shadow: 0 0 18px 4px rgb(201 173 134 / .75); opacity: 0; }
+  .ob-prog { margin-top: 3%; display: grid; gap: 8px; font: 600 var(--t-2)/1 var(--text); color: var(--petrol); }
+  .ob-prog i { height: 6px; border-radius: 6px; background: var(--cream); overflow: hidden; }
+  .ob-prog b { display: block; height: 100%; background: var(--petrol); transform-origin: left; transform: scaleX(0); }
+
+  .ob-report { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; opacity: 0; }
+  .ob-report__ico { width: 64px; aspect-ratio: 1; border-radius: var(--r-2); display: grid; place-items: center; background: var(--petrol); color: var(--white); }
+  .ob-report__ico svg { width: 52%; stroke-width: 2.2; }
+  .ob-report strong { font: 800 clamp(1.3rem, 1.9vw, 2rem)/1 var(--display); color: var(--ink); }
+  .ob-report__l { display: grid; gap: 8px; width: 70%; justify-self: center; }
+  .ob-report__l i { height: 7px; border-radius: 7px; background: rgb(34 54 68 / .14); }
+  .ob-report__l i:last-child { width: 60%; justify-self: center; }
+
+  .ob-chat { display: grid; align-content: start; gap: 4%; opacity: 0; }
+  .ob-chat__top { display: flex; align-items: center; gap: 8px; font: 700 var(--t-3)/1 var(--text); color: var(--petrol-deep); }
+  .ob-chat__top svg { width: 20px; color: var(--petrol); }
+  .ob-chat__file { justify-self: end; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--r-2);
+    background: var(--paper); font: 600 var(--t-2)/1 var(--text); color: var(--ink); }
+  .ob-chat__file svg { width: 20px; color: var(--petrol); stroke-width: 2; }
+  .ob-bub { margin: 0; max-width: 80%; padding: 14px 18px; font: 500 clamp(.9rem, 1.15vw, 1.2rem)/1.4 var(--text); }
+  .ob-bub--q { justify-self: end; border-radius: var(--r-2) var(--r-2) 4px var(--r-2); background: var(--petrol); color: var(--cream); }
+  .ob-bub--a { border-radius: var(--r-2) var(--r-2) var(--r-2) 4px; background: var(--paper); color: var(--ink); }
+  .ob-bub span { opacity: 0; }
+  /* celular: a folha da conversa é maior e o texto menor, para a resposta caber inteira */
+  @media (max-width: 860px) {
+    .ob-chat { gap: 9px; }
+    .ob-chat__file { padding: 8px 12px; }
+    .ob-bub { max-width: 88%; padding: 9px 13px; font-size: min(.88rem, 3.9vw); line-height: 1.35; }
+    .ob-chat .ob-dots { position: absolute; left: 6%; bottom: 8%; padding: 10px 14px; }
+  }
+  .ob-dots { margin: 0; display: flex; gap: 6px; padding: 14px 18px; border-radius: var(--r-2); background: var(--paper); justify-self: start; opacity: 0; }
+  .ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--petrol-light); }
+
+  .ob-app { padding: 0; display: grid; grid-template-rows: auto 1fr; opacity: 0; overflow: visible; }
+  .ob-app__top { display: flex; align-items: center; gap: 7px; padding: 14px 18px; border-bottom: 1px solid rgb(34 54 68 / .08);
+    font: 700 var(--t-3)/1 var(--text); color: var(--ink); }
+  .ob-app__top > i { width: 9px; height: 9px; border-radius: 50%; background: rgb(34 54 68 / .18); }
+  .ob-app__top span { margin-left: 10px; }
+  .ob-live { margin-left: 16px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--mist) 45%, var(--white)); color: var(--ink); font: 700 var(--t-2)/1 var(--text); font-style: normal; opacity: 0; }
+  .ob-live b { width: 8px; height: 8px; border-radius: 50%; background: var(--petrol); box-shadow: 0 0 0 4px rgb(63 91 99 / .2); }
+  .ob-app__body { display: grid; grid-template-columns: 22% 1fr; min-height: 0; border-radius: 0 0 var(--r-3) var(--r-3); overflow: hidden; }
+  .ob-app__side { display: grid; align-content: start; gap: 6px; padding: 16px 12px; background: var(--paper); }
+  .ob-app__side span { padding: 10px 12px; border-radius: var(--r-1); font: 500 var(--t-2)/1 var(--text); color: var(--petrol); }
+  .ob-app__side .on { background: var(--white); color: var(--ink); font-weight: 700; }
+  .ob-app__main { display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: 18px; min-height: 0; }
+  .ob-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ob-kpi { display: grid; gap: 8px; padding: 14px; border-radius: var(--r-2); background: var(--paper); }
+  .ob-kpi span { font: 600 var(--t-2)/1 var(--text); color: var(--petrol); }
+  .ob-kpi strong { font: 800 clamp(1.4rem, 2.4vw, 2.4rem)/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ob-kpi:last-child strong { color: var(--brown); }
+  .ob-chart { border-radius: var(--r-2); background: var(--paper); padding: 14px; min-height: 0; }
+  .ob-chart svg { width: 100%; height: 100%; display: block; }
+  .ob-chart polyline { fill: none; stroke: var(--petrol-deep); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ob-up { display: flex; gap: 4px; }
+  .ob-up i { flex: 1; height: 14px; border-radius: 3px; background: rgb(34 54 68 / .12); }
+  .ob-cur { position: absolute; width: clamp(24px, 2.2vw, 36px); fill: var(--ink); stroke: var(--white); stroke-width: 1.4; opacity: 0;
+    filter: drop-shadow(0 4px 6px rgb(34 54 68 / .35)); }
+  .ob-cur[data-cur='1'] { fill: var(--petrol); }
+  .ob-cur[data-cur='2'] { fill: var(--brown); }
+  html:not(.rt-reduce) .ob-pain, html:not(.rt-reduce) .ob { visibility: hidden; }
+
+  @media (max-width: 860px) {
+    .rt-work { grid-template-columns: 1fr; align-content: center; gap: 16px; }
+    .rt-canvas { height: 48svh; border-radius: var(--r-3); }
+    .rt-descs p { font-size: var(--t-3); }
+    .ob-pain__l { display: none; } .ob { width: 64%; }
+    /* tela estreita: a tabela fica só com pedido e situação, para nada cortar */
+    .ob-sheet__head, .ob-row { grid-template-columns: 1fr auto; gap: 6px; white-space: nowrap; } .ob-row > :nth-child(2), .ob-sheet__head > :nth-child(2) { display: none; }
+    .ob-row { padding: 6px 8px; } .ob-sheet__head { padding-inline: 8px; } .ob-tag b { padding: 4px 8px; }
+    .ob-app__top, .ob-kpi { white-space: nowrap; } .ob-app__top { padding: 12px; } .ob-app__top span { margin-left: 4px; } .ob-live { margin-left: auto; } .ob-app__main { padding: 12px; } .ob-kpis { gap: 6px; } .ob-kpi { padding: 10px 8px; }
+    .ob-app__side { display: none; } .ob-app__body { grid-template-columns: 1fr; }
+    .ob-bub { padding: 10px 12px; } .ob-up { display: none; }
+  }
+
+  /* seções comuns */
+  .rt-sec { position: relative; padding: clamp(96px, 14vh, 160px) var(--gutter); max-width: 1320px; margin: 0 auto; }
+  .rt-sec__head { position: relative; display: flex; align-items: center; gap: 24px; margin-bottom: clamp(32px, 5vh, 56px); }
+  .rt-h2 { margin: 0; font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
+  .rt-anchor-side { width: clamp(110px, 11vw, 170px); aspect-ratio: 900 / 760; flex: none; }
+
+  /* 7. pausa para o café: cartões compactos que abrem o mundo de cada hobby */
+  .rt-cafe { position: relative; background: var(--cocoa); color: var(--paper); padding: 10vh var(--gutter) 0; margin-top: -3px; }
+  .rt-cafe__grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(190px, 27svh, 260px); gap: 16px; }
+  .hc { position: relative; overflow: hidden; display: block; padding: 0; border: 0; border-radius: var(--r-3); cursor: pointer; text-align: left;
+    background: var(--bg); color: var(--paper); font: inherit; isolation: isolate;
+    transition: translate var(--d-2) var(--e-pop), box-shadow var(--d-2) var(--e-out); }
+  .hc:is(:hover, .is-near) { translate: 0 -4px; box-shadow: var(--shc-2); }
+  .hc:active { translate: 0 0; }
+  .hc:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+  .hc__tag { position: absolute; left: 16px; top: 16px; z-index: 3; padding: 8px 13px; border-radius: 999px; font: 600 var(--t-2)/1 var(--text);
+    background: rgb(244 237 224 / .94); color: var(--choco); }
+  .hc__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale var(--d-3) var(--e-out), filter var(--d-3) var(--e-out); }
+  .hc:is(:hover, .is-near) .hc__fill { scale: 1.04; }
+  .hc--musica { grid-column: span 2; }
+  /* vinil (disco em CSS: sulcos com gradiente radial, brilho parado por cima, só o rótulo gira) */
+  .vinyl { position: relative; display: block; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, transparent 0 19%, #0f0f0f 19.5% 21%, transparent 21.5%),
+      repeating-radial-gradient(circle, #121212 0 1.3px, #1e1e1e 1.7px 3px);
+    box-shadow: inset 0 0 0 2px #0a0a0a, 0 1px 2px rgb(0 0 0 / .3), 0 14px 26px -10px rgb(0 0 0 / .5); }
+  .vinyl::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 30deg, transparent 0 5%, rgb(255 255 255 / .11) 11%, transparent 18% 50%, rgb(255 255 255 / .08) 57%, transparent 64%); }
+  .vinyl::after { content: ''; position: absolute; left: 50%; top: 50%; z-index: 2; width: 3.4%; height: 3.4%; translate: -50% -50%; border-radius: 50%;
+    background: var(--kraft); box-shadow: inset 0 1px 1px rgb(0 0 0 / .45); }
+  .vinyl__label { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover;
+    animation: vinyl-spin 1.8s linear infinite paused; }
+  .is-spinning .vinyl__label { animation-play-state: running; }
+  @keyframes vinyl-spin { to { rotate: 360deg; } }
+  .hc__rec { position: absolute; left: 54%; top: 54%; height: 68%; aspect-ratio: 1.6; translate: -50% -50%; }
+  .hc__sleeve { position: absolute; left: 0; top: 0; z-index: 2; width: auto; height: 100%; aspect-ratio: 1; border-radius: 10px; object-fit: cover;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 2px 4px rgb(0 0 0 / .3), 0 18px 30px -10px rgb(0 0 0 / .55);
+    transition: translate .5s cubic-bezier(.2, 0, 0, 1); }
+  .hc__disc { position: absolute; left: 3%; top: 3%; height: 94%; translate: 30% 0; transition: translate .6s cubic-bezier(.2, 0, 0, 1); }
+  .hc--musica:is(:hover, .is-near) .hc__disc, .hc--musica:focus-visible .hc__disc { translate: 56% 0; }
+  .hc--musica:is(:hover, .is-near) .hc__sleeve, .hc--musica:focus-visible .hc__sleeve { translate: -6% 0; }
+  .hc--musica:is(:hover, .is-near) .vinyl__label, .hc--musica:focus-visible .vinyl__label { animation-play-state: running; }
+  .hc--fotografia { grid-row: span 2; }
+  .hc__stack { position: absolute; inset: 0; display: grid; place-items: center; }
+  .hc__stack img { position: absolute; width: 62%; aspect-ratio: 4 / 5; object-fit: cover; border: 7px solid var(--white); border-bottom-width: 22px; border-radius: 3px;
+    box-shadow: var(--shc-1); transition: rotate var(--d-2) var(--e-pop), translate var(--d-2) var(--e-pop); }
+  .hc__stack img:nth-child(1) { rotate: -7deg; translate: 0 -6%; } .hc__stack img:nth-child(2) { rotate: 5deg; translate: 0 2%; } .hc__stack img:nth-child(3) { rotate: -1deg; translate: 0 10%; }
+  .hc--fotografia:is(:hover, .is-near) .hc__stack img:nth-child(1) { rotate: -16deg; translate: -22% -14%; }
+  .hc--fotografia:is(:hover, .is-near) .hc__stack img:nth-child(2) { rotate: 12deg; translate: 22% -6%; }
+  .hc--fotografia:is(:hover, .is-near) .hc__stack img:nth-child(3) { rotate: -2deg; translate: 0 16%; }
+  .hc--arte .hc__fill { filter: grayscale(1) contrast(1.05); } .hc--arte:is(:hover, .is-near) .hc__fill { filter: none; }
+  .hc--voluntariado { grid-column: span 2; }
+  .hc--voluntariado .hc__fill { object-position: 50% 12%; }
+  .rt-cafe__toast { min-height: 1.5em; margin: 22px auto 0; max-width: 1180px; text-align: center; font: 600 var(--t-4)/1.4 var(--text); color: var(--kraft); opacity: 0; }
+  @media (max-width: 760px) {
+    .rt-cafe__grid { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(180px, auto); gap: 12px; }
+    .hc--cozinha { order: 1; } .hc--voluntariado { order: 2; } .hc--voluntariado .hc__fill { object-position: 50% 0; }
+    .hc--musica, .hc--voluntariado { grid-column: span 2; }
+  }
+
+  /* o mundo de cada hobby, por cima da página */
+  html.is-world { overflow: hidden; }
+  .rt-world { position: fixed; inset: 0; z-index: 90; background: var(--wbg, var(--coffee)); color: var(--wfg, var(--paper)); }
+  .rt-world[hidden] { display: none; }
+  .rt-world__back { position: fixed; left: var(--gutter); top: 18px; z-index: 3; padding: 12px 20px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 var(--t-3)/1 var(--text); color: var(--wbg); background: var(--wfg); transition: scale var(--d-1) var(--e-out); }
+  .rt-world__back:active { scale: .96; } .rt-world__back:focus-visible { outline: 2px solid var(--wfg); outline-offset: 3px; }
+  .rt-world__door { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 var(--gutter); text-align: center; pointer-events: none; opacity: 0;
+    font: 800 clamp(2rem, 6vw, 5rem)/1 var(--display); letter-spacing: -0.03em; }
+  .rt-world__scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .w-room { display: none; max-width: 1240px; margin: 0 auto; padding: 96px var(--gutter) 14vh; }
+  .w-room.is-on { display: block; }
+  .w-room__h { margin: 0 0 6vh; font: 800 clamp(3.4rem, 12vw, 10rem)/.9 var(--display); letter-spacing: -0.045em; }
+  .w-room__credit { margin: 28px 0 0; font: 400 var(--t-2)/1.4 var(--text); opacity: .6; }
+  .w-room:is([data-room='arte'], [data-room='fotografia'], [data-room='voluntariado']) { max-width: none; padding: 0; }
+  /* Cozinha: cardápio em acabamento iOS (vidro claro, cantos grandes, sombras em camadas, pílula que desliza) */
+  .ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ck-title { container-type: inline-size; height: clamp(3.8rem, 9.5vw, 8.6rem); margin-bottom: 4vh; display: flex; align-items: flex-end; overflow: hidden; padding-bottom: .22em; }
+  .ck-roll { display: block; white-space: nowrap; font-size: min(8vw, calc(184cqw / var(--len, 10)), 7.2rem); letter-spacing: -.045em; line-height: .95; }
+  .ck-roll .ch { display: inline-block; will-change: transform; }
+  .ck-roll .ch.is-sp { width: .26em; }
+  .ck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(20px, 3.5vw, 56px); align-items: start; }
+  .ck-menu { position: relative; padding: 10px; border-radius: var(--r-4); background: rgb(255 253 248 / .62);
+    backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .75), var(--shc-2); }
+  .ck-pill { position: absolute; left: 10px; right: 10px; top: 0; height: 0; border-radius: var(--r-3); background: var(--choco); pointer-events: none;
+    box-shadow: var(--shc-1); }
+  .ck-list { position: relative; list-style: none; margin: 0; padding: 0; }
+  .ck-list li + li .ck-item::before { content: ''; position: absolute; left: 62px; right: 18px; top: 0; height: 1px; background: rgb(59 38 32 / .09);
+    transition: opacity var(--d-1) var(--e-out); }
+  .ck-item { all: unset; box-sizing: border-box; position: relative; width: 100%; display: flex; align-items: center; gap: 16px; padding: 11px 18px; border-radius: var(--r-3);
+    cursor: pointer; color: var(--choco); transition: color var(--d-2) var(--e-out); -webkit-tap-highlight-color: transparent; }
+  .ck-n { width: 28px; font: 600 var(--t-2)/1 var(--text); color: var(--choco); font-variant-numeric: tabular-nums; transition: color var(--d-2) var(--e-out); }
+  .ck-name { font: 650 clamp(1rem, 1.35vw, 1.2rem)/1.25 var(--display); letter-spacing: -.01em; transition: translate var(--d-2) var(--e-out); }
+  .ck-item[aria-pressed='true'] { color: var(--latte); }
+  .ck-item[aria-pressed='true'] .ck-n { color: var(--kraft); }
+  .ck-item[aria-pressed='true'] .ck-name { translate: 4px 0; }
+  .ck-item[aria-pressed='true']::before, .ck-list li:has(.ck-item[aria-pressed='true']) + li .ck-item::before { opacity: 0; }
+  .ck-item:not([aria-pressed='true']):hover .ck-name { translate: 3px 0; }
+  .ck-item:active { scale: .985; }
+  .ck-item:focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
+  .ck-stage { position: sticky; top: 90px; aspect-ratio: 4 / 5; max-height: calc(100vh - 130px); width: 100%; justify-self: center;
+    border-radius: var(--r-4); overflow: hidden; background: var(--latte); isolation: isolate;
+    box-shadow: var(--shc-3); }
+  .ck-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .ck-ph.is-on { opacity: 1; z-index: 1; }
+  .ck-count { position: absolute; z-index: 5; left: 16px; top: 16px; padding: 9px 14px; border-radius: 999px; color: var(--choco);
+    font: 600 var(--t-2)/1 var(--text); font-variant-numeric: tabular-nums; background: rgb(255 253 248 / .6);
+    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); }
+  .ck-count b { display: inline-block; font-weight: 700; }
+  @media (max-width: 860px) {
+    .ck { grid-template-columns: 1fr; }
+    .ck-stage { position: relative; top: 0; order: -1; max-width: 440px; }
+  }
+  /* música: capas reais como material, objeto macio, fundo claro.
+     Em cima, a fileira de capas com os discos dentro; embaixo, o toca-discos que recebe o disco escolhido. */
+  .w-radio { display: grid; gap: clamp(36px, 6vw, 64px); }
+  /* fileira de capas: cada capa é um envelope com o próprio disco dentro.
+     No hover o disco espia pela direita; no clique ele sai inteiro e voa até o prato. A capa que está tocando
+     fica vazia (sem disco) e um pouco apagada. O disco é sempre preto, com a capa no rótulo. */
+  /* fila infinita: faixa de ponta a ponta que se arrasta para os lados, com inércia;
+     as capas são repetidas pelo script e reposicionadas em volta, então a fila nunca acaba */
+  .w-crate { --cv: clamp(110px, 8.6vw, 156px); position: relative; list-style: none; margin: 0 calc(50% - 50vw); padding: 0;
+    height: calc(var(--cv) + 90px); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .rt-world__scroll { overflow-x: clip; }
+  .w-crate.is-drag { cursor: grabbing; }
+  .w-crate.is-drag .w-cover { cursor: grabbing; }
+  .w-sleeve { position: absolute; left: 0; top: 66px; width: var(--cv); aspect-ratio: 1; will-change: transform; }
+  .w-sleeve:is(:hover, .is-near), .w-sleeve:focus-within { z-index: 2; }
+  .w-sleeve__disc { position: absolute; left: 4%; top: 4%; width: 92%; translate: 6% 0;
+    transition: translate var(--d-3) var(--e-out), opacity var(--d-1) var(--e-out); }
+  .w-sleeve:is(:hover, .is-near) .w-sleeve__disc, .w-sleeve:focus-within .w-sleeve__disc { translate: 48% 0; }
+  .w-sleeve:is(:hover, .is-near) .vinyl__label, .w-sleeve:focus-within .vinyl__label { animation-play-state: running; }
+  .w-sleeve.is-out .w-sleeve__disc { opacity: 0; translate: 6% 0; }
+  .w-cover { position: relative; z-index: 1; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--r-1); background: none; cursor: pointer;
+    transition: scale var(--d-1) var(--e-out), opacity var(--d-2) var(--e-out); }
+  .w-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: inherit; object-fit: cover; -webkit-user-drag: none;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .08), var(--shc-1); transition: filter var(--d-2) var(--e-out); }
+  /* a capa que está tocando fica vazia: mais escura e sem cor, mas opaca (transparente, o disco de trás aparecia) */
+  .w-sleeve.is-out .w-cover img { filter: grayscale(.85) brightness(.82); }
+  .w-cover:active { scale: .96; }
+  .w-cover:focus-visible { outline: 2px solid var(--choco); outline-offset: 4px; }
+  .w-cover__tip { position: absolute; left: 50%; bottom: calc(100% + 10px); display: grid; gap: 1px; width: max-content; max-width: 230px;
+    padding: 8px 13px 9px; border-radius: var(--r-2); translate: -50% 6px; opacity: 0; pointer-events: none; text-align: left;
+    color: var(--choco); background: rgb(251 246 236 / .86); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), var(--shc-1);
+    transition: opacity var(--d-1) var(--e-out), translate var(--d-1) var(--e-out); }
+  .w-cover__tip span { font: 400 var(--t-1)/1.25 var(--text); opacity: .6; }
+  .w-cover__tip b { font: 700 var(--t-3)/1.2 var(--display); letter-spacing: -0.01em; }
+  .w-cover:hover .w-cover__tip, .w-sleeve.is-near .w-cover__tip, .w-cover:focus-visible .w-cover__tip { opacity: 1; translate: -50% 0; }
+
+  .w-player { --t: clamp(290px, 31vw, 430px); display: grid; grid-template-columns: auto minmax(220px, 1fr); gap: clamp(28px, 4vw, 60px); align-items: center;
+    max-width: 1000px; padding: clamp(22px, 3.4vw, 40px); border-radius: var(--r-4); background: linear-gradient(180deg, #f6efe2, #ede3d2);
+    box-shadow: inset 0 1px 0 #fffaf1, var(--shc-2); }
+  /* toca-discos visto de cima (referência Fons Mans), no petróleo da identidade */
+  .w-tt { position: relative; width: var(--t); height: calc(var(--t) * .8); border-radius: calc(var(--t) * .09);
+    background: linear-gradient(160deg, #634238, #4a302a 46%, #3b2620);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -2px 6px rgb(0 0 0 / .3), 0 2px 4px rgb(59 38 32 / .25), 0 32px 54px -18px rgb(59 38 32 / .6); }
+  .w-tt__platter { position: absolute; left: calc(var(--t) * .06); top: calc(var(--t) * .06); width: calc(var(--t) * .68); aspect-ratio: 1; border-radius: 50%;
+    background: none; }
+  .w-tt__disc { position: absolute; inset: 2%; }
+  .w-tt__disc .vinyl__label { transition: opacity .25s ease; }
+  .w-tt__pivot { position: absolute; left: calc(var(--t) * .86); top: calc(var(--t) * .15); z-index: 3; width: calc(var(--t) * .12); aspect-ratio: 1;
+    translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #f6e6cf, #c49a6c 58%, #8c6a50);
+    box-shadow: 0 2px 4px rgb(0 0 0 / .45), 0 8px 14px rgb(0 0 0 / .3); }
+  .w-tt__arm { position: absolute; left: calc(var(--t) * .86); top: calc(var(--t) * .15); z-index: 2; width: 0; height: 0;
+    rotate: var(--arm, 6deg); transition: rotate .9s cubic-bezier(.3, 0, .1, 1); }
+  .w-tt.is-on .w-tt__arm { transition-duration: .5s; }
+  .w-tt.is-drag .w-tt__arm { transition: none; }
+  .w-tt__rod, .w-tt__head, .w-tt__pivot { cursor: grab; touch-action: none; }
+  .w-tt.is-drag, .w-tt.is-drag * { cursor: grabbing; }
+  .w-tt__rod::before { content: ''; position: absolute; inset: -6px -16px; }
+  .w-tt__disc { cursor: grab; touch-action: none; }
+  .w-tt.is-scrub .w-tt__disc { cursor: grabbing; }
+  .w-tt__disc .vinyl__label { animation: none; }
+  .w-tt__rod { position: absolute; left: calc(var(--t) * -.011); top: 0; width: calc(var(--t) * .022); height: calc(var(--t) * .47); border-radius: 99px;
+    background: linear-gradient(90deg, #8c6a50, #f1dcc0 45%, #a27b5b); box-shadow: 3px 5px 7px rgb(0 0 0 / .35); }
+  .w-tt__head { position: absolute; left: calc(var(--t) * -.03); top: calc(var(--t) * .45); width: calc(var(--t) * .06); height: calc(var(--t) * .085);
+    border-radius: calc(var(--t) * .012); background: linear-gradient(180deg, #ecd5b8, #a27b5b); box-shadow: 3px 5px 9px rgb(0 0 0 / .4); }
+  .w-tt__led { position: absolute; right: calc(var(--t) * .075); bottom: calc(var(--t) * .075); width: 8px; height: 8px; border-radius: 50%;
+    background: #6b4c3f; transition: background-color .3s ease, box-shadow .3s ease; }
+  .w-tt.is-on .w-tt__led { background: #f1d9b8; box-shadow: 0 0 10px #e0c3a3; }
+  .w-player__info { display: grid; justify-items: start; min-width: 0; }
+  .w-player__a { margin: 0; font: 400 var(--t-3)/1.3 var(--text); opacity: .6; }
+  .w-player__t { margin: 2px 0 14px; font: 800 clamp(1.6rem, 3vw, 2.4rem)/1.05 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .w-player__time { margin: 0 0 14px; padding: 6px 13px; border-radius: 99px; background: rgb(59 38 32 / .07);
+    font: 500 var(--t-2)/1 var(--text); font-variant-numeric: tabular-nums; }
+  .w-player__time span:last-child { opacity: .55; }
+  .w-player__bar { width: 100%; height: 5px; margin-bottom: 18px; border-radius: 99px; background: rgb(59 38 32 / .1); overflow: hidden; }
+  .w-player__bar span { display: block; height: 100%; border-radius: inherit; background: var(--choco); transform-origin: left; transform: scaleX(0); }
+  .w-player__ctrl { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 99px; background: linear-gradient(180deg, #fbf6ec, #efe5d4);
+    box-shadow: inset 0 1px 0 #fffaf1, var(--shc-1); }
+  .w-btn { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; color: var(--choco); cursor: pointer;
+    transition: background-color var(--d-1) var(--e-out), scale var(--d-1) var(--e-out); }
+  .w-btn:hover { background: rgb(59 38 32 / .06); }
+  .w-btn:active { scale: .96; }
+  .w-btn:focus-visible { outline: 2px solid var(--choco); outline-offset: 2px; }
+  .w-btn--play { width: 56px; height: 56px; }
+  .w-btn--play i { width: 0; height: 0; margin-left: 4px; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+  .w-btn--play.is-on i { width: 15px; height: 18px; margin: 0; border: 0; background: linear-gradient(90deg, currentColor 0 36%, transparent 36% 64%, currentColor 64%); }
+  .w-btn--prev i, .w-btn--next i { position: relative; width: 18px; height: 12px; opacity: .75; }
+  .w-btn--prev i { scale: -1 1; }
+  .w-btn--prev i::before, .w-btn--prev i::after, .w-btn--next i::before, .w-btn--next i::after { content: ''; position: absolute; top: 0;
+    border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .w-btn--prev i::before, .w-btn--next i::before { left: 0; } .w-btn--prev i::after, .w-btn--next i::after { left: 9px; }
+  .w-fly { position: fixed; z-index: 6; margin: 0; pointer-events: none; }
+  .w-fly .vinyl__label { animation: none; }
+  @media (max-width: 760px) {
+    .w-radio { grid-template-columns: 1fr; }
+    .w-crate { --cv: 96px; }
+    .w-player { --t: min(78vw, 330px); grid-template-columns: 1fr; justify-items: center; border-radius: var(--r-3); }
+    .w-player__info { width: min(100%, var(--t)); }   /* largura fixa: o nome da música não muda o lugar de nada */
+    .w-player__t { font-size: min(1.6rem, 6.9vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hc, .hc * { transition: none !important; animation: none !important; } }
+  .rt-main > section { overflow-x: clip; }
+  @media (max-width: 600px) {
+    .rt-anchor-side { position: absolute; right: -8px; top: -6px; width: 72px; }   /* ao lado de "Projetos", para descer sem passar pelas letras */
+  }
+
+  /* 8. contato: a volta do mergulho */
+  .rt-fim { position: relative; overflow-x: clip; }
+  .rt-cafe { position: sticky; top: var(--st, 0px); z-index: 1; }
+  .fx-gap { height: 230svh; }
+  .fx { position: absolute; inset: auto 0 0; height: calc(230svh + 100lvh); color: var(--ink); }
+  .fx-stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+  .fx-mug { position: absolute; left: 0; top: 0; width: min(92vmin, 900px); height: auto; max-width: none; transform-origin: 0 0; visibility: hidden; }
+  .fx-disc { position: absolute; left: 0; top: 0; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; visibility: hidden; }
+  .fx-shadow { position: absolute; left: 0; top: 0; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; background: radial-gradient(closest-side, rgb(34 54 68 / .5), rgb(34 54 68 / .22) 55%, transparent); opacity: 0; }
+  .fx-copy { position: absolute; inset: 0 0 auto; height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 51svh var(--gutter) 0; text-align: center; }
+  .fx-t { margin: 0; font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+  .fx-w { display: inline-block; overflow: hidden; padding: .16em .06em .2em; margin: -.16em -.06em -.2em; vertical-align: top; }
+  .fx-w > span { display: inline-block; }
+  .fx-l { margin: clamp(16px, 2.6svh, 28px) 0 0; max-width: 40ch; font: 400 var(--t-4)/1.5 var(--text); text-wrap: balance; }
+  .fx-a { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: clamp(18px, 3.4svh, 34px) 0 0; padding: 0; }
+  .fx-a a { display: inline-block; padding: 16px 24px; border-radius: 999px; color: var(--ink); text-decoration: none; font: 600 var(--t-3)/1 var(--text); box-shadow: inset 0 0 0 1.5px rgb(34 54 68 / .5); transition: background-color var(--d-1) var(--e-out), color var(--d-1) var(--e-out); }
+  .fx-a li:first-child a, .fx-a a:hover { background: var(--ink); color: var(--paper); }
+  .fx-a li:first-child a:hover { background: var(--petrol); }
+  .fx-end { position: absolute; bottom: 0; height: 100lvh; width: 1px; pointer-events: none; }
+  @media (max-width: 760px) { .fx-gap { height: 190svh; } .fx { height: calc(190svh + 100lvh); } .fx-copy { padding-top: 47svh; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rt-cafe { position: relative; padding-bottom: 12vh; } .fx-gap { display: none; } .fx { position: relative; height: auto; }
+    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+    .fx-mug { position: relative; width: 440px; max-width: 100%; margin: -60px 0 -80px; visibility: visible; } .fx-shadow, .fx-disc { display: none; } .fx-copy { position: static; height: auto; padding-block: 0 10vh; }
+  }
+  html.calm {
+    .rt-cafe { position: relative; padding-bottom: 12vh; } .fx-gap { display: none; } .fx { position: relative; height: auto; }
+    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+    .fx-mug { position: relative; width: 440px; max-width: 100%; margin: -60px 0 -80px; visibility: visible; } .fx-shadow, .fx-disc { display: none; } .fx-copy { position: static; height: auto; padding-block: 0 10vh; }
+  }
+
+  .rt-split-line { display: block; overflow: hidden; padding-bottom: .06em; }
+  /* folga lateral nas máscaras: com o espaçamento negativo, a última letra passava da caixa e era cortada */
+  .rt-hero__name > div, .rt-split-line-mask { padding: 0 .12em .06em; margin: 0 -.12em; }
+  .rt-hero__name > div, .rt-hero__title .rt-split-line-mask { padding-top: .4em; margin-top: -.4em; }
+  /* 6½. a caneca vista de cima: o café toma conta */
+  .rt-cup { position: relative; height: 420svh; margin-top: -20svh; --coffee: #24150f; --choc: #4a302a; }
+  @media (max-width: 760px) { .rt-cup { margin-top: -34svh; } }  /* no celular a caneca é menor e sobrava um vazio */
+  .rt-cup__stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }  /* a tela alta: no celular a barra do navegador encolhe e sobrava uma faixa clara */
+  .rt-cup__mug { position: absolute; left: 50%; top: 50%; width: min(92vmin, 900px); height: auto; translate: -50% -50%;
+    transform-origin: 48.67% 49.81%; will-change: transform; filter: drop-shadow(0 30px 40px rgb(34 54 68 / .28)); }
+  @media (hover: none) and (pointer: coarse) { .rt-cup__mug.rt-cup__mug { filter: none; } }
+  .rt-cup__coffee { position: absolute; inset: 0; background: var(--coffee); clip-path: circle(0px at 50% 50%); }
+  .rt-cup__copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--gutter); max-width: 1320px; margin: 0 auto; opacity: 0; }
+  .rt-cup__h { margin: 0; font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; color: var(--paper); text-wrap: balance; }
+  .rt-cup__w { display: inline-block; white-space: nowrap; margin-right: .22em; }
+  .rt-cup__c { display: inline-block; will-change: transform; }
+  @media (prefers-reduced-motion: reduce) {
+    .rt-cup { height: auto; margin-top: 0; } .rt-cup__stage { position: relative; } .rt-cup__mug { display: none; }
+    .rt-cup__coffee { clip-path: none; background: var(--choc); } .rt-cup__copy { opacity: 1; position: relative; min-height: 100svh; }
+  }
+  html.calm {
+    .rt-cup { height: auto; margin-top: 0; } .rt-cup__stage { position: relative; } .rt-cup__mug { display: none; }
+    .rt-cup__coffee { clip-path: none; background: var(--choc); } .rt-cup__copy { opacity: 1; position: relative; min-height: 100svh; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { SplitText } from 'gsap/SplitText';
+  import { letterWave } from '../lib/letter-wave';
+  import { lerCor, mistura, saida, cobre, tiras, toque, type Cor } from '../lib/bordas';
+  import { onSound, setSound, soundOn } from '../lib/som';
+  import { DRIFT, HALF, setLevel, surface, toward } from '../lib/nivel';
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+  const ease = 'power3.out';
+
+
+  /* ---------- o Cobot: um personagem, voando entre âncoras ---------- */
+  const cobot = $('[data-cobot]');
+  const body = $('[data-cobot-body]');
+  const faces = new Map($$<HTMLImageElement>('[data-face]').map((im) => [im.dataset.face!, im]));
+  let shown = 'feliz';
+  const show = (m: string) => {
+    if (m === shown || !faces.has(m)) return;
+    faces.get(shown)!.classList.remove('on');
+    faces.get(m)!.classList.add('on');
+    shown = m;
+  };
+  let override: string | null = null;
+  let blinking = false;
+
+  if (reduce) {
+    document.documentElement.classList.add('rt-reduce');
+  } else {
+    const anchors = $$('[data-cobot-anchor]');
+    const zones = $$('[data-cobot-zone]');
+    // o último pouso é o canto da moldura de Projetos: ali quem segue é a caneca do próprio palco
+    const plRun = $('[data-pl]'), plFrame = $('[data-pl-frame]');
+    let seated = false;
+    document.documentElement.classList.add('rt-fly');
+    let cx = innerWidth / 2, cy = innerHeight / 2, cw = 260, rot = 0, lastScroll = scrollY;
+    let px = 0, py = 0, wide = 0, pose = ''; // cursor, -1..1
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; });
+
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    let gone = false;
+    // roda antes das outras animações do quadro: ele mede a página, e medir depois de alguém mexer nela obriga o navegador a refazer as contas
+    gsap.ticker.add(() => {
+      // escondido (Experiência, Ferramentas, Sobre, caneca de cima), não mede nem se move; ao voltar, já aparece no lugar
+      if (cobot.classList.contains('is-away')) { gone ||= getComputedStyle(cobot).visibility === 'hidden'; if (gone) return; }
+      const vh = innerHeight, mid = vh * 0.34;
+      const pts = anchors.map((a) => {
+        const r = a.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, mood: a.dataset.mood || 'feliz', a };
+      }).filter((p) => p.w > 0);
+      if (!pts.length) return;
+
+      let tx: number, ty: number, tw: number, mood: string;
+      // Numa cena presa, o Cobot obedece só à âncora dela (que a própria cena anima).
+      const zone = zones.find((z) => { const r = z.getBoundingClientRect(); return r.top <= 1 && r.bottom >= vh - 1; });
+      const locked = zone && pts.find((p) => zone.contains(p.a));
+      if (locked) {
+        ({ x: tx, y: ty, w: tw, mood } = locked);
+      } else {
+        const i = pts.findIndex((p) => p.y > mid);
+        if (i === 0 || i === -1) {
+          const p = i === 0 ? pts[0] : pts[pts.length - 1];
+          ({ x: tx, y: ty, w: tw, mood } = p);
+        } else {
+          const a = pts[i - 1], b = pts[i];
+          const t = Math.min(1, Math.max(0, (mid - a.y) / (b.y - a.y)));
+          const e = smooth(t);
+          const arc = Math.sin(Math.PI * e);
+          tx = a.x + (b.x - a.x) * e;
+          ty = a.y + (b.y - a.y) * e - arc * vh * 0.08;
+          tw = a.w + (b.w - a.w) * e - arc * 20;
+          mood = t > 0.18 && t < 0.82 ? 'olhando-cima' : e < 0.5 ? a.mood : b.mood;
+          // no celular, ao descer do título de Projetos ele encolhe e vai pela beirada, para não cobrir "destaque"
+          if (innerWidth <= 600 && a.a.classList.contains('rt-anchor-side')) {
+            const q = smooth(Math.min(1, t / 0.08)) * (1 - smooth(Math.max(0, (t - 0.5) / 0.5)));
+            tw += (46 - tw) * q; tx += (innerWidth - 27 - tx) * q;
+          }
+        }
+      }
+      ty = Math.min(vh - tw * 0.4, Math.max(locked ? tw * 0.45 : 72 + tw * 0.45, ty));
+      tx = Math.min(innerWidth - tw * 0.4, Math.max(tw * 0.4, tx));
+      // com o palco de Projetos preso, ele voa até o canto da moldura e troca de lugar com a caneca de lá
+      const run = plRun.getBoundingClientRect(), landing = run.top <= 1, seat = pts[pts.length - 1];
+      if (landing) ({ x: tx, y: ty, w: tw, mood } = seat);
+
+      const k = gone ? 1 : 0.16; gone = false;
+      cx += (tx - cx) * k; cy += (ty - cy) * k; cw += (tw - cw) * k;
+      const v = scrollY - lastScroll; lastScroll = scrollY;
+      rot += (Math.max(-14, Math.min(14, v * 0.35 + (tx - cx) * 0.04)) + (landing ? 0 : px * 3) - rot) * 0.12;
+      const h = cw * (760 / 900);
+      // só escreve o que mudou: a largura refaz o layout da página inteira
+      if (Math.abs(cw - wide) > .4) { wide = cw; cobot.style.width = cw.toFixed(1) + 'px'; }
+      const to = `translate3d(${(cx - cw / 2 + (landing ? 0 : px * 6)).toFixed(1)}px, ${(cy - h / 2 + (landing ? 0 : py * 4)).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      if (to !== pose) cobot.style.transform = pose = to;
+      if (!blinking) show(override ?? mood);
+      const sit = landing && (seated || run.bottom < vh || (Math.hypot(tx - cx, ty - cy) < 4 && Math.abs(tw - cw) < 3));
+      if (sit !== seated) { seated = sit; cobot.classList.toggle('is-seated', sit); plFrame.classList.toggle('is-seated', sit); }
+    }, false, true);
+
+    // vida própria: pisca sozinho, se assusta com o cursor, fica apaixonado no clique
+    const blink = () => {
+      if (!override && shown === 'feliz') {
+        blinking = true; show('piscando');
+        setTimeout(() => { blinking = false; }, 160);
+      }
+      setTimeout(blink, 2600 + Math.random() * 2600);
+    };
+    setTimeout(blink, 2200);
+    cobot.addEventListener('pointerenter', () => { override = 'surpreso'; gsap.to(body, { scale: 1.06, duration: .25, ease: 'back.out(3)' }); });
+    cobot.addEventListener('pointerleave', () => { override = null; gsap.to(body, { scale: 1, duration: .3, ease }); });
+    let loveT = 0;
+    cobot.addEventListener('click', () => {
+      override = 'apaixonado';
+      gsap.timeline()
+        .to(body, { y: -46, scaleY: 1.06, scaleX: .95, duration: .26, ease: 'power2.out' })
+        .to(body, { y: 0, scaleY: .92, scaleX: 1.07, duration: .22, ease: 'power2.in' })
+        .to(body, { scaleY: 1, scaleX: 1, duration: .4, ease: 'elastic.out(1, .4)' });
+      clearTimeout(loveT);
+      loveT = window.setTimeout(() => { override = cobot.matches(':hover') ? 'surpreso' : null; }, 1400);
+    });
+    // entrada: cresce do nada
+    gsap.from(body, { scale: 0, rotation: -20, duration: 1.1, delay: .35, ease: 'back.out(1.8)' });
+  }
+
+  /* ---------- títulos: linhas sobem de dentro de uma máscara ---------- */
+  for (const el of $$('[data-split]')) {
+    const split = SplitText.create(el.querySelectorAll('span'), { type: 'lines', mask: 'lines', linesClass: 'rt-split-line', aria: 'none' });
+    if (reduce) continue;
+    const hero = el.classList.contains('rt-hero__title');
+    gsap.from(split.lines, {
+      yPercent: 110, rotate: 3, duration: 1, ease: 'power4.out', stagger: .09, delay: hero ? .15 : 0,
+      scrollTrigger: hero ? undefined : { trigger: el, start: 'top 85%' },
+    });
+  }
+  if (!reduce) {
+    // A abertura fica presa e o fundo não muda. Passado um pouco de rolagem, a troca toca como animação
+    // (não segue o dedo). Uma frase só entra depois que a outra saiu, e cada troca parte de onde as letras
+    // estão: rolar antes de a entrada terminar não deixa mais as duas na tela. A fonte nunca afina.
+    // letras soltas não são lidas letra a letra: a frase inteira fica guardada para o leitor de tela
+    const said = document.createElement('span'), lines = $$('[data-hero-phrase] > span');
+    said.className = 'sr'; said.textContent = lines.map((l) => l.textContent).join(' ');
+    const phrase = SplitText.create(lines, { type: 'lines,chars', mask: 'lines', linesClass: 'rt-split-line', aria: 'hidden' });
+    $('[data-hero-phrase]').prepend(said);
+    const nameSplit = SplitText.create('[data-hero-name]', { type: 'lines,chars', mask: 'lines', linesClass: 'rt-split-line', aria: 'auto' });
+    const roleSplit = SplitText.create('[data-hero-role]', { type: 'words', aria: 'none' });
+    const heroAnchor = $('.rt-hero__anchor'), phraseEl = $('[data-hero-phrase]'), idEl = $('[data-hero-id]');
+
+    gsap.set(phrase.chars, { yPercent: 135 });
+    gsap.set(nameSplit.chars, { yPercent: 135 });
+    gsap.set(roleSplit.words, { yPercent: 100, opacity: 0 });
+    gsap.set(idEl, { visibility: 'visible' });
+
+    let scene: gsap.core.Timeline | null = null;
+    const enter = (name: boolean, wait: number) => {
+      scene?.kill();
+      phraseEl.style.pointerEvents = name ? 'none' : ''; idEl.style.pointerEvents = name ? '' : 'none';
+      scene = gsap.timeline({ onComplete: () => { heroAnchor.dataset.mood = 'feliz'; } });
+      if (name) scene
+        .to(phrase.chars, { yPercent: -160, duration: .34, ease: 'power3.in', stagger: { amount: .1 } }, 0)
+        .to(nameSplit.chars, { yPercent: 0, duration: .75, ease: 'expo.out', stagger: { amount: .16 } }, wait)
+        .to(roleSplit.words, { yPercent: 0, opacity: 1, duration: .5, ease: 'expo.out', stagger: .04 }, wait + .2);
+      else scene
+        .to(roleSplit.words, { yPercent: 100, opacity: 0, duration: .2, ease: 'power2.in' }, 0)
+        .to(nameSplit.chars, { yPercent: 135, duration: .28, ease: 'power3.in', stagger: { amount: .06, from: 'end' } }, 0)
+        .to(phrase.chars, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: { amount: .3 } }, wait);
+    };
+    enter(false, .2);
+    letterWave(phraseEl, phrase.chars as HTMLElement[]); letterWave($('[data-hero-name]'), nameSplit.chars as HTMLElement[]);
+
+    let swapped = false;
+    const check = (st: ScrollTrigger) => {
+      const on = st.progress > .1;
+      if (on === swapped) return;
+      swapped = on; heroAnchor.dataset.mood = 'surpreso';
+      enter(on, on ? .44 : .34);
+    };
+    const hold = ScrollTrigger.create({ trigger: '[data-hero]', start: 'top top', end: '+=55%', pin: true, onUpdate: check, onRefresh: check });
+    // solta a abertura: o nome se despede antes de a caneca descer para a próxima cena, sem ela passar por cima dele
+    gsap.fromTo(idEl, { opacity: 1, y: 0 }, { opacity: 0, y: -50, ease: 'none',
+      scrollTrigger: { start: () => hold.end, end: () => hold.end + innerHeight * .2, scrub: true, invalidateOnRefresh: true } });
+    for (const el of $$('[data-rise]')) {
+      gsap.from(el, { y: 40, opacity: 0, duration: .9, ease, scrollTrigger: { trigger: el, start: 'top 88%' } });
+    }
+  }
+
+  /* ---------- 1. fragmentos do stack: parallax no cursor e na rolagem ---------- */
+  if (!reduce) {
+    const frags = $$('.rt-frags span');
+    const movers = frags.map((f) => {
+      const d = Number(f.dataset.depth);
+      return { d, x: gsap.quickTo(f, 'x', { duration: 1.2, ease }), y: gsap.quickTo(f, 'y', { duration: 1.2, ease }) };
+    });
+    addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
+      for (const m of movers) { m.x(-nx * m.d * 28); m.y(-ny * m.d * 22); }
+    });
+    gsap.from(frags, { opacity: 0, scale: .6, duration: .9, stagger: .05, delay: .5, ease: 'back.out(2)' });
+    gsap.to('.rt-frags', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '.rt-hero', start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
+  /* ---------- 2. cena presa: ouvir, construir, entregar ---------- */
+  {
+    const canvas = $('[data-canvas]');
+    const anchor = $('[data-canvas-anchor]');
+    const segs = $$('[data-seg]');
+    const words = $$('[data-word]');
+    const descs = $$('[data-desc]');
+
+    if (reduce) {
+      words.slice(1).forEach((w) => (w.style.display = 'none'));
+      gsap.set(descs.slice(1), { display: 'none' });
+      gsap.set(segs, { scaleX: 1 });
+      // movimento reduzido: só o resultado final, o sistema no ar
+      gsap.set('[data-pain]', { display: 'none' });
+      gsap.set('[data-obj]', { xPercent: -50, yPercent: -50, width: '90%', height: '86%' });
+      gsap.set(['.ob-sheet', '[data-report]', '[data-chat]'], { display: 'none' });
+      gsap.set(['[data-app]', '[data-live]'], { opacity: 1 });
+      gsap.set('[data-up]', { backgroundColor: '#3F5B63' });
+      gsap.set('[data-chart]', { strokeDashoffset: 0 });
+    } else {
+      // palavras grandes: trocam como a abertura (sobem por uma máscara), e ondulam com o cursor
+      const wordChars = words.map((w) => SplitText.create(w, { type: 'lines,chars', mask: 'lines', linesClass: 'rt-split-line', aria: 'none' }).chars as HTMLElement[]);
+      wordChars.forEach((cs, i) => { if (i) gsap.set(cs, { yPercent: 160 }); });
+      letterWave($('[data-bigword]'), wordChars.flat());
+      gsap.set(descs, { autoAlpha: 0, y: 14 }); gsap.set(descs[0], { autoAlpha: 1, y: 0 });
+      let current = 0, playing: gsap.core.Animation[] = [];
+      const goTo = (n: number) => {
+        if (n === current) return;
+        const down = n > current;
+        // rolagem rápida passa por mais de uma etapa antes de a primeira entrada (que tem atraso) começar. Cada troca
+        // cancela as anteriores pela própria animação: killTweensOf não alcança as que ainda estão no atraso
+        playing.forEach((a) => a.kill());
+        words.forEach((_, i) => { if (i !== n && i !== current) { gsap.set(wordChars[i], { yPercent: 160 }); gsap.set(descs[i], { autoAlpha: 0 }); } });
+        playing = [
+          gsap.to(wordChars[current], { yPercent: down ? -160 : 160, duration: .4, ease: 'power3.in', stagger: { each: .012 } }),
+          gsap.to(descs[current], { autoAlpha: 0, y: -10, duration: .25 }),
+          gsap.fromTo(wordChars[n], { yPercent: down ? 160 : -160 }, { yPercent: 0, duration: .65, ease: 'expo.out', stagger: { each: .02 }, delay: .22 }),
+          gsap.to(descs[n], { autoAlpha: 1, y: 0, duration: .5, delay: .35, ease }),
+        ];
+        current = n;
+      };
+
+      const obj = $('[data-obj]');
+      const pains = $$('[data-pain]');
+      const rows = $$('[data-row]');
+      const kpis = $$('[data-kpi]');
+
+      // vida própria: as dores flutuam enquanto esperam
+      $$('[data-pain-in]').forEach((el, i) => {
+        gsap.to(el, { y: gsap.utils.random(-10, -5), rotation: gsap.utils.random(-6, 6), duration: gsap.utils.random(1.6, 2.4),
+          ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .2 });
+      });
+      gsap.set([...pains, obj], { visibility: 'visible' });
+      gsap.set(pains, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
+      gsap.set(obj, { xPercent: -50, yPercent: -50, rotation: -2.5, scale: .9, opacity: 0 });
+            $$('[data-n]').forEach((n) => (n.textContent = '0'));
+
+      const mobile = matchMedia('(max-width: 860px)').matches;
+      rows.forEach((r, i) => gsap.set(r, { x: [18, -14, 10, -20, 8, -10][i] * (mobile ? .4 : 1) }));
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: {
+          trigger: '[data-work]', start: 'top top', end: mobile ? '+=420%' : '+=560%', pin: true, scrub: 1,
+          onUpdate: (st) => {
+            const t = st.progress * tl.duration();
+            const stage = t < tl.labels.build ? 0 : t < tl.labels.ship ? 1 : 2;
+            goTo(stage);
+            anchor.dataset.mood = t < 1.2 ? 'surpreso' : stage === 0 ? 'feliz' : t < 7.6 ? 'olhando-cima' : stage === 1 ? 'apaixonado' : 'feliz';
+            segs.forEach((sg, i) => {
+              const a = i === 0 ? 0 : i === 1 ? tl.labels.build : tl.labels.ship;
+              const b = i === 0 ? tl.labels.build : i === 1 ? tl.labels.ship : tl.duration();
+              gsap.set(sg, { scaleX: gsap.utils.clamp(0, 1, (t - a) / (b - a)) });
+            });
+          },
+        },
+      });
+
+      // ENTENDER: as dores aparecem, cada uma com o seu rótulo, e são puxadas para dentro da folha
+      tl.to(pains, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', stagger: .18 }, 0)
+        .to(obj, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' }, .5);
+      pains.forEach((pEl, i) => {
+        const at = 1.4 + i * .32;
+        tl.to(pEl, { left: '50%', top: '50%', scale: .25, opacity: 0, duration: .45, ease: 'power3.in' }, at)
+          .to(obj, { scale: 1.04, duration: .1, yoyo: true, repeat: 1, ease: 'power1.out' }, at + .42);
+      });
+      tl.addLabel('build', 3);
+
+      // CONSTRUIR 1: a câmera chega perto; a leitura passa e cada linha se endireita e é conferida
+      tl.to(obj, { width: '88%', height: '84%', rotation: 0, duration: .8, ease: 'power3.inOut' }, 3)
+        .fromTo('[data-scan]', { top: '12%', opacity: 0 }, { top: '74%', opacity: 1, duration: 1.3, ease: 'none', immediateRender: false }, 3.7)
+        .to('[data-scan]', { opacity: 0, duration: .15 }, 5)
+        .to('[data-prog]', { scaleX: 1, duration: 1.3, ease: 'none' }, 3.7)
+        .set('[data-prog-l]', { textContent: $('[data-prog-l]').dataset.done! }, 5);
+      rows.forEach((r, i) => {
+        const at = 3.85 + i * .2;
+        tl.to(r, { x: 0, duration: .3, ease: 'back.out(2)' }, at)
+          .to(r.querySelector('[data-tag-old]'), { opacity: 0, duration: .15 }, at + .05)
+          .to(r.querySelector('[data-tag-ok]'), { opacity: 1, duration: .15 }, at + .1)
+          .to(r, { backgroundColor: 'rgba(169,190,198,.35)', duration: .2 }, at + .1);
+      });
+      tl.to(rows[3], { height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, marginTop: '-2.4%', duration: .35 }, 5.05);
+
+      // CONSTRUIR 2: a planilha se dobra num relatório
+      tl.to(rows, { scaleY: 0, opacity: 0, transformOrigin: '50% 0%', duration: .3, stagger: .04, ease: 'power2.in' }, 5.3)
+        .to('.ob-sheet', { opacity: 0, duration: .2 }, 5.55)
+        .to(obj, { width: '26%', height: '62%', duration: .6, ease: 'power3.inOut' }, 5.4)
+        .to('[data-report]', { opacity: 1, duration: .3 }, 5.75)
+        .fromTo('[data-report-ico]', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .4, ease: 'back.out(2.5)', immediateRender: false }, 5.8);
+
+      // CONSTRUIR 3: o relatório vira anexo de uma conversa com a IA; a folha escurece (o único momento de cor forte)
+      tl.to(canvas, { backgroundColor: '#2C4651', duration: .6 }, 6.3)
+        .to(obj, { width: mobile ? '86%' : '64%', height: mobile ? '90%' : '80%', duration: .6, ease: 'power3.inOut' }, 6.35)
+        .to('[data-report]', { opacity: 0, scale: .6, duration: .3 }, 6.35)
+        .to('[data-chat]', { opacity: 1, duration: .3 }, 6.6)
+        .fromTo('[data-file]', { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, 6.65)
+        .to('[data-qw]', { opacity: 1, duration: .05, stagger: .06 }, 6.9)
+        .to('[data-dots]', { opacity: 1, duration: .15 }, 7.3)
+        .to('[data-dots] i', { y: -5, duration: .15, stagger: .08, yoyo: true, repeat: 1 }, 7.35)
+        .to('[data-dots]', { opacity: 0, height: 0, padding: 0, duration: .15 }, 7.65)
+        .to('[data-aw]', { opacity: 1, duration: .05, stagger: .05 }, 7.7);
+
+      // CONSTRUIR 4: a conversa se abre no sistema (a folha volta ao creme)
+      tl.to(canvas, { backgroundColor: 'rgba(255,253,248,.82)', duration: .6 }, 8.4)
+        .to(obj, { width: '90%', height: '86%', duration: .7, ease: 'power3.inOut' }, 8.4)
+        .to('[data-chat]', { opacity: 0, scale: .9, duration: .3 }, 8.4)
+        .to('[data-app]', { opacity: 1, duration: .35 }, 8.7)
+        .fromTo('[data-side] span', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .3, stagger: .06, immediateRender: false }, 8.8)
+        .fromTo(kpis, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .08, ease: 'back.out(2)', immediateRender: false }, 8.85)
+        .addLabel('ship', 8.4);
+      $$('[data-n]').forEach((n, i) => {
+        const o = { v: 0 };
+        tl.to(o, { v: Number(n.dataset.n), duration: .8, ease: 'power2.out', onUpdate: () => { n.textContent = String(Math.round(o.v)); } }, 9 + i * .08);
+      });
+
+      // ENTREGAR: no ar, gráfico sobe, disponibilidade acende e as pessoas usam
+      tl.to('[data-chart]', { strokeDashoffset: 0, duration: .9, ease: 'none' }, 9.2)
+        .fromTo('[data-live]', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, 9.6)
+        .to('[data-up]', { backgroundColor: '#3F5B63', duration: .05, stagger: .03 }, 9.7);
+      $$('[data-cur]').forEach((c, i) => {
+        const at = 10 + i * .3;
+        tl.fromTo(c, { left: `${[30, 60, 88][i]}%`, top: '115%', opacity: 0 },
+          { left: `${[34, 60, 86][i]}%`, top: '26%', opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, at)
+          .to(c, { scale: .8, duration: .08, yoyo: true, repeat: 1 }, at + .5)
+          .to(kpis[i], { scale: .95, duration: .08, yoyo: true, repeat: 1 }, at + .5);
+      });
+      tl.to({}, { duration: .6 });
+      void canvas;
+    }
+  }
+
+  /* ---------- 4 e 5. a caneca destas cenas já é o Cobot: o que voa sai enquanto elas estão na tela ---------- */
+  // da Experiência até a caneca vista de cima, o Cobot que voa descansa (o Sobre não tem Cobot)
+  const away = { work: false, cup: false };
+  const rest = (k: keyof typeof away, on: boolean) => { away[k] = on; cobot.classList.toggle('is-away', away.work || away.cup); };
+  if (!reduce) ScrollTrigger.create({ trigger: '[data-mx]', start: 'top 70%', endTrigger: '#sobre', end: 'bottom 60%', onToggle: (s) => rest('work', s.isActive) });
+
+  /* ---------- sem cursor: o que o mouse faz ao passar por cima, o dedo e a rolagem também fazem ---------- */
+  if (!reduce && matchMedia('(hover: none)').matches) {
+    const mid = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-near', e.isIntersecting)), { rootMargin: '-36% 0px -36%' });
+    $$('.hc').forEach((c) => mid.observe(c));
+  }
+  addEventListener('pointerdown', (e) => {
+    const s = e.pointerType === 'touch' ? (e.target as Element).closest?.('.w-sleeve') : null; if (!s) return;
+    s.classList.add('is-near');
+    const up = () => { setTimeout(() => s.classList.remove('is-near'), 500); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+
+  /* ---------- 7. pausa para o café: o cartão cresce e vira o mundo do hobby ---------- */
+  {
+    const world = document.querySelector<HTMLElement>('[data-world]')!;
+    document.body.appendChild(world);                                   // fora do <main> (que cria camada própria), por cima do menu
+    const scroller = world.querySelector<HTMLElement>('.rt-world__scroll')!;
+    const door = world.querySelector<HTMLElement>('.rt-world__door')!;
+    const back = world.querySelector<HTMLButtonElement>('[data-close]')!;
+    const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+    const COLORS: Record<string, [string, string]> = { arte: ['#DCD7C9', '#3b2620'], fotografia: ['#DCD7C9', '#3b2620'], cozinha: ['#DCD7C9', '#3b2620'],
+      musica: ['#DCD7C9', '#3b2620'], voluntariado: ['#DCD7C9', '#3b2620'] };
+    let card: HTMLElement | null = null, busy = false;
+    // com a sala aberta, o teclado e o leitor de tela não saem para a página de trás
+    const behind = (off: boolean) => [...document.body.children].forEach((n) => { if (n !== world && n instanceof HTMLElement && n.tagName !== 'SCRIPT') n.inert = off; });
+    const lenis = () => (window as any).__lenis;
+    const inset = (r: DOMRect, rad: number) =>
+      `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+    // o recorte do mundo vai do retângulo do cartão até a tela inteira (ou volta)
+    const tweenClip = (from: DOMRect | null, to: DOMRect | null, dur: number, ease: string) => {
+      const full = new DOMRect(0, 0, innerWidth, innerHeight);
+      const a = from ?? full, b = to ?? full, o = { t: 0 };
+      return gsap.to(o, { t: 1, duration: dur, ease, onUpdate: () => {
+        const t = o.t, l = (x: number, y: number) => x + (y - x) * t;
+        world.style.clipPath = inset(new DOMRect(l(a.x, b.x), l(a.y, b.y), l(a.width, b.width), l(a.height, b.height)), l(from ? 26 : 0, to ? 26 : 0));
+      } });
+    };
+    // rádio (definida antes para o fechar poder parar a música)
+    const radio = world.querySelector<HTMLElement>('[data-radio]')!;
+    const tt = radio.querySelector<HTMLElement>('[data-tt]')!;
+    const playBtn = radio.querySelector<HTMLButtonElement>('[data-play]')!;
+    let audio: HTMLAudioElement | null = null;
+    // braço: em repouso fora do disco (6°); tocando, vai da borda (29°) até perto do rótulo (46°) conforme a música anda
+    const REST = 6, A0 = 29, A1 = 46;
+    let prog = 0, armDrag = false, spinning = false, rot = 0, raf = 0;
+    const tLabel = tt.querySelector<HTMLElement>('.vinyl__label')!;
+    const setArm = (deg: number) => tt.style.setProperty('--arm', `${deg}deg`);
+    const spinLoop = () => {
+      if (raf) return; let last = performance.now();
+      const step = (now: number) => {
+        if (!spinning) { raf = 0; return; }
+        rot += (now - last) * .2; last = now; tLabel.style.rotate = `${rot}deg`; raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const setPlaying = (on: boolean) => {
+      tt.classList.toggle('is-on', on); playBtn.classList.toggle('is-on', on);
+      spinning = on && !reduce; if (spinning) spinLoop();
+      if (!armDrag) setArm(on ? A0 + (A1 - A0) * prog : REST);
+      playBtn.setAttribute('aria-label', on ? playBtn.dataset.on! : playBtn.dataset.off!);
+    };
+    const stopRadio = () => { audio?.pause(); setPlaying(false); };
+
+    // cada sala aberta vale uma entrada no histórico: o voltar do celular (ou do navegador) fecha a sala em vez de sair da página
+    let leaving = false, closeAfter = false;
+    const opened = () => { busy = false; if (closeAfter) { closeAfter = false; close(); } };
+    const leave = () => {
+      if (busy || world.hidden || leaving) return;
+      if (history.state?.room) { leaving = true; history.back(); } else close();
+    };
+    if (history.state?.room) history.replaceState(null, '');
+    addEventListener('popstate', () => {
+      leaving = false;
+      if (world.hidden) return;
+      if (busy) closeAfter = true; else close();
+    });
+
+    const open = (btn: HTMLElement) => {
+      if (busy) return; busy = true; closeAfter = false; card = btn;
+      history.pushState({ room: btn.dataset.open }, '');
+      const id = btn.dataset.open!; const [bg, fg] = COLORS[id];
+      world.style.setProperty('--wbg', bg); world.style.setProperty('--wfg', fg);
+      let title: HTMLElement | null = null;
+      world.querySelectorAll<HTMLElement>('.w-room').forEach((r) => {
+        const on = r.dataset.room === id; r.classList.toggle('is-on', on);
+        const h = r.querySelector<HTMLElement>('h2')!; h.id = on ? 'world-t' : ''; if (on) title = h;
+      });
+      if (title) world.setAttribute('aria-labelledby', 'world-t');
+      lenis()?.stop(); document.documentElement.classList.add('is-world');
+      const r = btn.getBoundingClientRect();
+      world.style.clipPath = inset(r, 26);
+      world.hidden = false; scroller.scrollTop = 0; behind(true);
+      const tell = (e: string) => document.dispatchEvent(new Event(`${id}:${e}`)); // Arte, Fotografia e Voluntariado só rodam com a sala aberta
+      tell('load');
+      if (reduce) { tell('on'); world.style.clipPath = ''; back.focus(); opened(); return; }
+      gsap.set(scroller, { opacity: 0, y: 30 }); gsap.set(back, { opacity: 0 });
+      gsap.timeline({ onComplete: () => { world.style.clipPath = ''; back.focus({ preventScroll: true }); opened(); } })
+        .add(tweenClip(r, null, .8, 'power3.inOut'))
+        .fromTo(door, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out' }, .3)
+        .to(door, { opacity: 0, y: -10, duration: .3, ease: 'power2.in' }, 1.05)
+        .call(() => tell('on'), undefined, 1.05)
+        .to(scroller, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, 1.2)
+        .to(back, { opacity: 1, duration: .3 }, 1.2);
+    };
+    const showToast = () => {
+      toast.textContent = toast.dataset.text!;
+      gsap.killTweensOf(toast);
+      gsap.fromTo(toast, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out' });
+      gsap.to(toast, { opacity: 0, duration: .5, delay: 2.6 });
+    };
+    const close = () => {
+      if (busy || world.hidden) return; busy = true;
+      stopRadio();
+      const done = () => { behind(false); world.hidden = true; document.dispatchEvent(new Event(`${card?.dataset.open}:off`)); world.style.clipPath = ''; document.documentElement.classList.remove('is-world');
+        lenis()?.start(); busy = false; closeAfter = false; card?.focus({ preventScroll: true }); showToast(); };
+      if (reduce || !card) { done(); return; }
+      const r = card.getBoundingClientRect();
+      gsap.timeline({ onComplete: done })
+        .to([scroller, back], { opacity: 0, duration: .25, ease: 'power2.in' })
+        .add(tweenClip(null, r, .7, 'power3.inOut'));
+    };
+    document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b)));
+    back.addEventListener('click', leave);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') leave(); });
+
+    // cozinha: cardápio. Pílula que desliza, foto nova que sobe por máscara, título que rola com o nome do prato
+    {
+      const room = world.querySelector<HTMLElement>('[data-room="cozinha"]')!;
+      const items = [...room.querySelectorAll<HTMLButtonElement>('[data-ck]')];
+      const phs = [...room.querySelectorAll<HTMLImageElement>('[data-ck-ph]')];
+      const pill = room.querySelector<HTMLElement>('[data-ck-pill]')!;
+      const roll = room.querySelector<HTMLElement>('[data-ck-roll]')!;
+      const count = room.querySelector<HTMLElement>('[data-ck-count]')!;
+      const menu = room.querySelector<HTMLElement>('[data-ck-menu]')!;
+      let cur = 0, hoverT = 0, idle = true;
+      const placePill = (i: number, dur: number) => {
+        const b = items[i];
+        gsap.to(pill, { y: b.offsetTop + 10, height: b.offsetHeight, duration: dur, ease: 'expo.out', overwrite: true });
+      };
+      const setTitle = (name: string, dir: number) => {
+        const old = [...roll.children] as HTMLElement[];
+        const make = () => {
+          roll.textContent = ''; roll.style.setProperty('--len', String(Math.max(8, name.length)));
+          name.split('').forEach((c) => { const sp = document.createElement('span'); sp.className = c === ' ' ? 'ch is-sp' : 'ch'; sp.textContent = c === ' ' ? '\u00a0' : c; roll.appendChild(sp); });
+          if (!reduce) gsap.fromTo(roll.children, { yPercent: 110 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out', stagger: .018 });
+        };
+        if (reduce || !old.length) { make(); return; }
+        gsap.killTweensOf(old);
+        gsap.to(old, { yPercent: -110 * dir, opacity: 0, duration: .28, ease: 'power2.in', stagger: .008, onComplete: make });
+      };
+      const show = (i: number, user = true) => {
+        if (i === cur) return;
+        const dir = i > cur ? 1 : -1, prev = phs[cur], next = phs[i];
+        items.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        placePill(i, reduce ? 0 : .55);
+        count.textContent = String(i + 1).padStart(2, '0');
+        setTitle(items[i].dataset.name!, dir);
+        phs.forEach((p) => { if (p !== prev && p !== next) { gsap.killTweensOf(p); p.classList.remove('is-on'); gsap.set(p, { clearProps: 'all' }); } });
+        prev.classList.remove('is-on'); next.classList.add('is-on');
+        if (!reduce) {
+          gsap.set(prev, { zIndex: 1, opacity: 1 }); gsap.set(next, { zIndex: 2, opacity: 1 });
+          gsap.to(prev, { scale: .94, filter: 'brightness(.75)', duration: .8, ease: 'expo.out' });
+          gsap.fromTo(next, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', scale: 1.14 },
+            { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: .85, ease: 'expo.out', onComplete: () => {
+              gsap.set(prev, { clearProps: 'all' }); gsap.set(next, { clearProps: 'clipPath,scale,zIndex,opacity' }); } });
+          gsap.fromTo(count, { yPercent: 40 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .45, ease: 'expo.out' });
+        }
+        cur = i;
+        if (user) idle = false;
+      };
+      items.forEach((b, i) => {
+        b.addEventListener('pointerenter', () => { clearTimeout(hoverT); hoverT = window.setTimeout(() => show(i), 80); });
+        b.addEventListener('pointerleave', () => clearTimeout(hoverT));
+        b.addEventListener('click', () => show(i));
+        b.addEventListener('focus', () => show(i));
+        b.addEventListener('keydown', (e) => {
+          const k = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+          if (!k) return; e.preventDefault(); items[(i + k + items.length) % items.length].focus();
+        });
+      });
+      // sozinho, o cardápio passa de prato em prato; para quando a pessoa mexe nele
+      menu.addEventListener('pointerleave', () => { idle = true; });
+      setTitle(items[0].dataset.name!, 1);
+      let opened = false;
+      const auto = () => {
+        const on = !world.hidden && room.classList.contains('is-on');
+        if (on && !opened) { opened = true; requestAnimationFrame(() => placePill(cur, 0)); }
+        if (!on) opened = false;
+        if (on && idle && !reduce && !menu.matches(':hover') && !room.contains(document.activeElement)) show((cur + 1) % items.length, false);
+      };
+      setInterval(auto, 3200);
+      new MutationObserver(() => { if (!world.hidden && room.classList.contains('is-on')) requestAnimationFrame(() => placePill(cur, 0)); })
+        .observe(room, { attributes: true, attributeFilter: ['class'] });
+      addEventListener('resize', () => placePill(cur, 0));
+    }
+
+    // música (vinil): cada capa guarda o próprio disco; clicar tira o disco da capa e o leva até o prato.
+    // O braço desce quando toca e levanta quando pausa.
+    const covers = [...radio.querySelectorAll<HTMLButtonElement>('.w-cover')];
+    const label = radio.querySelector<HTMLImageElement>('[data-pcover]')!;
+    const nowT = radio.querySelector<HTMLElement>('[data-nt]')!, nowA = radio.querySelector<HTMLElement>('[data-na]')!;
+    const bar = radio.querySelector<HTMLElement>('[data-bar]')!, tNow = radio.querySelector<HTMLElement>('[data-time]')!, tDur = radio.querySelector<HTMLElement>('[data-dur]')!;
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const progress = (f: number) => {
+      prog = f; bar.style.transform = `scaleX(${f})`;
+      if (tt.classList.contains('is-on') && !armDrag) setArm(A0 + (A1 - A0) * f);
+    };
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+    // pular para um ponto da prévia (antes do play o áudio ainda não tem os metadados, então espera por eles)
+    const seekTo = (t: number) => {
+      const a = audio; if (!a) return;
+      if (a.readyState >= 1) { a.currentTime = t; return; }
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => { a.currentTime = Math.min(t, a.duration); }, { once: true }); a.load();
+    };
+    let cur = 0;
+    const load = (i: number) => {
+      const c = covers[i]; covers[cur].setAttribute('aria-pressed', 'false'); cur = i; c.setAttribute('aria-pressed', 'true');
+      label.src = c.dataset.cover!; nowT.textContent = c.dataset.t!; nowA.textContent = c.dataset.a!;
+      audio?.pause(); progress(0); tNow.textContent = '0:00'; tDur.textContent = '0:30';
+      const a = new Audio(); a.preload = 'none'; a.src = c.dataset.src!; a.volume = .6; a.muted = !soundOn(); audio = a;
+      a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) tDur.textContent = fmt(a.duration); });
+      a.addEventListener('timeupdate', () => { if (a !== audio || !a.duration) return; progress(a.currentTime / a.duration); tNow.textContent = fmt(a.currentTime); });
+      a.addEventListener('ended', () => { if (a === audio) { setPlaying(false); progress(0); tNow.textContent = '0:00'; } });
+    };
+    onSound((on) => { if (audio) audio.muted = !on; });
+    // dar play é pedir som: se ele estava desligado, volta a ligar
+    const play = () => { if (!soundOn()) setSound(true); return start(); };
+    const start = () => audio?.play().then(() => setPlaying(true)).catch(() => {});
+    load(0);
+    playBtn.addEventListener('click', () => { if (audio && !audio.paused) stopRadio(); else play(); });
+
+    // o braço se arrasta: soltar sobre o disco toca a partir daquele ponto (borda = começo); soltar fora levanta a agulha
+    let armAt = REST;
+    const armAngle = (e: PointerEvent) => {
+      const r = tt.getBoundingClientRect(), px = r.left + r.width * .86, py = r.top + r.width * .15;
+      return clamp(Math.atan2(-(e.clientX - px), e.clientY - py) * 180 / Math.PI, 0, 52);
+    };
+    tt.querySelectorAll<HTMLElement>('.w-tt__rod, .w-tt__head, .w-tt__pivot').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); h.setPointerCapture(e.pointerId);
+        armDrag = true; tt.classList.add('is-drag');
+        if (audio && !audio.paused) { audio.pause(); setPlaying(false); }
+        armAt = armAngle(e); setArm(armAt);
+      });
+      h.addEventListener('pointermove', (e) => { if (!armDrag) return; armAt = armAngle(e); setArm(armAt); });
+      const drop = () => {
+        if (!armDrag) return; armDrag = false; tt.classList.remove('is-drag');
+        if (armAt < A0 - 4) { setArm(REST); return; }
+        const f = clamp((armAt - A0) / (A1 - A0), 0, .98), d = audio?.duration || 30;
+        progress(f); tNow.textContent = fmt(f * d); seekTo(f * d); play();
+      };
+      h.addEventListener('pointerup', drop); h.addEventListener('pointercancel', drop);
+    });
+
+    // o disco se gira com a mão: horário avança, anti-horário volta (uma volta = 10 s da prévia)
+    const disc = tt.querySelector<HTMLElement>('.w-tt__disc')!;
+    let scrub = false, wasOn = false, dLast = 0, dTime = 0;
+    const discAngle = (e: PointerEvent) => {
+      const r = disc.getBoundingClientRect();
+      return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    };
+    disc.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); disc.setPointerCapture(e.pointerId);
+      scrub = true; wasOn = !!audio && !audio.paused; audio?.pause(); spinning = false;
+      dLast = discAngle(e); dTime = audio ? audio.currentTime : 0; tt.classList.add('is-scrub');
+    });
+    disc.addEventListener('pointermove', (e) => {
+      if (!scrub) return;
+      const a = discAngle(e); let d = a - dLast; if (d > 180) d -= 360; if (d < -180) d += 360; dLast = a;
+      rot += d; tLabel.style.rotate = `${rot}deg`;
+      const dur = audio?.duration || 30; dTime = clamp(dTime + d / 36, 0, dur - .2);
+      progress(dTime / dur); tNow.textContent = fmt(dTime);
+    });
+    const release = () => {
+      if (!scrub) return; scrub = false; tt.classList.remove('is-scrub');
+      seekTo(dTime); if (wasOn) play();
+    };
+    disc.addEventListener('pointerup', release); disc.addEventListener('pointercancel', release);
+
+    // fila infinita: as capas originais (únicas no Tab) são repetidas como cópias só para o mouse e o toque;
+    // cada uma é posicionada por transform em volta de um deslocamento `off`, que o arraste e a inércia mudam.
+    const crate = radio.querySelector<HTMLElement>('[data-crate]')!;
+    const originals = [...crate.querySelectorAll<HTMLElement>('.w-sleeve')];
+    const N = originals.length;
+    let all = originals.slice(), step = 0, off = 0, copies = 1;
+    const songOf = (li: HTMLElement) => Number(li.dataset.song);
+    const copiesOf = (i: number) => all.filter((li) => songOf(li) === i);
+    const ensureCopies = () => {
+      const need = Math.max(1, Math.ceil((Math.max(innerWidth, screen.width) + 3 * step) / (N * step)));
+      for (; copies < need; copies++) originals.forEach((li) => {
+        const c = li.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true');
+        const b = c.querySelector('button')!; b.tabIndex = -1; b.removeAttribute('aria-pressed');
+        crate.append(c); all.push(c);
+      });
+    };
+    const total = () => all.length * step;
+    const xOf = (j: number) => { const T = total(); return ((((j * step + off) % T) + T) % T) - step; };
+    const layout = () => { all.forEach((li, j) => { li.style.transform = `translate3d(${xOf(j).toFixed(1)}px,0,0)`; }); };
+    const measure = () => {
+      const w = originals[0].offsetWidth; if (!w) return;
+      step = w * 1.5; ensureCopies(); layout();
+    };
+    new ResizeObserver(measure).observe(crate);
+
+    // arrastar com inércia (o clique só vale se o dedo/mouse quase não andou)
+    let down = false, dragging = false, sx = 0, lx = 0, lt = 0, vel = 0, glide = 0, blockClick = false;
+    crate.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      down = true; dragging = false; sx = lx = e.clientX; lt = performance.now(); vel = 0; cancelAnimationFrame(glide);
+    });
+    crate.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (!dragging && Math.abs(e.clientX - sx) > 6) { dragging = true; crate.setPointerCapture(e.pointerId); crate.classList.add('is-drag'); }
+      if (!dragging) return;
+      const now = performance.now(), dx = e.clientX - lx, dt = Math.max(1, now - lt);
+      off += dx; vel = vel * .6 + (dx / dt) * .4; lx = e.clientX; lt = now; layout();
+    });
+    const up = () => {
+      if (!down) return; down = false;
+      if (!dragging) return;
+      dragging = false; crate.classList.remove('is-drag'); blockClick = true; setTimeout(() => { blockClick = false; }, 0);
+      if (reduce || Math.abs(vel) < .05) return;
+      let last = performance.now();
+      const fling = (now: number) => {
+        const dt = now - last; last = now;
+        off += vel * dt; vel *= Math.pow(.94, dt / 16); layout();
+        if (Math.abs(vel) > .02) glide = requestAnimationFrame(fling);
+      };
+      glide = requestAnimationFrame(fling);
+    };
+    crate.addEventListener('pointerup', up); crate.addEventListener('pointercancel', up);
+    // rolagem lateral do trackpad também anda a fila
+    crate.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); off -= e.deltaX; layout();
+    }, { passive: false });
+    // foco pelo teclado traz a capa para dentro da faixa
+    originals.forEach((li) => li.querySelector('button')!.addEventListener('focus', () => {
+      const x = xOf(all.indexOf(li)), W = crate.clientWidth;
+      if (x > W * .1 && x < W * .9 - step) return;
+      const o = { v: off }, target = off + (W / 2 - step / 3 - x);
+      gsap.to(o, { v: target, duration: reduce ? 0 : .5, ease: 'power2.out', onUpdate: () => { off = o.v; layout(); } });
+    }));
+    // a cópia de uma música mais perto do meio da faixa (de onde o disco sai e para onde ele volta)
+    const nearest = (i: number, prefer?: HTMLElement) => {
+      if (prefer) return prefer;
+      const mid = crate.clientWidth / 2;
+      return copiesOf(i).sort((a, b) => Math.abs(xOf(all.indexOf(a)) - mid) - Math.abs(xOf(all.indexOf(b)) - mid))[0];
+    };
+    const setOut = (i: number, on: boolean) => copiesOf(i).forEach((li) => li.classList.toggle('is-out', on));
+
+    // trocar de música: o disco que estava no prato volta para a própria capa; o disco novo sai inteiro da capa
+    // escolhida e faz um arco até o prato.
+    const discIn = (li: HTMLElement) => li.querySelector<HTMLElement>('.w-sleeve__disc')!;
+    const flyer = (src: string, r: DOMRect) => {
+      const f = document.createElement('span'); f.className = 'vinyl w-fly';
+      const l = document.createElement('img'); l.className = 'vinyl__label'; l.src = src; l.alt = ''; f.append(l);
+      Object.assign(f.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+      world.append(f); return f;
+    };
+    // curva de Bézier quadrática de a até b, com o ponto de controle erguido `lift` px; o rótulo gira no caminho
+    const arc = (el: HTMLElement, a: DOMRect, b: DOMRect, dur: number, lift: number, ease = 'power2.inOut') => {
+      const o = { t: 0 }, lbl = el.firstElementChild as HTMLElement;
+      const cx = (a.left + b.left) / 2, cy = Math.min(a.top, b.top) - lift;
+      return gsap.to(o, { t: 1, duration: dur, ease, onUpdate: () => {
+        const t = o.t, u = 1 - t;
+        el.style.left = `${u * u * a.left + 2 * u * t * cx + t * t * b.left}px`;
+        el.style.top = `${u * u * a.top + 2 * u * t * cy + t * t * b.top}px`;
+        el.style.width = `${a.width + (b.width - a.width) * t}px`;
+        lbl.style.rotate = `${t * 300}deg`;
+      } });
+    };
+    let swapping = false;
+    const pick = (i: number, src?: HTMLElement) => {
+      if (i === cur) { if (audio && !audio.paused) stopRadio(); else play(); return; }
+      if (swapping) return;
+      stopRadio();
+      const old = cur;
+      if (reduce) { setOut(old, false); setOut(i, true); load(i); play(); return; }
+      swapping = true;
+      const backLi = nearest(old), goLi = nearest(i, src);
+      const plate = disc.getBoundingClientRect(), h0 = discIn(backLi).getBoundingClientRect();
+      // o disco volta até o lado da capa e entra por trás dela deslizando (não pousa por cima)
+      const home = new DOMRect(h0.left + h0.width * .62, h0.top, h0.width, h0.height);
+      const slideIn = () => {
+        const sd = discIn(backLi); sd.style.transition = 'none'; sd.style.translate = '68% 0';
+        setOut(old, false); void sd.offsetWidth;
+        sd.style.transition = ''; sd.style.translate = '';
+      };
+      const from = discIn(goLi).getBoundingClientRect();
+      const out = new DOMRect(from.left + from.width * .62, from.top, from.width, from.height);
+      const back = flyer(covers[old].dataset.cover!, plate);
+      const go = flyer(covers[i].dataset.cover!, from); go.style.visibility = 'hidden';
+      disc.style.visibility = 'hidden';
+      gsap.timeline({ onComplete: () => { swapping = false; } })
+        .add(arc(back, plate, home, .7, 90), 0)
+        .add(() => { back.remove(); slideIn(); }, .7)
+        .add(() => { go.style.visibility = ''; setOut(i, true); }, .45)
+        .add(arc(go, from, out, .3, 0, 'power2.out'), .45)
+        .add(arc(go, out, plate, .8, 130), .78)
+        .add(() => { load(i); disc.style.visibility = ''; go.remove(); }, 1.58)
+        .add(() => { play(); }, 1.66);
+    };
+    crate.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.w-cover'); if (!b) return;
+      if (blockClick) { e.preventDefault(); return; }
+      const li = b.closest<HTMLElement>('.w-sleeve')!; pick(songOf(li), li);
+    });
+    radio.querySelector('[data-prev]')!.addEventListener('click', () => pick((cur - 1 + N) % N));
+    radio.querySelector('[data-next]')!.addEventListener('click', () => pick((cur + 1) % N));
+  }
+
+
+
+  // as imagens mudam a altura da página: recalcula as cenas presas quando terminam de carregar
+  addEventListener('load', () => ScrollTrigger.refresh());
+  // atrás das barras do Safari vai a cor do que está na borda da tela: o azul do Sobre ou o café (ver src/lib/bordas.ts)
+  // (cada borda por si, conforme o círculo de café a cobre; `out`: a volta, em que o café encolhe para o contato)
+  type Borda = { top: string; bottom: string };
+  const cover: { cup: Borda; out: Borda | null } = { cup: { top: '', bottom: '' }, out: null };
+  const banha = (cor: string, cx: number, cy: number, r: number): Borda => ({ top: cobre(innerWidth, 0, cx, cy, r) ? cor : '', bottom: cobre(innerWidth, innerHeight, cx, cy, r) ? cor : '' });
+  if (toque()) {
+    const me = document.querySelector<HTMLElement>('.sh-me')!, more = document.querySelector<HTMLElement>('.sh-more')!, dusk = document.querySelector<HTMLElement>('.sh-dusk')!;
+    const cup = document.querySelector<HTMLElement>('[data-cup]')!, cafe = document.querySelector<HTMLElement>('[data-cafe]')!, html = document.documentElement;
+    const room = document.querySelector<HTMLElement>('[data-world]'), menu = [...document.querySelectorAll('dialog')];
+    const ink = lerCor(getComputedStyle(html).getPropertyValue('--ink')), cocoa = lerCor(getComputedStyle(html).getPropertyValue('--cocoa')), tira = tiras(), azul = document.querySelector<HTMLElement>('[data-mc]')!;
+    let z = { me: 0, more: 0, end: 0, fade: 0, cup: 0, cafe: 0, dusk: 0 };
+    const map = () => {
+      const y = scrollY, a = me.getBoundingClientRect(), b = more.getBoundingClientRect();
+      z = { me: a.top + y, more: b.top + y, end: b.bottom + y, fade: parseFloat(getComputedStyle(more).paddingBottom), cup: cup.getBoundingClientRect().top + y, cafe: cup.getBoundingClientRect().bottom + y + cafe.offsetHeight, dusk: dusk.getBoundingClientRect().top + y };
+      z.fade *= .855; tint();      // o respiro de baixo é o degradê (30svh) mais 5vh
+    };
+    const at = (lado: 'top' | 'bottom', d: number): Cor => {
+      if (azul.classList.contains('on')) return ink;
+      const cafeAqui = (cover.out ?? cover.cup)[lado];
+      if (reduce) { if (d >= z.cup && d < z.cafe) return cocoa; }
+      else if (cafeAqui) return lerCor(cafeAqui);
+      const k = d >= (reduce ? z.me : z.dusk) && d < z.more ? (reduce ? +(d >= z.me) : +(dusk.style.opacity || 0)) : d >= z.more && d < z.end ? saida((d - (z.end - z.fade)) / z.fade) : 0;
+      const step = Math.round(k * 10) / 10;
+      return mistura(lerCor(html.style.getPropertyValue('--page') || '#EFE6D4'), ink, step);
+    };
+    // uma sala ou o menu por cima: ao fechar, a tira nasce de novo para o Safari voltar à cor da página
+    const over = () => `${room?.hidden} ${menu.map((m) => m.open)} ${azul.classList.contains('on')}`;
+    const tint = () => { const y = scrollY, o = over(); tira('top', at('top', y + 2), o); tira('bottom', at('bottom', y + innerHeight - 2), o); };
+    map(); ScrollTrigger.addEventListener('refresh', map);
+    let was = '';
+    gsap.ticker.add(() => { const now = `${scrollY} ${innerHeight} ${dusk.style.opacity} ${Object.values(cover.out ?? cover.cup)} ${html.style.getPropertyValue('--page')} ${over()}`; if (now !== was) { was = now; tint(); } });
+  }
+  // 8. contato: a volta do mergulho: um zoom só, preso à rolagem; café e hobbies encolhem juntos até caberem na caneca
+  if (!reduce) {
+    const q1 = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const cafe = q1('[data-cafe]'), grid = q1('[data-grid]'), fx = q1('[data-fx]'), stage = q1('.fx-stage'), mug = q1('.fx-mug'), shade = q1('.fx-shadow'), disc = q1('.fx-disc'), copy = q1('.fx-copy');
+    const CX = 0.4867, CY = 0.4981, D = 0.3359, SPIN = 9;
+    const clamp = gsap.utils.clamp(0, 1), mix = gsap.utils.interpolate('#4a302a', '#24150f');
+    let W = 0, H = 0, Hs = 0, mw = 0, far = 0, local = 0, p = 0, settled = 0;
+    const size = () => {
+      W = stage.clientWidth; H = stage.clientHeight; Hs = copy.clientHeight; mw = mug.offsetWidth; far = Math.hypot(W, H) / 2 + 8;
+      cafe.style.paddingBottom = `${Math.max(H * .1, (H - grid.offsetHeight) / 2)}px`;
+      const h = cafe.offsetHeight; local = h - H / 2;
+      cafe.style.setProperty('--st', `${H - h}px`); cafe.style.transformOrigin = `50% ${local}px`;
+    };
+    const lean = { x: 0, y: 0 };
+    // nível do café: os hobbies encolhem dentro dele enquanto ele baixa; com a pergunta na tela, a caneca enche de novo
+    const fill = { v: 0 };
+    let full = false;
+    const refill = (on: boolean) => { if (on === full) return; full = on; gsap.to(fill, { v: on ? 1 : 0, duration: on ? 2.2 : .7, delay: on ? .45 : 0, ease: on ? 'sine.inOut' : 'power2.out', overwrite: true }); };
+    const paint = (t = 0) => {
+      const z = clamp(p / .8), q = z - Math.sin(z * Math.PI * 2) / (Math.PI * 2) * .55; // começa e termina macio
+      const R1 = Math.min(Hs * .125, W * .23), r = far * Math.pow(R1 / far, q);
+      const cx = W / 2 + lean.x * settled, cy = H / 2 + (Hs * .28 - H / 2) * q + (Math.sin(t * 1.1) * 5 + lean.y) * settled;
+      const spin = SPIN * q, k = r / (D * mw / 2), moving = q > .0005;
+      const low = clamp((q - .3) / .58) * (1 - fill.v), rc = r * surface(low), s = rc / far;
+      setLevel(mug, low);
+      cafe.style.transform = moving ? `translate(${(cx - W / 2).toFixed(2)}px, ${(cy - H / 2).toFixed(2)}px) rotate(${spin.toFixed(3)}deg) scale(${s.toFixed(5)})` : '';
+      cafe.style.clipPath = moving ? `circle(${far.toFixed(1)}px at 50% ${local.toFixed(1)}px)` : '';
+      // o fundo dos hobbies vira um disco de café, que se desfaz e deixa o café da caneca aparecer
+      cafe.style.backgroundColor = moving ? 'transparent' : ''; cover.out = moving ? banha(mix(Math.round(clamp(q * 2.6) * 8) / 8) as string, cx, cy, rc) : null;
+      disc.style.visibility = moving && q < .6 ? 'visible' : 'hidden'; disc.style.backgroundColor = mix(clamp(q * 2.6)) as string; disc.style.opacity = String(1 - clamp((q - .14) / .4));
+      disc.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px) scale(${(rc / 200).toFixed(4)})`;
+      cafe.style.opacity = String(1 - clamp((q - .84) / .15));
+      cafe.style.pointerEvents = q > .04 ? 'none' : '';
+      mug.style.visibility = moving ? 'visible' : 'hidden';
+      mug.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px) rotate(${(spin - SPIN + lean.x * .12 * settled + Math.sin(t * .8) * 1.4 * settled).toFixed(3)}deg) scale(${k.toFixed(5)}) translate(${(-CX * mw).toFixed(2)}px, ${(-CY * mw).toFixed(2)}px)`;
+      shade.style.opacity = String(clamp((q - .55) / .4)); shade.style.transform = `translate(${cx.toFixed(1)}px, ${(cy + r * .42).toFixed(1)}px) scale(${(r * 1.62 / 200).toFixed(4)})`;
+      settled = clamp((q - .9) / .1);
+    };
+    const words = gsap.utils.toArray<HTMLElement>('.fx-w > span'), rest2 = gsap.utils.toArray<HTMLElement>('.fx-l, .fx-a li');
+    const talk = gsap.timeline({ paused: true })
+      .fromTo(words, { yPercent: 170, rotate: 8 }, { yPercent: 0, rotate: 0, transformOrigin: '0 100%', duration: 1, ease: 'expo.out', stagger: .07 }, 0)
+      .fromTo(rest2, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .06 }, .28);
+    copy.style.pointerEvents = 'none';
+    let open = false, live = false;
+    size(); paint();
+    ScrollTrigger.addEventListener('refreshInit', size);
+    const st = ScrollTrigger.create({ trigger: fx, start: 'top top', end: 'bottom bottom', refreshPriority: -1, onRefresh: (s) => { p = s.progress; refill(p > .8); paint(); }, onUpdate: (s) => {
+      p = s.progress; if (!live) paint(); refill(p > .8);
+      const now = p > .7; if (now !== open) { open = now; copy.style.pointerEvents = now ? '' : 'none'; if (now) talk.timeScale(1).play(); else talk.timeScale(1.8).reverse(); }
+    } });
+    ScrollTrigger.create({ trigger: fx, start: 'top bottom', end: 'bottom top', onToggle: (s) => { live = s.isActive; } });
+    gsap.ticker.add((t) => { if (live) paint(t); });
+    // a caneca acompanha o cursor de leve
+    const lx = gsap.quickTo(lean, 'x', { duration: 1.2, ease: 'power3' }), ly = gsap.quickTo(lean, 'y', { duration: 1.2, ease: 'power3' });
+    stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; lx((e.clientX / W - .5) * 46); ly((e.clientY / H - .5) * 26); });
+    // teclado: a parte que recebe o foco aparece
+    const jump = (y: number) => { const L = (window as any).__lenis; if (L) L.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
+    copy.addEventListener('focusin', () => { if (p < .85) jump(st.end); });
+    cafe.addEventListener('focusin', () => { if (p > .06) jump(st.start - 2); });
+  }
+
+  // 6½. a caneca vista de cima: aproxima, o café cresce até cobrir a tela e, dentro dele, o texto esfria.
+  {
+    const sec = document.querySelector<HTMLElement>('[data-cup]');
+    if (sec && !reduce) {
+      const stage = sec.querySelector<HTMLElement>('.rt-cup__stage')!;
+      const mug = sec.querySelector<HTMLElement>('.rt-cup__mug')!;
+      const coffee = sec.querySelector<HTMLElement>('.rt-cup__coffee')!;
+      const copy = sec.querySelector<HTMLElement>('.rt-cup__copy')!;
+      const letters = [...sec.querySelectorAll<HTMLElement>('.rt-cup__c')];
+      const h = sec.querySelector<HTMLElement>('.rt-cup__h')!;
+      // centro e diâmetro da superfície do café na imagem (medidos no recorte)
+      const CX = 0.4867, CY = 0.4981, D = 0.3359 * surface(HALF);
+      const DX = DRIFT.x * toward(HALF), DY = DRIFT.y * toward(HALF);
+      setLevel(mug, HALF);
+      const bgMix = gsap.utils.interpolate('#24150f', '#4a302a');
+      const clamp = gsap.utils.clamp(0, 1);
+      const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      let heat = 1;
+      const render = (p: number) => {
+        const W = stage.clientWidth, H = stage.clientHeight;
+        const mw = mug.offsetWidth;
+        // posição do centro do café na tela (a imagem está centralizada)
+        const cx = W / 2 + (CX - 0.5) * mw, cy = H / 2 + (CY - 0.5) * mw;
+        const z = io(clamp((p - 0.08) / 0.42));            // 0 → 1: aproxima
+        const scale = 1 + z * 2.2;
+        mug.style.transform = `scale(${scale})`;
+        const r0 = (D * mw) / 2 * scale;                     // raio do café já aproximado
+        const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+        const g = io(clamp((p - 0.3) / 0.3));               // o café transborda a caneca
+        const r = r0 + (far - r0) * g;
+        coffee.style.clipPath = `circle(${r.toFixed(1)}px at ${(cx + DX * mw * scale).toFixed(1)}px ${(cy + DY * mw * scale).toFixed(1)}px)`;
+        mug.style.opacity = String(1 - clamp((p - 0.55) / 0.05));
+        const t = clamp((p - 0.58) / 0.42);                 // dentro do café, o texto esfria
+        copy.style.opacity = String(clamp((p - 0.55) / 0.08));
+        coffee.style.background = bgMix(t) as string;
+        cover.cup = banha(bgMix(Math.round(t * 8) / 8) as string, cx + DX * mw * scale, cy + DY * mw * scale, r);
+        heat = Math.pow(1 - clamp(t / 0.85), 1.4);
+      };
+      render(0);
+      const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => {
+        render(s.progress);
+      } });
+      // A caneca vista de cima já é o Cobot: o que voa sai de cena enquanto o café está na tela.
+      ScrollTrigger.create({ trigger: sec, start: 'top 70%', endTrigger: '[data-fim]', end: 'bottom top', onToggle: (s) => rest('cup', s.isActive) });
+      addEventListener('resize', () => render(st.progress));
+      let on = false;
+      const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;      // o desfoque letra a letra pesa no celular
+      ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; } });
+      gsap.ticker.add((tt) => {
+        if (!on) return;
+        const a = heat;
+        letters.forEach((el, i) => {
+          const x = Math.sin(tt * 2.4 + i * 1.7) * 1.6 * a;
+          const y = (Math.sin(tt * 3.1 + i * 1.1) + Math.sin(tt * 1.3 + i * 2.3) * 0.6) * 3.2 * a;
+          const r = Math.sin(tt * 2 + i * 0.8) * 1.8 * a;
+          el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg)`;
+          if (!touch) el.style.filter = a > 0.02 ? `blur(${(a * 0.9).toFixed(2)}px)` : 'none';
+        });
+      });
+    }
+  }
+</script>

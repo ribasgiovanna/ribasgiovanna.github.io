@@ -1,0 +1,11 @@
+---
+// O "GR" do menu: curvas da própria Bricolage (800, largura 100), uma cor só, como os títulos.
+---
+<img class="marca" src="/images/icone/gr.svg" alt="" width="42" height="42" />
+
+<style is:global>
+  .marca { display: block; flex: none; border-radius: 50%; transition: rotate .3s cubic-bezier(.34,1.5,.5,1), scale .15s ease; }
+  @media (hover: hover) { a:hover > .marca { rotate: -8deg; } }
+  a:active > .marca { scale: .94; }
+  @media (prefers-reduced-motion: reduce) { .marca { transition: none; } a:hover > .marca { rotate: none; } }
+</style>

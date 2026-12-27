@@ -1,0 +1,45 @@
+---
+// Degradê de nuvens de chuva. Mostra primeiro a versão parada em CSS (mesmas três cores);
+// o canvas WebGL só é montado quando shaderMode(...) === 'live'. Estilo em src/styles/novo.css.
+---
+
+<div class="novo-gradient" data-gradient aria-hidden="true">
+  <canvas class="novo-gradient__canvas"></canvas>
+</div>
+
+<script>
+  import { shaderMode } from '../../lib/shader-mode';
+  import { startGradient } from '../../lib/gradient-shader';
+
+  function hasWebGL(): boolean {
+    try {
+      const c = document.createElement('canvas');
+      return !!c.getContext('webgl');
+    } catch {
+      return false;
+    }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gradient]')) {
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+      deviceMemory?: number;
+    };
+    const mode = shaderMode({
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      saveData: !!nav.connection?.saveData,
+      hasWebGL: hasWebGL(),
+      coarsePointer: matchMedia('(pointer: coarse)').matches,
+      cores: nav.hardwareConcurrency,
+      memory: nav.deviceMemory,
+    });
+    root.dataset.mode = mode;
+    if (mode !== 'live') continue;
+    const canvas = root.querySelector('canvas')!;
+    startGradient(canvas, {
+      onLost: () => {
+        root.dataset.mode = 'static';
+      },
+    });
+  }
+</script>

@@ -1,0 +1,140 @@
+---
+// Painel de acessibilidade: tamanho do texto, alto contraste, menos movimento e, em português, Libras.
+// Preferências (gr-text, gr-hc, gr-calm, gr-libras) aplicadas antes da pintura em Novo.astro.
+// VLibras é um serviço de fora: o script só é baixado se a pessoa ligar.
+import { novo } from '../../i18n/novo';
+const { lang, tx } = novo(Astro.currentLocale);
+---
+<dialog class="pa" data-pa aria-labelledby="pa-t">
+  <div class="pa-in">
+    <div class="pa-top"><h2 id="pa-t">{tx('Acessibilidade', 'Accessibility')}</h2><button type="button" class="pa-x" data-pa-close>{tx('Fechar', 'Close')}</button></div>
+    <fieldset>
+      <legend>{tx('Tamanho do texto', 'Text size')}</legend>
+      <div class="pa-seg">
+        {[tx('Normal', 'Normal'), tx('Maior', 'Larger'), tx('Bem maior', 'Largest')].map((t, i) => <label><input type="radio" name="pa-text" value={i} checked={i === 0} /><span>{t}</span></label>)}
+      </div>
+    </fieldset>
+    <label class="pa-sw"><span>{tx('Alto contraste', 'High contrast')}</span><input type="checkbox" role="switch" data-pa-k="hc" /></label>
+    <label class="pa-sw"><span>{tx('Menos movimento', 'Less motion')}</span><input type="checkbox" role="switch" data-pa-k="calm" /></label>
+    {lang === 'pt' && <label class="pa-sw"><span>Libras (VLibras)</span><input type="checkbox" role="switch" data-pa-k="libras" /></label>}
+    <button type="button" class="pa-reset" data-pa-reset>{tx('Voltar ao padrão', 'Back to default')}</button>
+  </div>
+</dialog>
+
+<style>
+  .pa { position: fixed; inset: calc(var(--nav-h) + 6px) var(--gutter) auto auto; width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - var(--nav-h) - 24px); margin: 0; padding: 0; border: 0; border-radius: var(--r-4); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--cream); color: var(--ink); box-shadow: var(--sh-3); }
+  .pa::backdrop { background: rgb(34 54 68 / .28); }
+  .pa[open] { animation: pa-in var(--d-2) var(--e-out); }
+  @keyframes pa-in { from { opacity: 0; transform: translateY(-14px) scale(.97); } }
+  .pa-in { display: grid; gap: 8px; padding: 22px; }
+  .pa-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  h2 { margin: 0; font: 800 1.6rem/1 var(--display); letter-spacing: -.03em; }
+  .pa-x { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: var(--cream); font: 600 var(--t-3)/1 var(--text); cursor: pointer; }
+  fieldset { margin: 10px 0 4px; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 10px; font: 600 var(--t-3)/1.3 var(--text); }
+  .pa-seg { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; padding: 4px; border-radius: var(--r-3); background: color-mix(in srgb, var(--mist) 45%, var(--cream)); }
+  .pa-seg label { position: relative; display: grid; cursor: pointer; }
+  .pa-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pa-seg span { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; border-radius: calc(var(--r-3) - 4px); font: 600 var(--t-3)/1.1 var(--text); text-align: center; transition: background-color var(--d-1) var(--e-out), color var(--d-1) var(--e-out); }
+  .pa-seg input:checked + span { background: var(--ink); color: var(--cream); }
+  .pa-seg input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pa-sw { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; font: 600 var(--t-3)/1.3 var(--text); cursor: pointer; }
+  .pa-sw input { appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 999px; background: var(--petrol-light); cursor: pointer; transition: background-color var(--d-1) var(--e-out); }
+  .pa-sw input::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); transition: translate var(--d-1) var(--e-pop); }
+  .pa-sw input:checked { background: var(--ink); }
+  .pa-sw input:checked::after { translate: 20px 0; }
+  .pa-reset { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--t-3)/1 var(--text); text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  @media (max-width: 760px) { .pa { right: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .pa[open] { animation: none; } }
+  @media (forced-colors: active) { .pa { border: 1px solid; } .pa-seg input:checked + span { outline: 2px solid; } }
+</style>
+
+<script>
+  const root = document.documentElement, d = document.querySelector<HTMLDialogElement>('[data-pa]')!;
+  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
+  const lenis = () => (window as any).__lenis;
+
+  /* ---------- trocar de idioma ou de movimento recarrega a página: a pessoa volta para onde estava ---------- */
+  // o ponto exato: em que bloco do <main> está o meio da tela e quanto dele já passou (os blocos são os mesmos nas duas línguas)
+  const KEY = 'gr-volta';
+  const blocks = () => [...document.getElementById('conteudo')!.children].map((e, i) => {
+    const r = e.getBoundingClientRect(); return { i, top: r.top + scrollY, h: r.height };
+  }).filter((b) => b.h > 0);
+  const keep = () => {
+    const line = scrollY + innerHeight / 2, b = blocks().filter((x) => x.top <= line).pop();
+    try { sessionStorage.setItem(KEY, JSON.stringify(scrollY > 4 && b ? { i: b.i, f: (line - b.top) / b.h } : { i: -1, f: 0 })); } catch { /* idem */ }
+  };
+  let back: { i: number; f: number } | null = null;
+  try { back = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch { /* idem */ }
+  if (back) {
+    history.scrollRestoration = 'manual';
+    const go = () => {
+      const b = blocks().filter((x) => x.i <= back!.i).pop();
+      const y = b ? Math.max(0, b.top + b.h * back!.f - innerHeight / 2) : 0;
+      if (lenis()) lenis().scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+      history.scrollRestoration = 'auto';
+    };
+    // assim que as cenas presas ocupam o lugar delas, e de novo quando tudo carregou; quem já começou a rolar não é puxado.
+    // até lá o conteúdo fica escondido (classe `volta`, posta em Novo.astro antes da pintura), para o topo não aparecer
+    let mine = true;
+    const ready = () => document.fonts.ready.then(() => setTimeout(() => {
+      if (!mine) return;
+      go();
+      setTimeout(() => root.classList.remove('volta'), 120);
+    }, 250));
+    ready().then(() => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { setTimeout(() => { mine = root.classList.contains('volta'); }); }, { passive: true })));
+    if (document.readyState !== 'complete') addEventListener('load', ready, { once: true });
+  }
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) => a.addEventListener('click', () => { set('gr-lang', a.dataset.lang!); keep(); }));
+
+  /* ---------- painel ---------- */
+  document.querySelectorAll('[data-pa-open]').forEach((b) => b.addEventListener('click', () => { d.showModal(); lenis()?.stop(); }));
+  d.querySelector('[data-pa-close]')!.addEventListener('click', () => d.close());
+  d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) lenis()?.start(); });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('keydown', (e) => e.stopPropagation());   // Esc fecha só o painel
+
+  const sizes = [...d.querySelectorAll<HTMLInputElement>('[name="pa-text"]')];
+  const sw = (k: string) => d.querySelector<HTMLInputElement>(`[data-pa-k="${k}"]`);
+  const paint = () => {
+    sizes.forEach((r) => (r.checked = r.value === (root.dataset.text || '0')));
+    sw('hc')!.checked = root.classList.contains('hc'); sw('calm')!.checked = root.classList.contains('calm');
+    const l = sw('libras'); if (l) l.checked = get('gr-libras') === '1';
+  };
+  paint();
+  const reload = () => { keep(); location.reload(); };
+  // o texto maior muda a altura de tudo: as cenas são medidas de novo
+  const measure = () => dispatchEvent(new Event('resize'));
+  sizes.forEach((r) => r.addEventListener('change', () => {
+    if (r.value === '0') delete root.dataset.text; else root.dataset.text = r.value;
+    set('gr-text', r.value === '0' ? null : r.value); measure();
+  }));
+  sw('hc')!.addEventListener('change', (e) => { const on = (e.target as HTMLInputElement).checked; root.classList.toggle('hc', on); set('gr-hc', on ? '1' : '0'); });
+  sw('calm')!.addEventListener('change', (e) => { set('gr-calm', (e.target as HTMLInputElement).checked ? '1' : null); reload(); });
+  sw('libras')?.addEventListener('change', (e) => { set('gr-libras', (e.target as HTMLInputElement).checked ? '1' : null); reload(); });
+  d.querySelector('[data-pa-reset]')!.addEventListener('click', () => {
+    const again = get('gr-calm') === '1' || get('gr-libras') === '1';
+    ['gr-text', 'gr-hc', 'gr-calm', 'gr-libras'].forEach((k) => set(k, null));
+    if (again) return reload();
+    delete root.dataset.text; root.classList.remove('hc'); paint(); measure();
+  });
+
+  if (sw('libras') && get('gr-libras') === '1') {
+    const box = document.createElement('div');
+    box.setAttribute('vw', ''); box.className = 'enabled';
+    box.innerHTML = '<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';
+    document.body.appendChild(box);
+    const s = document.createElement('script');
+    s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+    s.onload = () => {
+      const V = (window as any).VLibras, before = window.onload;
+      if (!V) return;
+      new V.Widget('https://vlibras.gov.br/app');
+      // o plugin espera o onload da página; se ela já carregou, chama só o que ele registrou
+      if (document.readyState === 'complete' && window.onload && window.onload !== before) (window.onload as any)(new Event('load'));
+    };
+    document.head.appendChild(s);
+  }
+</script>

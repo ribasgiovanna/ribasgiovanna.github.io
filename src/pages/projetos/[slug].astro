@@ -1,0 +1,368 @@
+---
+// Página de cada projeto. Texto em src/lib/project-stories.ts.
+import Novo from '../../layouts/Novo.astro';
+import GradientCanvas from '../../components/novo/GradientCanvas.astro';
+import CeuHora from '../../components/novo/CeuHora.astro';
+import { projectPages } from '../../lib/project-pages';
+import { storiesOf } from '../../lib/project-stories';
+import { novo } from '../../i18n/novo';
+import { getProjects, slugOf } from '../../lib/projects';
+import { links } from '../../data/profile';
+import CobotCycle from '../../components/novo/CobotCycle.astro';
+import Preferencias from '../../components/novo/Preferencias.astro';
+import Marca from '../../components/novo/Marca.astro';
+
+export async function getStaticPaths() {
+  return projectPages('pt');
+}
+
+const { p, next } = Astro.props;
+const { lang, tx, home } = novo(Astro.currentLocale);
+const s = storiesOf(lang)[p.slug];
+const statusLabel: Record<string, string> = tx({ live: 'no ar', prototype: 'protótipo', ongoing: 'em andamento', done: 'concluído' }, { live: 'live', prototype: 'prototype', ongoing: 'in progress', done: 'finished' });
+const repo = s.repo ?? p.links.find((l) => /github\.com/.test(l.url));
+const live = p.links.find((l) => !/github\.com/.test(l.url));
+const ghIcon = '<path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.1 10.1 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/>';
+const inIcon = '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.66 4.79 6.12v5.43h-4v-4.81c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.89h-4z"/>';
+// fim da sequência: em vez de voltar ao primeiro, os outros projetos e o GitHub
+const others = next ? [] : (await getProjects(lang))
+  .filter((o) => !o.data.featured)
+  .map((o) => ({ title: o.data.title, kind: o.data.kind, url: o.data.links?.[0]?.url, slug: slugOf(o) }))
+  .filter((o) => o.url);
+const words = s.hook.split(' ');
+---
+
+<Novo title={`${p.title} · Giovanna Reis`} description={s.hook} card={p.slug} site>
+  <script is:inline>try { if (sessionStorage.getItem('gr-cafe')) { sessionStorage.removeItem('gr-cafe'); document.documentElement.classList.add('veio-cafe'); } } catch (e) {}</script>
+  <div class="pp-sky" data-ceu aria-hidden="true"><GradientCanvas /></div>
+  <CeuHora />
+
+  <header class="pp-nav" data-pp-nav>
+    <a href={home} class="pp-nav__name" aria-label="Giovanna Reis"><Marca /></a>
+    <a href={`${home}#projetos`} class="pp-nav__back"><span aria-hidden="true">←</span> {tx('Projetos', 'Projects')}</a>
+    <Preferencias />
+  </header>
+
+  <main class="pp" id="conteudo" tabindex="-1">
+    <section class="pp-hero">
+      <div class="pp-hero__top" data-pp-fade>
+        <span class="pp-kind">{p.kind}</span>
+        {statusLabel[p.status] && <span class="pp-status" data-s={p.status}>{statusLabel[p.status]}</span>}
+      </div>
+      <h1 class="pp-title" data-pp-title style={`--len:${Math.max(p.title.length, 8)}`}>
+        <span class="sr">{p.title}</span><span aria-hidden="true">{p.title.split(' ').map((w, k) => <>{k > 0 && ' '}<span class="pp-word">{[...w].map((c) => <span class="pp-ch"><span>{c}</span></span>)}</span></>)}</span>
+      </h1>
+      <p class="pp-hook" data-pp-hook>
+        <span class="sr">{s.hook}</span><span aria-hidden="true">{words.map((w) => <span class="pp-w"><span>{w}</span></span>)}</span>
+      </p>
+      <div class="pp-ctas" data-pp-fade>
+        {repo && (
+          <a class="pp-btn pp-btn--main" href={repo.url}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ghIcon} />
+            <span>{tx('Código no GitHub', 'Code on GitHub')}</span>
+          </a>
+        )}
+        {!repo && s.post && (
+          <a class="pp-btn pp-btn--main" href={s.post.url}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={inIcon} />
+            <span>{s.post.label}</span>
+          </a>
+        )}
+        {live && <a class="pp-btn" href={live.url}>{live.label} <span aria-hidden="true">↗</span></a>}
+      </div>
+    </section>
+
+    <figure class="pp-shot" data-pp-shot>
+      <div class="pp-frame" data-pp-frame>
+        <div class:list={['pp-view', { 'is-cycle': s.diagram }]}>
+          {s.diagram === 'cobot' ? <CobotCycle /> : s.hero
+            ? <video src={s.hero} poster={p.image} muted playsinline autoplay data-from={s.from ?? 0} style={s.focus && `object-position:${s.focus}`} aria-label={p.alt} data-pp-hero></video>
+            : <img src={p.image} alt={p.alt} style={`object-fit:${p.fit};object-position:${p.pos}`} />}
+        </div>
+        {!s.diagram && <span class="pp-mug" data-pp-mug aria-hidden="true"><img class="on" src="/images/cobot/cobot-feliz.webp" alt="" width="900" height="760" /><img src="/images/cobot/cobot-piscando.webp" alt="" width="900" height="760" /></span>}
+      </div>
+    </figure>
+
+    <div class="pp-chapters">
+      {s.chapters.map((c) => (<>
+        <section class="pp-ch-row" data-pp-chapter>
+          <h2 class="pp-ch-title">{c.t}</h2>
+          <div class="pp-ch-body">
+            {c.p?.map((t) => <p>{t}</p>)}
+            {c.list && (
+              <ul>
+                {c.list.map((t) => <li data-pp-li>{t}</li>)}
+              </ul>
+            )}
+          </div>
+        </section>
+        {c.video && <div class="pp-frame pp-mid" data-pp-mid><video src={c.video.src} poster={c.video.poster} muted loop playsinline preload="none" aria-label={c.video.alt} data-pp-play></video></div>}
+        {c.reel && s.reel && (
+      <section class="pp-reel" data-pp-reel aria-label={tx('O MKpause por perfil', 'MKpause by role')}>
+        <div class="pp-reel__tabs">
+          {s.reel.map((r, k) => (
+            <button type="button" class:list={['pp-reel__tab', { on: k === 0 }]} aria-pressed={k === 0 ? 'true' : 'false'} data-reel-tab={k}>{r.label}</button>
+          ))}
+        </div>
+        <div class="pp-frame"><div class="pp-reel__screen">
+          {s.reel.map((r, k) => (
+            <video class:list={['pp-reel__v', { on: k === 0 }]} data-reel-v={k} src={r.src} poster={r.poster} muted loop playsinline preload={k === 0 ? 'auto' : 'none'} aria-label={r.label}></video>
+          ))}
+        </div></div>
+      </section>
+        )}
+      </>))}
+    </div>
+
+    {s.close && <p class="pp-close" data-pp-close>{s.close}</p>}
+
+    {next ? (
+      <a href={next.href} class="pp-next">
+        <span class="pp-next__l">{tx('Próximo projeto', 'Next project')}</span>
+        <span class="pp-next__t">
+          {next.title}
+        </span>
+      </a>
+    ) : (
+      <section class="pp-others">
+        <h2 class="pp-others__h">{tx('Outros projetos', 'Other projects')}</h2>
+        <ul class="pp-others__list">
+          {others.map((o) => (
+            <li><a href={o.url}><span class="pp-others__t">{o.title}</span><span class="pp-others__k">{o.kind}</span><span class="pp-others__go" aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+        <a href={links.github} class="pp-btn pp-btn--main pp-others__gh">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ghIcon} />
+          <span>{tx('Tudo no GitHub', 'Everything on GitHub')}</span>
+        </a>
+      </section>
+    )}
+  </main>
+</Novo>
+
+<style is:global>
+  html.novo body { background: var(--page, var(--cream)); color: var(--ink); }
+  html.veio-cafe body::after { content: ''; position: fixed; inset: 0; z-index: 90; background: var(--coffee); pointer-events: none; animation: pp-cafe var(--d-3) var(--e-io) .05s both; }
+  @keyframes pp-cafe { from { clip-path: circle(150vmax at 50% 100%); } to { clip-path: circle(0 at 50% 100%); } }
+  .pp-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .pp-sky::after { content: ''; position: absolute; inset: 0; background: var(--sky-veil, var(--cream)); opacity: calc(var(--sky-o, .52) + .08); }
+
+  .pp-nav { position: fixed; z-index: 40; inset: 0 0 auto; transition: translate var(--d-2) var(--e-out); height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+  .pp-nav a { color: var(--ink); text-decoration: none; }
+  .pp-nav.up:not(:focus-within) { translate: 0 -110%; }
+  .pp-nav__back { margin-left: auto; margin-right: 8px; display: grid; grid-auto-flow: column; gap: .4em; place-items: center; min-height: 44px; }
+  .pp-nav__name { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; }
+  .pp-nav__back { font: 600 var(--t-3)/1 var(--text); padding: 12px 18px; border-radius: 999px; background: color-mix(in srgb, var(--white) 70%, transparent);
+    backdrop-filter: blur(8px); transition: background-color var(--d-1) var(--e-out); }
+  @media (max-width: 359px) { html[data-text] .pp-nav__back { font-size: .8rem; padding-inline: 8px; } }
+  .pp-nav__back:hover { background: var(--ink); color: var(--cream) !important; }
+
+  .pp { position: relative; z-index: 1; padding: 0 var(--gutter); container-type: inline-size; }
+
+  .pp-hero { min-height: 92svh; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(18px, 3vh, 32px); padding: calc(var(--nav-h) + 6vh) 0 7vh; }
+  .pp-hero__top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .pp-kind { font: 600 var(--t-3)/1.3 var(--text); }
+  .pp-status { padding: 6px 12px; border-radius: 999px; font: 700 var(--t-1)/1 var(--text); background: rgb(255 253 248 / .55); color: var(--ink); }
+  .pp-status[data-s='live'] { background: color-mix(in srgb, var(--mist) 45%, var(--white)); color: var(--petrol-deep); }
+  .pp-title { margin: 0; font: 800 min(19cqw, calc(100cqw / (var(--len) * .52)))/1 var(--display); letter-spacing: -0.045em; white-space: nowrap; }
+  .pp-word { display: inline-block; white-space: nowrap; }  /* a linha só quebra entre palavras */
+  .pp-ch { display: inline-block; overflow: hidden; padding: .02em .1em .16em .01em; margin: 0 -.1em -.12em 0; vertical-align: bottom; }
+  .pp-ch > span { display: inline-block; }
+  .pp-hook { margin: 0; max-width: 22ch; font: 700 clamp(1.6rem, 3.4vw, 3.2rem)/1.08 var(--display); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+  .pp-w { display: inline-block; overflow: hidden; padding: 0 .1em .16em 0; margin-bottom: -.08em; margin-right: .14em; vertical-align: bottom; }
+  .pp-w > span { display: inline-block; }
+  .pp-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .novo .pp-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; font: 600 var(--t-3)/1 var(--text);
+    color: var(--ink); text-decoration: none; background: color-mix(in srgb, var(--white) 75%, transparent); box-shadow: inset 0 0 0 1px rgb(34 54 68 / .2);
+    transition: background-color var(--d-1) var(--e-out), color var(--d-1) var(--e-out), transform var(--d-1) var(--e-out); }
+  .novo .pp-btn svg { width: 20px; fill: currentColor; }
+  .novo .pp-btn:hover { background: var(--white); }
+  .novo .pp-btn:active { transform: scale(.96); }
+  .novo .pp-btn--main { background: var(--ink); color: var(--cream); box-shadow: none; }
+  .novo .pp-btn--main:hover { background: var(--petrol-deep); }
+  .pp-btn:focus-visible, .pp-next:focus-visible, .pp-nav a:focus-visible { outline: 3px solid var(--petrol); outline-offset: 3px; }
+
+  .pp-shot { margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); }
+  /* a mesma moldura do palco de Projetos, com o Cobot no canto */
+  .pp-frame { position: relative; padding: clamp(8px, 1.1vw, 16px); border-radius: var(--r-4); background-color: color-mix(in srgb, var(--white) 82%, transparent);
+    background-image: radial-gradient(circle, rgb(63 91 99 / .16) 1.2px, transparent 1.4px); background-size: 22px 22px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, var(--sh-3); }
+  .pp-view, .pp-reel__screen, .pp-mid video { border-radius: calc(var(--r-4) - clamp(8px, 1.1vw, 16px)); }
+  .pp-shot .pp-frame { width: min(100%, calc(84svh * 16 / 9)); margin: 0 auto; }
+  .pp-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper); }
+  .pp-view.is-cycle { aspect-ratio: 2 / 1; }
+  .pp-view > img, .pp-view > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pp-mug { position: absolute; left: 98%; top: 1%; width: clamp(84px, 12%, 150px); aspect-ratio: 900 / 760; translate: -60% -55%; pointer-events: none; }
+  .pp-mug img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .pp-mug img.on { opacity: 1; }
+  .pp-mid video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  .pp-chapters { display: grid; gap: clamp(70px, 12vh, 140px); margin-top: clamp(56px, 10vh, 120px); }
+  .pp-ch-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 90px); align-items: start; }
+  .pp-ch-title { position: sticky; top: calc(var(--nav-h) + 24px); margin: 0; font: 800 clamp(2rem, 4.2vw, 4rem)/1 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .pp-ch-body { display: grid; gap: 18px; font: 400 var(--t-4)/1.6 var(--text); color: var(--ink); max-width: 60ch; }
+  .pp-ch-body p { margin: 0; text-wrap: pretty; }
+  .pp-ch-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .pp-ch-body li { position: relative; padding: 18px 0 18px 34px; border-top: 1px solid rgb(34 54 68 / .16); text-wrap: pretty; }
+  .pp-ch-body li::before { content: ''; position: absolute; left: 4px; top: 1.45em; width: 14px; height: 2px; background: var(--petrol); }
+
+  .pp-gallery { margin: clamp(90px, 14vh, 160px) calc(var(--gutter) * -1) 0; }
+  .pp-rail { display: flex; gap: 18px; overflow-x: auto; padding: 0 var(--gutter) 8px; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+  .pp-rail::-webkit-scrollbar { display: none; }
+  .pp-tile { position: relative; flex: none; height: clamp(240px, 38vh, 420px); aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-3); background: var(--paper); scroll-snap-align: start; }
+  .pp-tile img, .pp-tile video { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale var(--d-3) var(--e-out); }
+  .pp-tile.contain img, .pp-tile.contain video { object-fit: contain; padding: 18px; }
+  .pp-tile.pixel img { image-rendering: pixelated; }
+  @media (hover: hover) { .pp-tile:hover img, .pp-tile:hover video { scale: 1.04; } }
+
+  .pp-close { margin: clamp(100px, 16vh, 180px) 0 0; max-width: 24ch; font: 800 clamp(2.2rem, 5vw, 4.6rem)/1.02 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
+
+  .pp-next { display: grid; gap: 14px; margin: clamp(90px, 14vh, 160px) 0 0; padding: clamp(40px, 8vh, 80px) 0 clamp(60px, 12vh, 120px); border-top: 1px solid rgb(34 54 68 / .22);
+    color: var(--ink); text-decoration: none; }
+  .novo .pp-next { color: var(--petrol-deep); }
+  .pp-next__l { font: 600 var(--t-3)/1 var(--text); color: var(--ink); }
+  .pp-next__t { position: relative; display: block; overflow: hidden; font: 800 clamp(3rem, 11vw, 10rem)/1 var(--display); letter-spacing: -0.045em; white-space: nowrap; padding: 0 .12em .16em 0; }
+
+
+  /* vídeos do produto em abas (MKpause) */
+  .pp-reel { display: grid; gap: 18px; }
+  .pp-reel__tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .novo .pp-reel__tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font: 600 var(--t-3)/1 var(--text); cursor: pointer;
+    color: var(--ink); background: color-mix(in srgb, var(--white) 70%, transparent); box-shadow: inset 0 0 0 1px rgb(34 54 68 / .16); transition: background-color var(--d-1) var(--e-out), color var(--d-1) var(--e-out); }
+  .novo .pp-reel__tab.on { background: var(--ink); color: var(--cream); box-shadow: none; }
+  .pp-reel__tab:focus-visible { outline: 3px solid var(--petrol); outline-offset: 3px; }
+  .pp-reel__screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; background: var(--paper); }
+  .pp-reel__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+  .pp-reel__v.on { visibility: visible; }
+  .pp-reel__cafe { position: absolute; inset: 0; background: var(--coffee); clip-path: circle(0 at 50% 0); }
+
+  /* fim: outros projetos */
+  .pp-others { margin: clamp(90px, 14vh, 160px) 0 0; padding: clamp(40px, 8vh, 80px) 0 clamp(60px, 12vh, 120px); border-top: 1px solid rgb(34 54 68 / .22); display: grid; gap: 28px; }
+  .pp-others__h { margin: 0; font: 800 clamp(2.6rem, 7vw, 6rem)/1 var(--display); letter-spacing: -0.04em; }
+  .pp-others__list { list-style: none; margin: 0; padding: 0; }
+  .novo .pp-others__list a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid rgb(34 54 68 / .16);
+    color: var(--ink); text-decoration: none; transition: padding-left var(--d-2) var(--e-out), color var(--d-1) var(--e-out); }
+  .novo .pp-others__list a:hover { padding-left: 14px; color: var(--petrol-deep); }
+  .pp-others__t { font: 800 clamp(1.3rem, 2.4vw, 2rem)/1.1 var(--display); letter-spacing: -0.02em; }
+  .pp-others__k { font: 500 var(--t-3)/1.3 var(--text); color: var(--ink); text-align: right; }
+  .pp-others__gh { justify-self: start; }
+
+  @media (max-width: 860px) {
+    .pp-mug { left: 92%; }
+    .pp-hero { min-height: 80svh; }
+    .pp-frame { border-radius: var(--r-3); } .pp-view, .pp-reel__screen, .pp-mid video { border-radius: var(--r-2); }
+    .pp-view { aspect-ratio: 4 / 3; } .pp-view.is-cycle { aspect-ratio: 3 / 4.6; }
+    .pp-ch-row { grid-template-columns: 1fr; gap: 18px; }
+    .pp-ch-title { position: static; }
+    .pp-next__t { white-space: normal; }
+    .novo .pp-others__list a { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; }
+    .pp-others__k { grid-area: 2 / 1; text-align: left; }
+    .pp-others__go { grid-area: 1 / 2; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { cafeWipe } from '../../lib/cafe-wipe';
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $$ = <T extends Element = HTMLElement>(q: string) => Array.from(document.querySelectorAll<T>(q));
+
+  if (!reduce) {
+    // abertura: letras do nome sobem da máscara, depois a frase palavra por palavra
+    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    tl.from($$('.pp-ch > span'), { yPercent: 110, duration: 1, stagger: .035 })
+      .from($$('.pp-w > span'), { yPercent: 110, duration: .8, stagger: .025 }, '-=.7')
+      .from($$('[data-pp-fade]'), { opacity: 0, y: 14, duration: .6, stagger: .08 }, '-=.6');
+
+    // a moldura chega um pouco menor e assenta com a rolagem
+    gsap.fromTo('[data-pp-frame]', { scale: .9, y: 40 }, { scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: '[data-pp-shot]', start: 'top 95%', end: 'top 30%', scrub: true } });
+    $$('[data-pp-mid], .pp-reel').forEach((f) => gsap.from(f, { opacity: 0, y: 60, scale: .96, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: f, start: 'top 85%' } }));
+
+    // cada capítulo: título sobe, texto e itens entram em cascata
+    $$('[data-pp-chapter]').forEach((c) => {
+      const st = { trigger: c, start: 'top 78%' };
+      gsap.from(c.querySelector('.pp-ch-title'), { opacity: 0, y: 40, duration: .9, ease: 'power3.out', scrollTrigger: st });
+      gsap.from(c.querySelectorAll('.pp-ch-body p, [data-pp-li]'), { opacity: 0, y: 24, duration: .7, stagger: .09, delay: .12, ease: 'power3.out', scrollTrigger: st });
+    });
+
+    gsap.from($$('[data-pp-tile]'), { opacity: 0, x: 80, duration: .9, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '[data-pp-rail]', start: 'top 85%' } });
+    // próximo projeto: só um fade, uma vez, quando a página chega ao fim
+    if (document.querySelector('.pp-next')) gsap.from('.pp-next > *', { opacity: 0, duration: 1.1, stagger: .15, ease: 'sine.out', scrollTrigger: { trigger: '.pp-next', start: 'top 80%', once: true } });
+    gsap.from('[data-pp-close]', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '[data-pp-close]', start: 'top 85%' } });
+  }
+
+
+  // o menu sai de cena ao descer e volta ao subir, para não cobrir os títulos
+  const nav = document.querySelector<HTMLElement>('[data-pp-nav]')!;
+  let last = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 6) return; nav.classList.toggle('up', y > last && y > 120); last = y; }, { passive: true });
+
+  // vídeo do topo: pula a abertura em branco e recomeça do mesmo ponto
+  const hero = document.querySelector<HTMLVideoElement>('[data-pp-hero]');
+  if (hero) {
+    const at = Number(hero.dataset.from), start = () => { if (at && hero.currentTime < at) hero.currentTime = at; };
+    hero.readyState ? start() : hero.addEventListener('loadedmetadata', start, { once: true });
+    hero.addEventListener('ended', () => { hero.currentTime = at; hero.play().catch(() => {}); });
+    if (reduce) { hero.autoplay = false; hero.pause(); }
+  }
+  // vídeos no meio do texto tocam só enquanto aparecem
+  $$<HTMLVideoElement>('[data-pp-play]').forEach((v) => { if (!reduce) new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: .3 }).observe(v); });
+
+  // o Cobot pisca de vez em quando
+  const mugFaces = $$('[data-pp-mug] img');
+  if (mugFaces.length && !reduce) {
+    const blink = () => { mugFaces.forEach((m, i) => m.classList.toggle('on', i === 1)); setTimeout(() => mugFaces.forEach((m, i) => m.classList.toggle('on', i === 0)), 160); setTimeout(blink, 2800 + Math.random() * 2600); };
+    setTimeout(blink, 2400);
+  }
+
+  // próximo projeto: o café cobre a tela e a página seguinte abre dele
+  document.querySelectorAll<HTMLAnchorElement>('.pp-next').forEach(cafeWipe);
+
+  // MKpause por perfil: a mesma troca do palco, o café abre em círculo a partir da pílula tocada
+  const reel = document.querySelector<HTMLElement>('[data-pp-reel]');
+  if (reel) {
+    const tabs = Array.from(reel.querySelectorAll<HTMLButtonElement>('[data-reel-tab]'));
+    const vids = Array.from(reel.querySelectorAll<HTMLVideoElement>('[data-reel-v]'));
+    const screen = reel.querySelector<HTMLElement>('.pp-reel__screen')!, cafe = document.createElement('span');
+    cafe.className = 'pp-reel__cafe'; screen.append(cafe);
+    let cur = 0, z = 1;
+    const pick = (k: number) => {
+      if (k === cur) return;
+      cur = k; const v = vids[k];
+      tabs.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', String(j === k)); });
+      vids.forEach((o, j) => { if (j !== k) o.pause(); });
+      v.classList.add('on');
+      const done = () => vids.forEach((o, j) => { if (j !== cur) o.classList.remove('on'); });
+      if (reduce) { done(); return; }
+      v.currentTime = 0; v.play().catch(() => {});
+      const s = screen.getBoundingClientRect(), t = tabs[k].getBoundingClientRect(), at = `at ${(t.left + t.width / 2 - s.left) / s.width * 100}% 0%`;
+      gsap.set(cafe, { zIndex: ++z }); gsap.set(v, { zIndex: ++z });
+      gsap.fromTo(cafe, { clipPath: `circle(0% ${at})` }, { clipPath: `circle(142% ${at})`, duration: .9, ease: 'power2.inOut', overwrite: true });
+      gsap.fromTo(v, { clipPath: `circle(0% ${at})` }, { clipPath: `circle(142% ${at})`, duration: .9, delay: .15, ease: 'power2.inOut', overwrite: true, onComplete: done });
+    };
+    tabs.forEach((t, k) => t.addEventListener('click', () => pick(k)));
+    if (!reduce) new IntersectionObserver(([e]) => { const v = vids[cur]; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: .3 }).observe(reel);
+  }
+
+  // galeria: vídeos tocam no hover; arrastar com o mouse rola a faixa
+  $$<HTMLVideoElement>('.pp-tile video').forEach((v) => {
+    const t = v.parentElement!;
+    // sem cursor, o vídeo toca enquanto está na tela
+    if (matchMedia('(hover: none)').matches) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .6 }).observe(t);
+      else t.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+      return;
+    }
+    t.addEventListener('pointerenter', () => { v.play().catch(() => {}); });
+    t.addEventListener('pointerleave', () => v.pause());
+  });
+  const rail = document.querySelector<HTMLElement>('[data-pp-rail]');
+  if (rail) {
+    let down = false, sx = 0, sl = 0;
+    rail.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; sx = e.clientX; sl = rail.scrollLeft; rail.style.scrollSnapType = 'none'; });
+    window.addEventListener('pointermove', (e) => { if (down) rail.scrollLeft = sl - (e.clientX - sx); });
+    window.addEventListener('pointerup', () => { if (!down) return; down = false; rail.style.scrollSnapType = ''; });
+  }
+</script>
