@@ -16,6 +16,7 @@ import Preferencias from '../components/novo/Preferencias.astro';
 import CeuHora from '../components/novo/CeuHora.astro';
 import Marca from '../components/novo/Marca.astro';
 import ArteGaleria from '../components/novo/ArteGaleria.astro';
+import CozinhaPrato from '../components/novo/CozinhaPrato.astro';
 import FotoRolo from '../components/novo/FotoRolo.astro';
 import VoluntariadoRastro from '../components/novo/VoluntariadoRastro.astro';
 import { arts, recipes, songs } from '../data/hobbies';
@@ -277,10 +278,10 @@ const stages = [
     </div>
 
     <!-- os mundos: um por hobby, abertos por cima da página -->
-    <div class="rt-world" data-world hidden role="dialog" aria-modal="true">
+    <div class="rt-world" data-world data-cz-host hidden role="dialog" aria-modal="true">
       <button type="button" class="rt-world__back" data-close>{tx('Voltar', 'Back')}</button>
       <p class="rt-world__door" aria-hidden="true">{tx('No fundo da xícara…', 'At the bottom of the cup…')}</p>
-      <div class="rt-world__scroll" data-lenis-prevent>
+      <div class="rt-world__scroll" data-cz-scroll data-lenis-prevent>
 
         <article class="w-room" data-room="arte">
           <ArteGaleria mode="sala" room />
@@ -291,25 +292,7 @@ const stages = [
         </article>
 
         <article class="w-room" data-room="cozinha">
-          <!-- cardápio: o título mostra os pratos, rolando sozinho ou seguindo o cardápio -->
-          <h2 class="w-room__h ck-title"><span class="ck-sr">{tx('Cozinha', 'Cooking')}</span><span class="ck-roll" aria-hidden="true" data-ck-roll></span></h2>
-          <div class="ck">
-            <div class="ck-menu" data-ck-menu>
-              <span class="ck-pill" data-ck-pill aria-hidden="true"></span>
-              <ol class="ck-list">{recipes.map((r, i) => (
-                <li><button type="button" class="ck-item" data-ck={i} data-name={r.name[lang]} aria-pressed={i === 0 ? 'true' : 'false'}>
-                  <span class="ck-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="ck-name">{r.name[lang]}</span>
-                </button></li>
-              ))}</ol>
-            </div>
-            <div class="ck-stage" data-ck-stage>
-              {recipes.map((r, i) => (
-                <img class:list={['ck-ph', { 'is-on': i === 0 }]} src={r.photo} alt={r.alt[lang]} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" data-ck-ph={i} />
-              ))}
-              <span class="ck-count" aria-hidden="true"><b data-ck-count>01</b> / {String(recipes.length).padStart(2, '0')}</span>
-            </div>
-          </div>
+          <CozinhaPrato />
         </article>
 
         <article class="w-room" data-room="musica">
@@ -640,46 +623,7 @@ const stages = [
   .w-room.is-on { display: block; }
   .w-room__h { margin: 0 0 6vh; font: 800 clamp(3.4rem, 12vw, 10rem)/.9 var(--display); letter-spacing: -0.045em; }
   .w-room__credit { margin: 28px 0 0; font: 400 var(--t-2)/1.4 var(--text); opacity: .6; }
-  .w-room:is([data-room='arte'], [data-room='fotografia'], [data-room='voluntariado']) { max-width: none; padding: 0; }
-  /* Cozinha: cardápio em acabamento iOS (vidro claro, cantos grandes, sombras em camadas, pílula que desliza) */
-  .ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ck-title { container-type: inline-size; height: clamp(3.8rem, 9.5vw, 8.6rem); margin-bottom: 4vh; display: flex; align-items: flex-end; overflow: hidden; padding-bottom: .22em; }
-  .ck-roll { display: block; white-space: nowrap; font-size: min(8vw, calc(184cqw / var(--len, 10)), 7.2rem); letter-spacing: -.045em; line-height: .95; }
-  .ck-roll .ch { display: inline-block; will-change: transform; }
-  .ck-roll .ch.is-sp { width: .26em; }
-  .ck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(20px, 3.5vw, 56px); align-items: start; }
-  .ck-menu { position: relative; padding: 10px; border-radius: var(--r-4); background: rgb(255 253 248 / .62);
-    backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .75), var(--shc-2); }
-  .ck-pill { position: absolute; left: 10px; right: 10px; top: 0; height: 0; border-radius: var(--r-3); background: var(--choco); pointer-events: none;
-    box-shadow: var(--shc-1); }
-  .ck-list { position: relative; list-style: none; margin: 0; padding: 0; }
-  .ck-list li + li .ck-item::before { content: ''; position: absolute; left: 62px; right: 18px; top: 0; height: 1px; background: rgb(59 38 32 / .09);
-    transition: opacity var(--d-1) var(--e-out); }
-  .ck-item { all: unset; box-sizing: border-box; position: relative; width: 100%; display: flex; align-items: center; gap: 16px; padding: 11px 18px; border-radius: var(--r-3);
-    cursor: pointer; color: var(--choco); transition: color var(--d-2) var(--e-out); -webkit-tap-highlight-color: transparent; }
-  .ck-n { width: 28px; font: 600 var(--t-2)/1 var(--text); color: var(--choco); font-variant-numeric: tabular-nums; transition: color var(--d-2) var(--e-out); }
-  .ck-name { font: 650 clamp(1rem, 1.35vw, 1.2rem)/1.25 var(--display); letter-spacing: -.01em; transition: translate var(--d-2) var(--e-out); }
-  .ck-item[aria-pressed='true'] { color: var(--latte); }
-  .ck-item[aria-pressed='true'] .ck-n { color: var(--kraft); }
-  .ck-item[aria-pressed='true'] .ck-name { translate: 4px 0; }
-  .ck-item[aria-pressed='true']::before, .ck-list li:has(.ck-item[aria-pressed='true']) + li .ck-item::before { opacity: 0; }
-  .ck-item:not([aria-pressed='true']):hover .ck-name { translate: 3px 0; }
-  .ck-item:active { scale: .985; }
-  .ck-item:focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
-  .ck-stage { position: sticky; top: 90px; aspect-ratio: 4 / 5; max-height: calc(100vh - 130px); width: 100%; justify-self: center;
-    border-radius: var(--r-4); overflow: hidden; background: var(--latte); isolation: isolate;
-    box-shadow: var(--shc-3); }
-  .ck-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  .ck-ph.is-on { opacity: 1; z-index: 1; }
-  .ck-count { position: absolute; z-index: 5; left: 16px; top: 16px; padding: 9px 14px; border-radius: 999px; color: var(--choco);
-    font: 600 var(--t-2)/1 var(--text); font-variant-numeric: tabular-nums; background: rgb(255 253 248 / .6);
-    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); }
-  .ck-count b { display: inline-block; font-weight: 700; }
-  @media (max-width: 860px) {
-    .ck { grid-template-columns: 1fr; }
-    .ck-stage { position: relative; top: 0; order: -1; max-width: 440px; }
-  }
+  .w-room:is([data-room='arte'], [data-room='fotografia'], [data-room='cozinha'], [data-room='voluntariado']) { max-width: none; padding: 0; }
   /* música: capas reais como material, objeto macio, fundo claro.
      Em cima, a fileira de capas com os discos dentro; embaixo, o toca-discos que recebe o disco escolhido. */
   .w-radio { display: grid; gap: clamp(36px, 6vw, 64px); }
@@ -1277,7 +1221,7 @@ const stages = [
     if (history.state?.room) history.replaceState(null, '');
     addEventListener('popstate', () => {
       leaving = false;
-      if (world.hidden) return;
+      if (world.hidden || history.state?.room) return;             // voltou de um prato para a sala: ela continua aberta
       if (busy) closeAfter = true; else close();
     });
 
@@ -1328,77 +1272,6 @@ const stages = [
     document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b)));
     back.addEventListener('click', leave);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') leave(); });
-
-    // cozinha: cardápio. Pílula que desliza, foto nova que sobe por máscara, título que rola com o nome do prato
-    {
-      const room = world.querySelector<HTMLElement>('[data-room="cozinha"]')!;
-      const items = [...room.querySelectorAll<HTMLButtonElement>('[data-ck]')];
-      const phs = [...room.querySelectorAll<HTMLImageElement>('[data-ck-ph]')];
-      const pill = room.querySelector<HTMLElement>('[data-ck-pill]')!;
-      const roll = room.querySelector<HTMLElement>('[data-ck-roll]')!;
-      const count = room.querySelector<HTMLElement>('[data-ck-count]')!;
-      const menu = room.querySelector<HTMLElement>('[data-ck-menu]')!;
-      let cur = 0, hoverT = 0, idle = true;
-      const placePill = (i: number, dur: number) => {
-        const b = items[i];
-        gsap.to(pill, { y: b.offsetTop + 10, height: b.offsetHeight, duration: dur, ease: 'expo.out', overwrite: true });
-      };
-      const setTitle = (name: string, dir: number) => {
-        const old = [...roll.children] as HTMLElement[];
-        const make = () => {
-          roll.textContent = ''; roll.style.setProperty('--len', String(Math.max(8, name.length)));
-          name.split('').forEach((c) => { const sp = document.createElement('span'); sp.className = c === ' ' ? 'ch is-sp' : 'ch'; sp.textContent = c === ' ' ? '\u00a0' : c; roll.appendChild(sp); });
-          if (!reduce) gsap.fromTo(roll.children, { yPercent: 110 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out', stagger: .018 });
-        };
-        if (reduce || !old.length) { make(); return; }
-        gsap.killTweensOf(old);
-        gsap.to(old, { yPercent: -110 * dir, opacity: 0, duration: .28, ease: 'power2.in', stagger: .008, onComplete: make });
-      };
-      const show = (i: number, user = true) => {
-        if (i === cur) return;
-        const dir = i > cur ? 1 : -1, prev = phs[cur], next = phs[i];
-        items.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-        placePill(i, reduce ? 0 : .55);
-        count.textContent = String(i + 1).padStart(2, '0');
-        setTitle(items[i].dataset.name!, dir);
-        phs.forEach((p) => { if (p !== prev && p !== next) { gsap.killTweensOf(p); p.classList.remove('is-on'); gsap.set(p, { clearProps: 'all' }); } });
-        prev.classList.remove('is-on'); next.classList.add('is-on');
-        if (!reduce) {
-          gsap.set(prev, { zIndex: 1, opacity: 1 }); gsap.set(next, { zIndex: 2, opacity: 1 });
-          gsap.to(prev, { scale: .94, filter: 'brightness(.75)', duration: .8, ease: 'expo.out' });
-          gsap.fromTo(next, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', scale: 1.14 },
-            { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: .85, ease: 'expo.out', onComplete: () => {
-              gsap.set(prev, { clearProps: 'all' }); gsap.set(next, { clearProps: 'clipPath,scale,zIndex,opacity' }); } });
-          gsap.fromTo(count, { yPercent: 40 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .45, ease: 'expo.out' });
-        }
-        cur = i;
-        if (user) idle = false;
-      };
-      items.forEach((b, i) => {
-        b.addEventListener('pointerenter', () => { clearTimeout(hoverT); hoverT = window.setTimeout(() => show(i), 80); });
-        b.addEventListener('pointerleave', () => clearTimeout(hoverT));
-        b.addEventListener('click', () => show(i));
-        b.addEventListener('focus', () => show(i));
-        b.addEventListener('keydown', (e) => {
-          const k = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-          if (!k) return; e.preventDefault(); items[(i + k + items.length) % items.length].focus();
-        });
-      });
-      // sozinho, o cardápio passa de prato em prato; para quando a pessoa mexe nele
-      menu.addEventListener('pointerleave', () => { idle = true; });
-      setTitle(items[0].dataset.name!, 1);
-      let opened = false;
-      const auto = () => {
-        const on = !world.hidden && room.classList.contains('is-on');
-        if (on && !opened) { opened = true; requestAnimationFrame(() => placePill(cur, 0)); }
-        if (!on) opened = false;
-        if (on && idle && !reduce && !menu.matches(':hover') && !room.contains(document.activeElement)) show((cur + 1) % items.length, false);
-      };
-      setInterval(auto, 3200);
-      new MutationObserver(() => { if (!world.hidden && room.classList.contains('is-on')) requestAnimationFrame(() => placePill(cur, 0)); })
-        .observe(room, { attributes: true, attributeFilter: ['class'] });
-      addEventListener('resize', () => placePill(cur, 0));
-    }
 
     // música (vinil): cada capa guarda o próprio disco; clicar tira o disco da capa e o leva até o prato.
     // O braço desce quando toca e levanta quando pausa.
