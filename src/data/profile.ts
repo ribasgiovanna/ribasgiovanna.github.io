@@ -6,7 +6,7 @@ export const links = {
   github: 'https://github.com/ribasgiovanna',
   linkedin: 'https://www.linkedin.com/in/giovannaribasdosreis/',
   behance: 'https://www.behance.net/ribestudio',
-  email: 'giovannareis07@gmail.com',
+  email: 'ribasgiovanna@outlook.com',
 };
 
 export interface Role {
@@ -30,20 +30,30 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
       {
         title: 'Desenvolvedora de Software',
         org: 'Condo Consult',
-        period: 'abr. 2026 – atual',
+        period: 'dez. 2026 – atual',
+        intro: 'Desenvolvo os sistemas internos de uma garantidora de condomínios, do levantamento de necessidades à implantação e ao suporte.',
+        bullets: [],
+      },
+      {
+        title: 'Estagiária de Desenvolvimento de Software',
+        org: 'Condo Consult',
+        period: 'abr. – nov. 2026',
         bullets: [
-          'Automatizei o processamento de rateios condominiais, antes feito à mão, com validação dos dados para evitar erros.',
-          'Desenvolvi um assistente com IA (RAG) que responde às perguntas da equipe sobre documentos internos.',
-          'Criei relatórios gerenciais gerados automaticamente com IA, no lugar da consolidação manual de informações.',
+          'Automatizei os rateios condominiais, antes feitos à mão, a emissão de notas fiscais, a organização de arquivos e o acompanhamento de pendências.',
+          'Desenvolvi um assistente com IA que responde com base nos documentos internos (RAG), relatórios gerenciais com IA e painéis financeiros.',
+          'Reestruturei o sistema interno de chamados, do front-end ao back-end, com triagem, prazos e retorno de quem usa.',
+          'Escrevi testes automatizados e cuidei da implantação e do monitoramento, com alertas automáticos.',
         ],
       },
       {
         title: 'Desenvolvedora Full Stack',
         org: 'Azevedo e Surkamp',
-        period: 'jul. 2026 – atual',
+        period: 'freelance, jul. 2026 – atual',
+        intro: 'Desenvolvo o sistema interno de um escritório de advocacia, do front-end ao back-end, lado a lado com quem usa no dia a dia.',
         bullets: [
-          'Automatizei rotinas administrativas recorrentes, como lembretes e mensagens enviadas pelo sistema.',
-          'Integrei o sistema a outras aplicações, reunindo numa só tela informações que antes ficavam espalhadas.',
+          'Automatizei rotinas administrativas, como lembretes e mensagens, e reuni numa só tela informações que antes ficavam espalhadas.',
+          'Desenvolvi a consulta a documentos do escritório com IA (RAG).',
+          'Criei o controle de acesso por perfil, padronizei o visual das telas e montei uma central de ajuda.',
           'Conduzo reuniões com os usuários para levantar requisitos, priorizar demandas e validar entregas.',
         ],
       },
@@ -53,8 +63,10 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
         title: 'Coordenadora de Eventos',
         org: 'Diretoria da Mulher · DCE PUCPR',
         period: 'mar. – out. 2026',
-        intro: 'Planejei eventos sobre inclusão feminina, da programação à logística, incluindo palestrantes e expositoras.',
-        bullets: [],
+        bullets: [
+          'Idealizei e organizei eventos sobre temas como independência financeira, violência contra a mulher e consciência negra.',
+          'Cuidei de cada um do começo ao fim: tema, programação, palestrantes, expositoras, parcerias e logística.',
+        ],
       },
       {
         title: 'Fundadora e Presidente',
@@ -70,7 +82,7 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
         period: 'out. 2026 – atual',
         intro:
           'Lidero a equipe da Diretoria no campus Curitiba, com projetos e eventos que dão voz, espaço e oportunidades a mulheres na universidade.',
-        bullets: [],
+        bullets: ['Conduzo o planejamento das iniciativas e articulo ações com outras diretorias estudantis e setores da PUCPR.'],
       },
     ],
   },
@@ -86,20 +98,30 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
       {
         title: 'Software Developer',
         org: 'Condo Consult',
-        period: 'Apr 2026 – present',
+        period: 'Dec 2026 – present',
+        intro: 'I build the internal systems of a condominium guarantee company, from gathering requirements to deployment and support.',
+        bullets: [],
+      },
+      {
+        title: 'Software Development Intern',
+        org: 'Condo Consult',
+        period: 'Apr – Nov 2026',
         bullets: [
-          'I automated condominium fee-splitting, which used to be done by hand, adding data validation to prevent errors.',
-          'I built an AI assistant (RAG) that answers the team’s questions about internal documents.',
-          'I created management reports generated automatically with AI, replacing the manual compilation of information.',
+          'I automated condominium fee-splitting, which used to be done by hand, invoicing, file organization and the tracking of pending documents.',
+          'I built an AI assistant that answers from internal documents (RAG), AI-generated management reports and financial dashboards.',
+          'I restructured the internal ticket system, front end and back end, with triage, deadlines and user follow-up.',
+          'I wrote automated tests and handled deployment and monitoring, with automatic alerts.',
         ],
       },
       {
         title: 'Full Stack Developer',
         org: 'Azevedo e Surkamp',
-        period: 'Jul 2026 – present',
+        period: 'Freelance, Jul 2026 – present',
+        intro: 'I build a law firm’s internal system, front end and back end, side by side with the people who use it every day.',
         bullets: [
-          'I automated recurring administrative routines, such as reminders and messages sent by the system.',
-          'I integrated the system with other applications, bringing information that used to be scattered into a single screen.',
+          'I automated administrative routines, such as reminders and messages, and brought information that used to be scattered into a single screen.',
+          'I built AI-powered search over the firm’s documents (RAG).',
+          'I created role-based access, made the screens visually consistent and set up a help center.',
           'I run meetings with users to gather requirements, prioritize requests and validate deliverables.',
         ],
       },
@@ -109,8 +131,10 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
         title: 'Events Coordinator',
         org: 'Women’s Directorate · PUCPR Student Union',
         period: 'Mar – Oct 2026',
-        intro: 'I planned events on women’s inclusion, from programming to logistics, including speakers and exhibitors.',
-        bullets: [],
+        bullets: [
+          'I conceived and organized events on topics such as financial independence, violence against women and Black awareness.',
+          'I took care of each one from start to finish: theme, program, speakers, exhibitors, partnerships and logistics.',
+        ],
       },
       {
         title: 'Founder & President',
@@ -126,7 +150,7 @@ export const experience: Record<Lang, { dev: Role[]; leadership: Role[] }> = {
         period: 'Oct 2026 – present',
         intro:
           'I lead the Directorate’s team on the Curitiba campus, with projects and events that give women a voice, space and opportunities at the university.',
-        bullets: [],
+        bullets: ['I lead the planning of our initiatives and coordinate joint actions with other student directorates and PUCPR departments.'],
       },
     ],
   },

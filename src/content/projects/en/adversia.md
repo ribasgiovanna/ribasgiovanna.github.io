@@ -7,6 +7,6 @@ links:
   - { label: Repository, url: "https://github.com/ribasgiovanna/AdversIA" }
 featured: true
 order: 1
-image: /images/projects/adversia.webp
+image: /images/projects/adversia-en.webp
 imageAlt: "AdversIA home screen"
 ---

@@ -7,7 +7,7 @@ import CeuHora from '../components/novo/CeuHora.astro';
 import Marca from '../components/novo/Marca.astro';
 const home = '/', cafe = '/#cafe';
 // só as cinco seções. `tone` são as cores de Ferramentas; `to`, onde a pílula pousa
-const links: [string, string, number, string][] = [['Projetos', '#projetos', 0, 'l'], ['Experiência', '#experiencia', 1, 'r'], ['Café', cafe, 3, 'm'], ['Sobre', '#sobre', 2, 'l'], ['Contato', '#contato', 0, 'r']];
+const links: [string, string, number, string][] = [['Projetos', '#projetos', 0, 'l'], ['Experiência', '#experiencia', 1, 'r'], ['Hora do café', cafe, 3, 'm'], ['Sobre', '#sobre', 2, 'l'], ['Contato', '#contato', 0, 'r']];
 const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
 ---
 <Novo title="Página não encontrada · Giovanna Reis" site>
@@ -77,14 +77,18 @@ const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
   const imgs = [...mug.querySelectorAll<HTMLElement>('[data-face]')];
   // uma página só para os dois idiomas (o servidor entrega o mesmo arquivo): em inglês, o texto troca antes de a cena começar
   let en = location.pathname.startsWith('/en/');
-  try { en ||= localStorage.getItem('gr-lang') === 'en'; } catch { /* sem armazenamento */ }
+  let chosen: string | null = null;
+  try { chosen = localStorage.getItem('gr-lang'); } catch { /* sem armazenamento */ }
+  // sem escolha feita, vale o idioma do navegador, como na página inicial
+  en ||= chosen ? chosen === 'en' : !navigator.languages.some((l) => /^pt\b/i.test(l));
   if (en) {
     document.documentElement.lang = 'en'; document.title = 'Page not found · Giovanna Reis';
     $('h1').setAttribute('aria-label', 'Page not found');
     ['Page', 'not', 'found'].forEach((w, i) => { root.querySelectorAll('[data-w]')[i].textContent = w; });
     const other = $('.en'); other.lang = 'pt-BR'; other.textContent = 'Página não encontrada';
     $('.go').textContent = 'Back to home';
-    ['Projects', 'Experience', 'Coffee', 'About', 'Contact'].forEach((t, i) => { items[i].querySelector('span')!.textContent = t; });
+    ['Projects', 'Experience', 'Coffee break', 'About', 'Contact'].forEach((t, i) => { items[i].querySelector('span')!.textContent = t; });
+    const skip = document.querySelector('.pular'); if (skip) skip.textContent = 'Skip to content';
     root.querySelector('nav')!.setAttribute('aria-label', 'Ways around the site');
     document.querySelectorAll<HTMLAnchorElement>('.top a, .go, .p').forEach((a) => { a.href = `/en${a.getAttribute('href')}`; });
   }

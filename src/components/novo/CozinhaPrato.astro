@@ -20,7 +20,7 @@ const total = String(dishes.length).padStart(2, '0');
       <h2 class="cz-title"><span class="cz-sr">{tx('Cozinha', 'Cooking')}</span><span class="cz-roll" aria-hidden="true" data-cz-roll></span></h2>
       <div class="cz-stage" data-cz-stage>
         {dishes.map((d, i) => (
-          <img class:list={['cz-ph', { 'is-on': i === 0 }]} src={d.photo} alt={d.alt} aria-hidden={i === 0 ? undefined : 'true'} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" data-cz-ph />
+          <img class:list={['cz-ph', { 'is-on': i === 0 }]} src={d.photo} alt={d.alt} aria-hidden={i === 0 ? undefined : 'true'} loading="lazy" data-warm={i < 2 ? '' : undefined} decoding="async" data-cz-ph />
         ))}
         <span class="cz-count" aria-hidden="true"><b data-cz-count>01</b> / {total}</span>
       </div>

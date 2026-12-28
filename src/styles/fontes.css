@@ -1,0 +1,15 @@
+/* Versões enxutas das duas fontes: só os pesos e os caracteres usados em português e inglês, com o mesmo desenho e o mesmo ajuste de tamanho óptico.
+   Um caractere que não esteja aqui cai na fonte do sistema (o teste novo-fontes avisa). */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable'; font-style: normal; font-display: swap; font-weight: 300 800;
+  src: url('../fonts/bricolage-grotesque.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 300 800;
+  src: url('../fonts/inter.woff2') format('woff2-variations');
+}
+/* Enquanto a Inter não chega, o texto sai em Arial com as medidas dela: a primeira tela não espera e nada muda de lugar na troca. */
+@font-face {
+  font-family: 'Inter reserva'; src: local('Arial'), local('Roboto'), local('Helvetica');
+  size-adjust: 106.2%; ascent-override: 91.2%; descent-override: 22.7%; line-gap-override: 0.0%;
+}

@@ -49,14 +49,14 @@
   --e-pop: cubic-bezier(.34, 1.5, .5, 1);
 
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --text: 'Inter Variable', system-ui, sans-serif;
+  --text: 'Inter Variable', 'Inter reserva', system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
 
   margin: 0;
   min-height: 100vh;
   background: var(--cream);
   color: var(--ink);
-  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-family: 'Inter Variable', 'Inter reserva', system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -521,7 +521,7 @@
 }
 
 .novo .novo-menu__code {
-  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-family: 'Inter Variable', 'Inter reserva', system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.8125rem;
   letter-spacing: 0.06em;
@@ -621,3 +621,22 @@
     display: none;
   }
 }
+
+/* Sem JavaScript: os palcos presos na rolagem viram texto corrido. */
+.novo.sem-js .rt-work,
+.novo.sem-js .pl-stage { display: block; position: static; height: auto; min-height: 0; overflow: visible; }
+.novo.sem-js .pl-run { height: auto; }
+.novo.sem-js .rt-progress,
+.novo.sem-js .rt-bigword,
+.novo.sem-js .rt-descs,
+.novo.sem-js .rt-canvas,
+.novo.sem-js .pl-prog,
+.novo.sem-js .pl-frame { display: none; }
+.novo.sem-js .rt-work .sr { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; white-space: normal; overflow: visible; }
+.novo.sem-js .rt-work .sr h2 { margin: 1.2em 0 .25em; font: 800 var(--t-6, 2.4rem)/1.05 var(--display); letter-spacing: -.03em; }
+.novo.sem-js .rt-work .sr p { margin: 0; max-width: 40ch; font: 400 var(--t-4)/1.5 var(--text); }
+.novo.sem-js .pl-stack { gap: 56px; }
+.novo.sem-js .pl-item { grid-area: auto; pointer-events: auto; }
+.novo.sem-js .pl-item .pl-name span { transform: none; }
+.novo.sem-js .pl-item .pl-rest { opacity: 1; }
+.novo.sem-js .pl-say { min-height: 0; }

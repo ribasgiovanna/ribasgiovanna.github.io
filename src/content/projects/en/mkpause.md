@@ -6,8 +6,8 @@ links:
   - { label: Team repository, url: "https://github.com/liz-whs/MKpause" }
 featured: true
 order: 2
-image: /images/projects/mkpause-home.webp
+image: /images/projects/mkpause-home-en.webp
 imageFit: cover
 imagePosition: top
-imageAlt: "MKpause student home screen: \"Oi, Ana!\", three pause buttons by level and the streak calendar"
+imageAlt: "MKpause student home screen: \"Hi, Ana!\", three pause buttons by level and the streak calendar"
 ---

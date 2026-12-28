@@ -8,33 +8,34 @@ import { surface, toward, sip as sipAt } from '../../lib/nivel';
 import { novo } from '../../i18n/novo';
 const { lang, tx } = novo(Astro.currentLocale);
 const { dev, leadership } = experience[lang];
-const [apple, condo, azevedo] = dev;
+const [apple, condo, estagio, azevedo] = dev;
 const [eventos, clube, campus] = leadership;
 const [clubeA, ...clubeB] = clube.intro!.split(/(?<=\.) /);
 
 interface Place { id: string; name: string; img: string; rot: number; x: number; y: number; side: 'l' | 'r';
-  roles: { t: string; p?: string }[]; big: string; text: string[] }
+  roles: { t: string; p?: string }[]; big: string; now?: string[]; text: string[] }
 const org = (s: string) => s.split(' · ')[0];
-// ordem em que as marcas foram deixadas (cronológica); x/y em unidades da folha (1440 × 900)
-const places: Place[] = [
-  { id: 'dir', name: org(campus.org), img: 'a1', rot: 20, x: 480, y: 645, side: 'r',
-    roles: [{ t: campus.title, p: campus.period }, { t: eventos.title, p: eventos.period }], big: campus.intro!, text: [eventos.intro!] },
-  { id: 'condo', name: condo.org, img: 'a2', rot: -14, x: 790, y: 410, side: 'l',
-    roles: [{ t: condo.title, p: condo.period }], big: condo.bullets[0], text: [condo.bullets[1], condo.bullets[2]] },
-  { id: 'aze', name: azevedo.org, img: 'a3', rot: 8, x: 1110, y: 590, side: 'l',
-    roles: [{ t: azevedo.title, p: azevedo.period }], big: azevedo.bullets[1], text: [azevedo.bullets[0], azevedo.bullets[2]] },
-  { id: 'cc', name: org(clube.org), img: 'a2', rot: 152, x: 240, y: 330, side: 'r',
-    roles: [{ t: clube.title, p: clube.period }], big: clubeA, text: clubeB },
-  { id: 'apple', name: apple.org, img: 'a4', rot: -6, x: 1215, y: 265, side: 'l',
-    roles: [{ t: apple.title, p: apple.period }], big: apple.intro!, text: [] },
+// trabalhos de software primeiro, liderança depois; o desenho da folha (marca, giro, posição e lado) é de cada parada,
+// não do lugar; x/y em unidades da folha (1440 × 900)
+const spots = [
+  { img: 'a1', rot: 20, x: 480, y: 645, side: 'r' }, { img: 'a2', rot: -14, x: 790, y: 410, side: 'l' }, { img: 'a3', rot: 8, x: 1110, y: 590, side: 'l' },
+  { img: 'a2', rot: 152, x: 240, y: 330, side: 'r' }, { img: 'a4', rot: -6, x: 1215, y: 265, side: 'l' },
+] as const;
+const stops: Pick<Place, 'id' | 'name' | 'roles' | 'big' | 'now' | 'text'>[] = [
+  { id: 'condo', name: condo.org, roles: [{ t: condo.title, p: condo.period }, { t: estagio.title, p: estagio.period }], big: condo.intro!, text: estagio.bullets },
+  { id: 'aze', name: azevedo.org, roles: [{ t: azevedo.title, p: azevedo.period }], big: azevedo.intro!, text: azevedo.bullets },
+  { id: 'apple', name: apple.org, roles: [{ t: apple.title, p: apple.period }], big: apple.intro!, text: [] },
+  { id: 'cc', name: org(clube.org), roles: [{ t: clube.title, p: clube.period }], big: clubeA, text: clubeB },
+  { id: 'dir', name: org(campus.org), roles: [{ t: campus.title, p: campus.period }, { t: eventos.title, p: eventos.period }], big: campus.intro!, now: campus.bullets, text: eventos.bullets },
 ];
+const places: Place[] = stops.map((s, i) => ({ ...s, ...spots[i] }));
 ---
 
 <section class="mx" id="experiencia" data-mx>
   <div class="mx-stage">
     <div class="mx-clip"><div class="mx-world" data-world-mx>
       <div class="mx-paper"></div>
-      {places.map((p) => <img class="mx-ring" data-ring={p.id} src={`/images/marcas/${p.img}.webp`} alt="" style={`left:${p.x}px;top:${p.y}px;--r:${p.rot}deg`} />)}
+      {places.map((p) => <img loading="lazy" decoding="async" data-warm class="mx-ring" data-ring={p.id} src={`/images/marcas/${p.img}.webp`} alt="" style={`left:${p.x}px;top:${p.y}px;--r:${p.rot}deg`} />)}
       {places.map((p, i) => (
         <button type="button" class="mx-label" data-goto={i + 1} style={`left:${p.x}px;top:${p.y}px`}>
           <b>{p.name}</b><span>{p.roles[0].t}</span>
@@ -42,7 +43,7 @@ const places: Place[] = [
       ))}
     </div></div>
     <!-- a caneca fica fora do recorte: no fim da cena ela sobe inteira com a página, pousada entre as duas seções -->
-    <div class="mx-world mx-world--mug" data-world-mug><div class="mx-mug" data-mug><img class="mx-mug__sh" src="/images/marcas/caneca-sombra.webp" alt="" /><span class="mx-mug__im nv nv--corte" data-nv><img src="/images/marcas/caneca-vazia.webp" alt="" /><img class="nv-c" src="/images/marcas/cafe.webp" alt="" /></span></div></div>
+    <div class="mx-world mx-world--mug" data-world-mug><div class="mx-mug" data-mug><img loading="lazy" decoding="async" data-warm class="mx-mug__sh" src="/images/marcas/caneca-sombra.webp" alt="" /><span class="mx-mug__im nv nv--corte" data-nv><img loading="lazy" decoding="async" data-warm src="/images/marcas/caneca-vazia.webp" alt="" /><img loading="lazy" decoding="async" data-warm class="nv-c" src="/images/marcas/cafe.webp" alt="" /></span></div></div>
 
     <h2 class="mx-title" data-title><span>{tx('Experiência', 'Experience')}</span></h2>
 
@@ -55,6 +56,7 @@ const places: Place[] = [
         </div>
         <p class="mx-role mx-role--main"><b>{p.roles[0].t}</b><span>{p.roles[0].p}</span></p>
         <p class="mx-big">{p.big}</p>
+        {p.now?.map((x) => <p class="mx-text mx-now">{x}</p>)}
         {p.roles.slice(1).map((r) => <p class="mx-role mx-role--past"><b>{r.t}</b><span>{r.p}</span></p>)}
         {p.text.map((x) => <p class="mx-text">{x}</p>)}
       </article>
@@ -114,6 +116,16 @@ const places: Place[] = [
   .mx.is-live .mx-place { width: 42vw; top: 52%; translate: 0 -50%; pointer-events: none; opacity: 0; }
   .mx.is-live .mx-place[data-side='l'] { left: auto; right: var(--gutter); }
 
+  /* computador com tela baixa: o texto não chega à barra do topo */
+  @media (min-width: 900px) and (max-height: 760px) {
+    .mx.is-live .mx-place { top: 54%; }
+    .mx.is-live .mx-role--main b { font-size: clamp(2rem, 3.1vw, 2.8rem); margin-bottom: 8px; }
+    .mx.is-live .mx-big { margin-top: 14px; font-size: clamp(1.2rem, 1.65vw, 1.5rem); }
+    .mx.is-live .mx-role--past { margin-top: 20px; }
+    .mx.is-live .mx-text { margin-top: 10px; }
+    .mx.is-live .mx-role--past + .mx-text { margin-top: 6px; }
+  }
+
   /* celular em pé: marca em cima, texto embaixo; a altura da marca é o que sobra do texto (medido no script) */
   .mx.is-tall { height: 560vh; }
   /* no celular o palco fica fixo em vez de "sticky": o Safari recalculava a posição a cada passo da rolagem e a cena tremia */
@@ -136,6 +148,11 @@ const places: Place[] = [
   .mx.is-tall.is-snug .mx-big { margin-top: 8px; font-size: .96rem; }
   .mx.is-tall.is-snug .mx-text { margin-top: 6px; font-size: .82rem; line-height: 1.4; }
   .mx.is-tall.is-snug .mx-role--past { margin-top: 10px; }
+  .mx.is-tall.is-snug .mx-role--main b { font-size: min(1.5rem, 6.1vw); }
+  .mx.is-tall.is-snug .mx-role--past b { font-size: min(.98rem, 4.2vw); }
+  /* celular bem baixo: onde há dois cargos e o resumo repete o que vem abaixo, ele sai para a cena caber */
+  .mx.is-tall.is-tiny [data-place='0'] .mx-big, .mx.is-tall.is-tiny .mx-now { display: none; }
+  .mx.is-tall.is-tiny .mx-text { margin-top: 4px; line-height: 1.32; }
   .mx.is-tall .mx-label span { font-size: 31px; max-width: 320px; line-height: 1.1; }
   .mx.is-tall .mx-label.on b { font-size: .8em; }
   .mx.is-tall .mx-label { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
@@ -158,11 +175,13 @@ const places: Place[] = [
   const root = document.querySelector<HTMLElement>('[data-mx]')!;
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const qa = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+  // troca de idioma: a página volta ao ponto em que a pessoa estava, então a cena já aparece pronta, sem a caneca pousar de novo
+  const back = () => document.documentElement.classList.contains('volta');
   // sequência comum (telas baixas): a caneca está pousada quando o lugar chega na tela, levanta e deixa a marca
   const plain = () => {
     qa('.mx-mark').forEach((k, i) => {
       const ring = k.querySelector('img')!, mug = k.querySelector<HTMLElement>('.mx-mark__mug')!;
-      gsap.timeline({ scrollTrigger: { trigger: k, start: 'top 55%', once: true } })
+      gsap.timeline({ scrollTrigger: { trigger: k, start: 'top 55%', once: true, onEnter: (s) => { if (back()) s.animation!.progress(1); } } })
         .set(ring, { autoAlpha: 1 })
         .to(mug, { scale: 1.12, duration: .3, ease: 'power2.out' })
         .to(mug, { xPercent: i % 2 ? -150 : 150, rotation: i % 2 ? -20 : 20, duration: .7, ease: 'power2.in' }, '-=.12')
@@ -176,11 +195,11 @@ const places: Place[] = [
   const TALL = [[285, 262], [622, 500], [278, 745], [622, 990], [285, 1236]];
   const stage = q('.mx-stage'), RING = 445;      // RING: largura visível da marca, em unidades da folha
   /** Marca e texto de cada lugar no celular; null quando algum texto não deixa espaço para a marca. */
-  const measure = (snug = false): { d: number; y: number }[] | null => {
-    root.classList.add('is-live', 'is-tall'); root.classList.toggle('is-snug', snug);
+  const measure = (tight = 0): { d: number; y: number }[] | null => {
+    root.classList.add('is-live', 'is-tall'); root.classList.toggle('is-snug', tight > 0); root.classList.toggle('is-tiny', tight > 1);
     const w = root.clientWidth, top = 76, h = stage.clientHeight - top - 20;
     const out = qa('.mx-place').map((a) => { const t = a.offsetHeight, d = Math.min(w * .78, h - t - 22); return { d, y: top + Math.max(0, (h - d - 22 - t) / 2) }; });
-    if (out.some((o) => o.d < 124)) { if (!snug) return measure(true); root.classList.remove('is-live', 'is-tall', 'is-snug'); return null; }
+    if (out.some((o) => o.d < [124, 108, 90][tight])) { if (tight < 2) return measure(tight + 1); root.classList.remove('is-live', 'is-tall', 'is-snug', 'is-tiny'); return null; }
     return out;
   };
 
@@ -302,7 +321,7 @@ const places: Place[] = [
     const step = (p: number) => { const v = p * (END + .999), i = Math.min(END, Math.floor(v)); return idx >= 0 && Math.abs(i - idx) === 1 && Math.abs(v - Math.max(i, idx)) < .08 ? idx : i; };
     const hold = (s: ScrollTrigger) => { if (!tall) return; const y = s.scroll(); root.classList.toggle('is-held', y >= s.start && y < s.end); root.classList.toggle('is-past', y >= s.end); };
     const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: () => (tall ? `+=${root.offsetHeight - stage.clientHeight}` : 'bottom bottom'), refreshPriority: 0,
-      onToggle: hold, onRefresh: hold, onUpdate: (s) => { hold(s); go(step(s.progress)); } });
+      onToggle: hold, onRefresh: hold, onUpdate: (s) => { hold(s); go(step(s.progress), back()); } });
     const bye = ScrollTrigger.create({ trigger: root, start: 'bottom bottom', end: 'bottom 60%', refreshPriority: 0, onUpdate: (s) => { leaving = s.progress; draw(); }, onRefresh: (s) => { leaving = s.progress; draw(); } });
     const abort = new AbortController();
     const to = (i: number) => { const y = st.start + (st.end - st.start) * ((i + .5) / (END + .999)), L = (window as any).__lenis; L ? L.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); go(i); };
@@ -319,7 +338,7 @@ const places: Place[] = [
     const fit = () => { place(); const c = shot(idx < 0 ? 0 : idx); Object.assign(cam, c); draw(); };
     gsap.set(title, { yPercent: 115 });
     Object.assign(m, spot[0]); fit(); drawMug();
-    go(st.progress ? Math.min(END, Math.floor(st.progress * (END + .999))) : 0);
+    go(st.progress ? Math.min(END, Math.floor(st.progress * (END + .999))) : 0, back());
     let w1 = root.clientWidth, h1 = stage.clientHeight;
     const onSize = () => {
       if (tall) {
@@ -336,7 +355,7 @@ const places: Place[] = [
       abort.abort(); tl?.kill(); st.kill(); bye.kill(); removeEventListener('resize', onSize);
       grown.disconnect(); root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave);
       if (tall) [...rings, ...labels].forEach((e) => { const [x, y] = e.dataset.at!.split(' '); e.style.left = x; e.style.top = y; });
-      root.classList.remove('is-live', 'is-tall', 'is-snug', 'is-held', 'is-past'); gsap.set([title, ...arts, ...arts.flatMap((a) => [...a.children])], { clearProps: 'all' });
+      root.classList.remove('is-live', 'is-tall', 'is-snug', 'is-tiny', 'is-held', 'is-past'); gsap.set([title, ...arts, ...arts.flatMap((a) => [...a.children])], { clearProps: 'all' });
     };
   };
 

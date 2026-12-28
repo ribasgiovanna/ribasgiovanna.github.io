@@ -6,7 +6,7 @@ import Marca from './Marca.astro';
 import { novo } from '../../i18n/novo';
 import { links } from '../../data/profile';
 const { tx } = novo(Astro.currentLocale);
-const items = [['projetos', tx('Projetos', 'Projects')], ['experiencia', tx('Experiência', 'Experience')], ['sobre', tx('Sobre', 'About')], ['cafe', tx('Café', 'Coffee')], ['contato', tx('Contato', 'Contact')]];
+const items = [['projetos', tx('Projetos', 'Projects')], ['experiencia', tx('Experiência', 'Experience')], ['sobre', tx('Sobre', 'About')], ['cafe', tx('Hora do café', 'Coffee break')], ['contato', tx('Contato', 'Contact')]];
 ---
 <dialog class="mc" data-mc id="menu-celular" aria-label="Menu" tabindex="-1">
   <div class="mc__top">
@@ -16,7 +16,7 @@ const items = [['projetos', tx('Projetos', 'Projects')], ['experiencia', tx('Exp
   <nav class="mc__nav" aria-label={tx('Seções', 'Sections')}>
     {items.map(([id, t], i) => <a href={`#${id}`} style={`--i:${i}`}><span>{t}</span></a>)}
   </nav>
-  <p class="mc__foot"><a href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a></p>
+  <p class="mc__foot"><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a><a href={links.github} target="_blank" rel="noopener">GitHub</a></p>
 </dialog>
 
 <style is:global>

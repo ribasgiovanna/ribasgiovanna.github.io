@@ -7,6 +7,6 @@ links:
   - { label: Repository, url: "https://github.com/ribasgiovanna/acessa-mais" }
 featured: true
 order: 4
-image: /images/projects/acessa-mais.webp
+image: /images/projects/acessa-mais-en.webp
 imageAlt: "Acessa+ home page"
 ---

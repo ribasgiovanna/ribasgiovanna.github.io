@@ -79,12 +79,15 @@ const { lang, tx } = novo(Astro.currentLocale);
     // assim que as cenas presas ocupam o lugar delas, e de novo quando tudo carregou; quem já começou a rolar não é puxado.
     // até lá o conteúdo fica escondido (classe `volta`, posta em Novo.astro antes da pintura), para o topo não aparecer
     let mine = true;
+    // aparelho lento: uma cena que se prende depois disso aumenta a página e empurraria a pessoa para outra seção
+    const grow = new ResizeObserver(() => { if (mine) go(); });
     const ready = () => document.fonts.ready.then(() => setTimeout(() => {
       if (!mine) return;
       go();
       setTimeout(() => root.classList.remove('volta'), 120);
+      grow.observe(document.getElementById('conteudo')!); setTimeout(() => grow.disconnect(), 3000);
     }, 250));
-    ready().then(() => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { setTimeout(() => { mine = root.classList.contains('volta'); }); }, { passive: true })));
+    ready().then(() => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { grow.disconnect(); setTimeout(() => { mine = root.classList.contains('volta'); }); }, { passive: true })));
     if (document.readyState !== 'complete') addEventListener('load', ready, { once: true });
   }
   document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) => a.addEventListener('click', () => { set('gr-lang', a.dataset.lang!); keep(); }));

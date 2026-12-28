@@ -26,7 +26,6 @@ const photos: (Photo | null)[] = [
   { id: 'parque', w: 1800, h: 1013, alt: 'Gramado do Central Park com os prédios de Nova York ao fundo', en: 'A Central Park lawn with New York buildings in the background' },
   { id: 'grou', w: 1200, h: 1260, n: 7, alt: 'Dois grous andando na grama sob a luz do fim da tarde', en: 'Two cranes walking on the grass in late afternoon light' },
   null, // o título é uma das peças da parede
-  { id: 'grou-perto', w: 1800, h: 1795, alt: 'Grou de cabeça vermelha visto de perto na grama', en: 'A red-headed crane up close on the grass' },
   { id: 'copas', w: 1800, h: 1200, alt: 'Copas de árvores contra a luz', en: 'Treetops against the light' },
   { id: 'esquilo', w: 1800, h: 760, n: 4, back: true, alt: 'Esquilo preto farejando o meio-fio', en: 'A black squirrel sniffing the curb' },
   { id: 'praia', w: 1800, h: 1016, alt: 'Sol refletido no mar, com um morro ao fundo', en: 'The sun reflected on the sea, with a hill in the background' },
@@ -52,7 +51,7 @@ const photos: (Photo | null)[] = [
       })}
     </button>
   ) : (
-    <div class="fr-t fr-title"><T>{tx('Fotografia', 'Photography')}</T></div>
+    <div class="fr-t fr-title"><T style={lang === 'en' ? '--fit: 15.2cqw' : undefined}>{tx('Fotografia', 'Photography')}</T></div>
   ))}
 </div>
 
@@ -75,8 +74,8 @@ const photos: (Photo | null)[] = [
   type Tile = (typeof tiles)[number];
   type Row = { t: Tile[]; cy: number; f: number; v: number; goal: number };
   const TITLE = tiles.findIndex((t) => t.title);
-  const DESK = [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16], [17, 18, 19, 20, 21], [22, 23, 24, 25, 26, 27]];
-  const PHONE = [[0, 1, 4], [2, 3, 5], [6, 7, 8], [9, 10, 11], [14], [13, 12, 15], [16, 17], [18, 19, 20], [22, 23, 21], [25, 24], [26, 27]];
+  const DESK = [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11], [12, 13, 14, 15], [16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26]];
+  const PHONE = [[0, 1, 4], [2, 3, 5], [6, 7, 8], [9, 10, 11], [14], [13, 12], [15, 16], [17, 18, 19], [21, 22, 20], [24, 23], [25, 26]];
 
   const GAP = 6;
   let W = 0, H = 0, small = false, rows: Row[] = [], opened: Tile | null = null, intro = false;
@@ -237,7 +236,7 @@ const photos: (Photo | null)[] = [
   .fr-t img.is-now { z-index: 1; }
   .fr-t:focus-visible { outline: 4px solid var(--paper); outline-offset: -8px; }
   .fr-title { container-type: size; display: grid; place-items: center; background: var(--choco); cursor: default; }
-  .fr-title :is(h1, h2) { margin: 0; padding-bottom: .1em; color: inherit; font: 800 min(18.5cqw, 78cqh)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+  .fr-title :is(h1, h2) { margin: 0; padding-bottom: .1em; color: inherit; font: 800 min(var(--fit, 18.5cqw), 78cqh)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
   .fr-back { position: absolute; left: 20px; top: 20px; z-index: 5; padding: 13px 20px; border-radius: 999px; background: var(--choco); color: var(--paper); font: 600 var(--t-3)/1 var(--text); text-decoration: none; }
   .fr-back:active { scale: .96; }
   .fr-back:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }

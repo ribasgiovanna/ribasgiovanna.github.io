@@ -66,6 +66,14 @@ const stages = [
   description={tx('Automação, inteligência artificial aplicada e sistemas internos, do levantamento de requisitos ao suporte. Conheça meus projetos e um pouco de mim.', 'Automation, applied artificial intelligence and internal systems, from gathering requirements to support. See my projects and get to know me a little.')}
   site
 >
+  {/* A abertura aparece antes de o navegador calcular o resto da página, que é longa; os scripts entram depois dela (ver o fim da página).
+      Só em visita nova e sem #seção: ao recarregar ou voltar, a posição da rolagem precisa da página inteira. */}
+  {import.meta.env.PROD && <script is:inline>
+    (function () {
+      var n = performance.getEntriesByType('navigation')[0];
+      if (!location.hash && n && n.type === 'navigate') document.documentElement.classList.add('rt-first');
+    })();
+  </script>}
   <div class="rt-sky" data-ceu aria-hidden="true"><GradientCanvas /></div>
   <CeuHora />
 
@@ -77,7 +85,7 @@ const stages = [
       <a href="#projetos">{tx('Projetos', 'Projects')}</a>
       <a href="#experiencia">{tx('Experiência', 'Experience')}</a>
       <a href="#sobre">{tx('Sobre', 'About')}</a>
-      <a href="#cafe">{tx('Café', 'Coffee')}</a>
+      <a href="#cafe">{tx('Hora do café', 'Coffee break')}</a>
       <a href="#contato" class="rt-nav__cta">{tx('Contato', 'Contact')}</a>
     </nav>
     <Preferencias />
@@ -89,7 +97,7 @@ const stages = [
   <button class="rt-cobot" data-cobot aria-label={tx('Cobot, a caneca', 'Cobot, the mug')} type="button">
     <span class="rt-cobot__body" data-cobot-body>
       {moods.map((m) => (
-        <img src={`/images/cobot/cobot-${m}.webp`} alt="" data-face={m} width="900" height="760"
+        <img {...{ [m === 'feliz' ? 'src' : 'data-late']: `/images/cobot/cobot-${m}.webp` }} alt="" data-face={m} width="900" height="760"
           class:list={[{ on: m === 'feliz' }]} />
       ))}
     </span>
@@ -102,16 +110,16 @@ const stages = [
       <div class="rt-frags" aria-hidden="true">
         {fragments.map((f, i) => <span data-depth={(i % 4) + 1} style={`--i:${i}`}>{f}</span>)}
       </div>
-      <div class="rt-hero__anchor" data-cobot-anchor data-mood="feliz"><img class="rt-hero__still" src="/images/cobot/cobot-feliz.webp" alt="" width="900" height="760" loading="lazy" /></div>
+      <div class="rt-hero__anchor" data-cobot-anchor data-mood="feliz"><img class="rt-hero__still" src="/images/cobot/cobot-feliz.webp" alt="" width="900" height="760" fetchpriority="high" /><i class="rt-hero__still-shadow" aria-hidden="true"></i></div>
       <div class="rt-hero__msgs">
-        <p class="rt-hero__title" data-hero-phrase>
-          <span>{tx('Entre pessoas e sistemas,', 'Between people and systems,')}</span>
-          <span class="rt-grey">{tx('faço a tecnologia acontecer.', 'I make technology happen.')}</span>
-        </p>
         <div class="rt-hero__id" data-hero-id>
           <h1 class="rt-hero__name" data-hero-name>Giovanna Reis</h1>
           <p class="rt-hero__role" data-hero-role>{tx('Engenheira de software', 'Software engineer')}</p>
         </div>
+        <p class="rt-hero__title" data-hero-phrase>
+          <span>{tx('Entre pessoas e sistemas,', 'Between people and systems,')}</span>
+          <span class="rt-grey">{tx('faço a tecnologia acontecer.', 'I make technology happen.')}</span>
+        </p>
       </div>
     </section>
 
@@ -199,8 +207,8 @@ const stages = [
     <!-- 3. Projetos -->
     <ProjetosPalco>
       <div class="rt-sec__head" slot="head">
-        <div class="rt-anchor-side" data-cobot-anchor data-mood="olhando-cima"></div>
         <h2 class="rt-h2" id="pl-h" data-split><span>{tx('Projetos', 'Featured')}</span> <span class="rt-grey">{tx('em destaque', 'projects')}</span></h2>
+        <div class="rt-anchor-side" data-cobot-anchor data-mood="olhando-cima"></div>
       </div>
     </ProjetosPalco>
 
@@ -214,10 +222,10 @@ const stages = [
     <!-- a caneca do Cobot vista de cima; o café cresce e toma conta da tela -->
     <section class="rt-cup" data-cup aria-labelledby="cafe-t">
       <div class="rt-cup__stage">
-        <div class="rt-cup__mug nv" data-nv><img src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
+        <div class="rt-cup__mug nv" data-nv><img loading="lazy" decoding="async" data-warm src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img loading="lazy" decoding="async" data-warm class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
         <div class="rt-cup__coffee" aria-hidden="true"></div>
         <div class="rt-cup__copy">
-          <h2 class="rt-cup__h" id="cafe-t" aria-label={tx('Uma pausa para o café', 'A coffee break')}>{tx('Uma pausa para o café', 'A coffee break').split(' ').map((w) => (
+          <h2 class="rt-cup__h" id="cafe-t" aria-label={tx('Entre um café e outro', 'Between coffees')}>{tx('Entre um café e outro', 'Between coffees').split(' ').map((w) => (
             <span class="rt-cup__w" aria-hidden="true">{[...w].map((c) => <span class="rt-cup__c">{c}</span>)}</span>
           ))}</h2>
         </div>
@@ -226,14 +234,14 @@ const stages = [
 
     <!-- Pausa para o café: cartões compactos, um por hobby; cada um abre o mundo dele na mesma página -->
     <div class="rt-fim" data-fim>
-    <section class="rt-cafe" id="cafe" data-cafe aria-label="Hobbies">
+    <section class="rt-cafe" id="cafe" data-cafe aria-label={tx('Hora do café', 'Coffee break')}>
       <CafeObjetos>
       <div class="rt-cafe__grid" data-grid>
         <button type="button" class="hc hc--musica" data-open="musica" style={`--bg:${roomBg.musica}`}>
           <span class="hc__tag">{tx('Música', 'Music')}</span>
           <span class="hc__rec" aria-hidden="true">
-            <span class="vinyl hc__disc"><img class="vinyl__label" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" /></span>
-            <img class="hc__sleeve" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" />
+            <span class="vinyl hc__disc"><img class="vinyl__label" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" data-warm /></span>
+            <img class="hc__sleeve" src={wSongs[3].c} alt="" width="300" height="300" loading="lazy" decoding="async" data-warm />
           </span>
         </button>
         <button type="button" class="hc hc--fotografia" data-open="fotografia" style={`--bg:${roomBg.fotografia}`}>
@@ -254,22 +262,22 @@ const stages = [
         </button>
       </div>
       </CafeObjetos>
-      <p class="rt-cafe__toast" data-toast data-text={tx('Ainda tem café.', 'There’s still coffee left.')} aria-live="polite"></p>
     </section>
     <!-- 8. Contato: a volta do mergulho: a câmera recua, os hobbies encolhem dentro do café e a caneca reaparece nas nuvens -->
     <div class="fx-gap" aria-hidden="true"></div>
     <section class="fx" data-fx aria-labelledby="fx-t">
       <div class="fx-stage">
         <div class="fx-shadow" aria-hidden="true"></div>
-        <div class="fx-mug nv" data-nv><img src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
+        <div class="fx-mug nv" data-nv><img loading="lazy" decoding="async" data-warm src="/images/cafe/caneca-vazia.webp" alt="" width="2048" height="2048" /><img loading="lazy" decoding="async" data-warm class="nv-c" src="/images/cafe/cafe-cima.webp" alt="" width="2048" height="2048" /></div>
         <div class="fx-disc" aria-hidden="true"></div>
         <div class="fx-copy">
-          <h2 class="fx-t" id="fx-t">{tx('Aceita mais um café?', 'Another cup of coffee?').split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="fx-w"><span>{w}</span></span></>))}</h2>
+          <h2 class="fx-t" id="fx-t">{tx('Aceita mais um café?', 'Up for another coffee?').split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="fx-w"><span>{w}</span></span></>))}</h2>
           <p class="fx-l">{tx('Tem alguma ideia, projeto ou assunto em tecnologia? Me chama para batermos um papo.', 'Have an idea, a project or anything tech on your mind? Get in touch and let’s talk.')}</p>
           <ul class="fx-a">
             <li><a href={`mailto:${links.email}`}>{links.email}</a></li>
-            <li><a href={links.linkedin}>LinkedIn</a></li>
-            <li><a href={links.github}>GitHub</a></li>
+            <li><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href={links.github} target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href={tx('/cv/giovanna-reis-cv.pdf', '/cv/giovanna-reis-cv-en.pdf')} target="_blank" rel="noopener">CV</a></li>
           </ul>
         </div>
       </div>
@@ -280,7 +288,6 @@ const stages = [
     <!-- os mundos: um por hobby, abertos por cima da página -->
     <div class="rt-world" data-world data-cz-host hidden role="dialog" aria-modal="true">
       <button type="button" class="rt-world__back" data-close>{tx('Voltar', 'Back')}</button>
-      <p class="rt-world__door" aria-hidden="true">{tx('No fundo da xícara…', 'At the bottom of the cup…')}</p>
       <div class="rt-world__scroll" data-cz-scroll data-lenis-prevent>
 
         <article class="w-room" data-room="arte">
@@ -296,7 +303,7 @@ const stages = [
         </article>
 
         <article class="w-room" data-room="musica">
-          <h2 class="w-room__h">{tx('Música', 'Music')}</h2>
+          <h2 class="w-room__h w-room__h--frase">{tx('O que eu ouço', 'What I listen to')}</h2>
           <div class="w-radio" data-radio data-som-proprio>
             <ul class="w-crate" data-crate>{wSongs.map((m, i) => (
               <li class:list={['w-sleeve', i === 0 && 'is-out']} data-song={i}>
@@ -310,7 +317,7 @@ const stages = [
             <div class="w-player">
               <div class="w-tt" data-tt aria-hidden="true">
                 <span class="w-tt__platter">
-                  <span class="vinyl w-tt__disc"><img class="vinyl__label" data-pcover src={wSongs[0].c} alt="" width="300" height="300" /></span>
+                  <span class="vinyl w-tt__disc"><img loading="lazy" decoding="async" data-warm class="vinyl__label" data-pcover src={wSongs[0].c} alt="" width="300" height="300" /></span>
                 </span>
                 <span class="w-tt__arm"><i class="w-tt__rod"></i><i class="w-tt__head"></i></span>
                 <span class="w-tt__pivot"></span>
@@ -340,6 +347,36 @@ const stages = [
     </div>
 
   </main>
+  {/* No site pronto, os scripts da página ficam guardados em data-mod (src/lib/adianta-scripts.mjs) e entram aqui, na mesma ordem:
+      quando a caneca e as fontes já estão na tela, para o cálculo da página inteira acontecer uma vez só. */}
+  {import.meta.env.PROD && <script is:inline data-segura>
+    (function () {
+      var h = document.documentElement, done = false;
+      var go = function () {
+        if (done) return;
+        // parte dos scripts vem depois deste ponto: só com a página toda lida
+        if (document.readyState === 'loading') return addEventListener('DOMContentLoaded', go, { once: true });
+        done = true;
+        h.classList.remove('rt-first');
+        document.querySelectorAll('script[data-mod]').forEach(function (o) {
+          var s = document.createElement('script'); s.type = 'module'; s.async = false; s.src = o.dataset.mod; document.body.appendChild(s);
+        });
+      };
+      if (!h.classList.contains('rt-first')) {
+        // link direto para uma seção: as cenas presas aumentam a página, então o destino é acertado depois delas (se a pessoa ainda não rolou)
+        var nav = performance.getEntriesByType('navigation')[0], to = location.hash && nav && nav.type === 'navigate' && document.getElementById(location.hash.slice(1)), moved = false;
+        if (to) {
+          ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (e) { addEventListener(e, function () { moved = true; }, { once: true, passive: true }); });
+          addEventListener('load', function () { setTimeout(function () { if (!moved) to.scrollIntoView({ behavior: 'instant' }); }, 60); }, { once: true });
+        }
+        return go();
+      }
+      setTimeout(go, 3000);
+      var mug = document.querySelector('.rt-hero__still');
+      Promise.all([mug.decode().catch(function () {}), document.fonts.load('500 16px "Inter Variable"').catch(function () {})])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });
+    })();
+  </script>}
 </Novo>
 
 <style is:global>
@@ -367,8 +404,10 @@ const stages = [
   .rt-nav nav a:hover { background: color-mix(in srgb, var(--mist) 55%, transparent); }
   .rt-nav__cta { background: var(--ink); color: var(--cream) !important; }
   .rt-nav__cta:hover { background: var(--petrol-deep) !important; }
-  .rt-nav nav a { display: grid; place-items: center; min-height: 44px; }
+  .rt-nav nav a { display: grid; place-items: center; min-height: 44px; white-space: nowrap; }
+  @media (max-width: 900px) { .rt-nav nav { gap: 0; } .rt-nav nav a { padding-inline: 10px; font-size: var(--t-2); } }
   @media (max-width: 1080px) { html[data-text] .rt-nav nav a { font-size: var(--t-2); padding-inline: 11px; } }
+  @media (min-width: 761px) and (max-width: 860px) { html[data-text] .rt-nav nav a { padding-inline: 5px; } html[data-text] .rt-nav nav .rt-nav__cta { padding-inline: 9px; } }
   @media (max-width: 760px) { .rt-nav nav a:not(.rt-nav__cta) { display: none; } }
 
   /* o Cobot */
@@ -393,9 +432,27 @@ const stages = [
   .rt-hero { position: relative; min-height: 100svh; display: grid; place-items: center; align-content: center;
     gap: 18px; padding: calc(var(--nav-h) + 4vh) var(--gutter) 8vh; text-align: center; overflow: hidden; }
   .rt-hero__anchor { width: clamp(220px, 24vw, 360px); aspect-ratio: 900 / 760; }
-  /* com menos movimento o Cobot não viaja pela página: fica parado na abertura */
-  .rt-hero__still { display: none; width: 100%; height: auto; }
-  html.rt-reduce .rt-hero__still { display: block; }
+  /* a caneca da abertura já vem na página, no lugar certo; quando o script está pronto, a que viaja assume exatamente ali (rt-live).
+     Com menos movimento ela não viaja: fica parada na abertura */
+  .rt-hero__still { position: relative; display: block; width: 100%; height: auto; }
+  html:not(.rt-live) .rt-cobot { visibility: hidden; }
+  html.rt-live .rt-hero__anchor > * { visibility: hidden; }
+  html.rt-reduce .rt-hero__still-shadow { display: none; }
+  .rt-hero__anchor { position: relative; }
+  .rt-hero__still-shadow { position: absolute; left: 22%; right: 30%; bottom: -6%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(34 54 68 / .28), transparent); }
+  /* a entrada é só CSS: começa na primeira pintura, sem esperar script */
+  @media (prefers-reduced-motion: no-preference) {
+    .rt-hero__still { transform-origin: 50% 90%; animation: rt-in-mug .9s var(--e-pop) backwards; }
+    .rt-hero__still-shadow { animation: rt-in-fade .5s .25s ease-out backwards; }
+    .rt-hero__name { animation: rt-in-name .8s var(--e-out) backwards; }
+    .rt-hero__role { animation: rt-in-fade .6s .3s ease-out backwards; }
+    .rt-frags span { animation: rt-in-frag .6s calc(.35s + var(--i) * 40ms) var(--e-out) backwards; }
+    html.rt-in [data-hero] .rt-hero__still, html.rt-in [data-hero] .rt-hero__still-shadow, html.rt-in [data-hero] .rt-hero__name, html.rt-in [data-hero] .rt-hero__role, html.rt-in [data-hero] .rt-frags span { animation: none; }
+  }
+  @keyframes rt-in-mug { from { scale: 1.07; translate: 0 -9%; } }
+  @keyframes rt-in-name { from { translate: 0 .32em; clip-path: inset(-20% -5% 100% -5%); } to { translate: 0 0; clip-path: inset(-20% -5% -30% -5%); } }
+  @keyframes rt-in-fade { from { opacity: 0; } }
+  @keyframes rt-in-frag { from { opacity: 0; scale: .7; } }
   html.rt-reduce .rt-frags span:is(:nth-child(5), :nth-child(8), :nth-child(9)) { display: none; }   /* ficariam sob o nome */
   .rt-hero__title { font: 800 clamp(2.4rem, 6.4vw, 6.2rem)/0.98 var(--display); letter-spacing: -0.03em;
     margin: 0; text-wrap: balance; }
@@ -405,18 +462,26 @@ const stages = [
   .rt-hero__msgs { display: grid; place-items: center; }
   .rt-hero__msgs > * { grid-area: 1 / 1; }
   /* folga nas máscaras: a onda das letras e os descendentes não são cortados */
-  .rt-hero__msgs .rt-split-line-mask { padding: .2em 0 .16em; margin: -.2em 0 -.16em; }
+  .rt-hero__msgs .rt-split-line-mask { padding: .2em .12em .16em; margin: -.2em -.12em -.16em; }
   .rt-hero__id { display: grid; justify-items: center; gap: clamp(6px, 1.2vh, 14px); }
   .rt-hero__name { perspective: 900px; margin: 0; font: 800 clamp(2.6rem, 11vw, 11rem)/0.9 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
   .rt-hero__role { margin: 0; font: 500 clamp(1.05rem, 1.8vw, 1.7rem)/1.2 var(--text); color: var(--ink); }
-  html:not(.rt-reduce) .rt-hero__id { visibility: hidden; }
+  html:not(.rt-reduce) .rt-hero__title { visibility: hidden; }
   html.rt-reduce .rt-hero { height: auto; min-height: 100svh; }
   html.rt-reduce .rt-hero__msgs { display: grid; gap: 40px; }
   html.rt-reduce .rt-hero__msgs > * { grid-area: auto; }
   .rt-frags { position: absolute; inset: 0; pointer-events: none; }
+  /* janela muito baixa (zoom de 400%, celular deitado): caneca e letras cabem juntas, sem uma cobrir a outra */
+  @media (max-height: 480px) {
+    html:not(.rt-reduce) .rt-hero { gap: 6px; padding-top: calc(var(--nav-h) + 2px); padding-bottom: 8px; }
+    html:not(.rt-reduce) .rt-hero .rt-hero__anchor { width: 34svh; }
+    html.novo .rt-hero .rt-hero__title { font-size: min(9.4svh, 8.4vw); }
+    html.novo .rt-hero .rt-hero__name { font-size: min(20svh, 13vw); }
+    .rt-frags { display: none; }
+  }
   @media (max-width: 760px) and (max-height: 640px) { .rt-frags { display: none; } }   /* tela baixa: não sobra espaço em volta do título */
   .rt-frags span { position: absolute; font: 500 clamp(.8rem, 1.1vw, 1rem)/1 var(--text); color: var(--ink);
-    opacity: .55; white-space: nowrap; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+    opacity: .78; white-space: nowrap; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
     border-radius: 999px; }
   .rt-frags span:nth-child(1) { left: 8%; top: 22%; } .rt-frags span:nth-child(2) { left: 78%; top: 18%; }
   .rt-frags span:nth-child(3) { left: 9%; top: 84%; } .rt-frags span:nth-child(4) { left: 86%; top: 82%; }
@@ -441,7 +506,7 @@ const stages = [
   html[lang='en'] .rt-bigword { font-size: min(6.2vw, 6.4rem); }   /* "Understand" é maior que "Construir" */
   @media (max-width: 760px) { html[lang] .rt-bigword { font-size: var(--t-title); } }
   .rt-bigword > span { grid-area: 1 / 1; }
-  .rt-bigword .rt-split-line-mask { padding: .4em 0 .14em; margin: -.4em 0 -.14em; }
+  .rt-bigword .rt-split-line-mask { padding: .4em .12em .14em; margin: -.4em -.12em -.14em; }
   .rt-descs { display: grid; margin-top: clamp(14px, 2.4vh, 24px); max-width: 36ch; }
   .rt-descs p { grid-area: 1 / 1; margin: 0; font: 400 var(--t-4)/1.5 var(--text); color: var(--ink); }
   .rt-canvas { position: relative; height: min(72svh, 640px); border-radius: var(--r-4); overflow: hidden;
@@ -498,12 +563,13 @@ const stages = [
   .ob-bub--q { justify-self: end; border-radius: var(--r-2) var(--r-2) 4px var(--r-2); background: var(--petrol); color: var(--cream); }
   .ob-bub--a { border-radius: var(--r-2) var(--r-2) var(--r-2) 4px; background: var(--paper); color: var(--ink); }
   .ob-bub span { opacity: 0; }
+  .ob-chat > .ob-dots, .ob-chat > .ob-bub--a { grid-area: 4 / 1; align-self: start; }
   /* celular: a folha da conversa é maior e o texto menor, para a resposta caber inteira */
   @media (max-width: 860px) {
     .ob-chat { gap: 9px; }
     .ob-chat__file { padding: 8px 12px; }
     .ob-bub { max-width: 88%; padding: 9px 13px; font-size: min(.88rem, 3.9vw); line-height: 1.35; }
-    .ob-chat .ob-dots { position: absolute; left: 6%; bottom: 8%; padding: 10px 14px; }
+    .ob-chat .ob-dots { padding: 10px 14px; }
   }
   .ob-dots { margin: 0; display: flex; gap: 6px; padding: 14px 18px; border-radius: var(--r-2); background: var(--paper); justify-self: start; opacity: 0; }
   .ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--petrol-light); }
@@ -554,6 +620,8 @@ const stages = [
   .rt-sec { position: relative; padding: clamp(96px, 14vh, 160px) var(--gutter); max-width: 1320px; margin: 0 auto; }
   .rt-sec__head { position: relative; display: flex; align-items: center; gap: 24px; margin-bottom: clamp(32px, 5vh, 56px); }
   .rt-h2 { margin: 0; font: 800 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
+  /* em tela larga, o título de Projetos fica em uma linha, na margem do texto, com o Cobot à direita */
+  @media (min-width: 861px) { #pl-h { font-size: min(6.8vw, 7.5rem); } #pl-h > span { display: inline-block; white-space: nowrap; } }
   .rt-anchor-side { width: clamp(110px, 11vw, 170px); aspect-ratio: 900 / 760; flex: none; }
 
   /* 7. pausa para o café: cartões compactos que abrem o mundo de cada hobby */
@@ -602,7 +670,11 @@ const stages = [
   .hc--arte .hc__fill { filter: grayscale(1) contrast(1.05); } .hc--arte:is(:hover, .is-near) .hc__fill { filter: none; }
   .hc--voluntariado { grid-column: span 2; }
   .hc--voluntariado .hc__fill { object-position: 50% 12%; }
-  .rt-cafe__toast { min-height: 1.5em; margin: 22px auto 0; max-width: 1180px; text-align: center; font: 600 var(--t-4)/1.4 var(--text); color: var(--kraft); opacity: 0; }
+  /* monitor grande: os cartões crescem junto com a largura dos objetos (--obw, em CafeObjetos) */
+  @media (min-width: 1800px) {
+    .rt-cafe__grid { grid-auto-rows: max(clamp(190px, 27svh, 260px), var(--obw) * .262); gap: max(16px, var(--obw) * .017); }
+    .hc__tag { font-size: max(var(--t-2), var(--obw) * .0145); }
+  }
   @media (max-width: 760px) {
     .rt-cafe__grid { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(180px, auto); gap: 12px; }
     .hc--cozinha { order: 1; } .hc--voluntariado { order: 2; } .hc--voluntariado .hc__fill { object-position: 50% 0; }
@@ -616,12 +688,11 @@ const stages = [
   .rt-world__back { position: fixed; left: var(--gutter); top: 18px; z-index: 3; padding: 12px 20px; border: 0; border-radius: 999px; cursor: pointer;
     font: 600 var(--t-3)/1 var(--text); color: var(--wbg); background: var(--wfg); transition: scale var(--d-1) var(--e-out); }
   .rt-world__back:active { scale: .96; } .rt-world__back:focus-visible { outline: 2px solid var(--wfg); outline-offset: 3px; }
-  .rt-world__door { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 var(--gutter); text-align: center; pointer-events: none; opacity: 0;
-    font: 800 clamp(2rem, 6vw, 5rem)/1 var(--display); letter-spacing: -0.03em; }
   .rt-world__scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
   .w-room { display: none; max-width: 1240px; margin: 0 auto; padding: 96px var(--gutter) 14vh; }
   .w-room.is-on { display: block; }
   .w-room__h { margin: 0 0 6vh; font: 800 clamp(3.4rem, 12vw, 10rem)/.9 var(--display); letter-spacing: -0.045em; }
+  .w-room__h--frase { font-size: clamp(2.8rem, 9vw, 8rem); text-wrap: balance; }
   .w-room__credit { margin: 28px 0 0; font: 400 var(--t-2)/1.4 var(--text); opacity: .6; }
   .w-room:is([data-room='arte'], [data-room='fotografia'], [data-room='cozinha'], [data-room='voluntariado']) { max-width: none; padding: 0; }
   /* música: capas reais como material, objeto macio, fundo claro.
@@ -632,13 +703,13 @@ const stages = [
      fica vazia (sem disco) e um pouco apagada. O disco é sempre preto, com a capa no rótulo. */
   /* fila infinita: faixa de ponta a ponta que se arrasta para os lados, com inércia;
      as capas são repetidas pelo script e reposicionadas em volta, então a fila nunca acaba */
-  .w-crate { --cv: clamp(110px, 8.6vw, 156px); position: relative; list-style: none; margin: 0 calc(50% - 50vw); padding: 0;
-    height: calc(var(--cv) + 90px); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
+  .w-crate { --cv: clamp(110px, 8.6vw, 156px); --tip: 112px; position: relative; list-style: none; margin: -46px calc(50% - 50vw) 0; padding: 0; /* --tip: espaço do cartão com o nome, em cima da capa */
+    height: calc(var(--cv) + var(--tip) + 24px); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
   .rt-world__scroll { overflow-x: clip; }
   .w-crate.is-drag { cursor: grabbing; }
   .w-crate.is-drag .w-cover { cursor: grabbing; }
-  .w-sleeve { position: absolute; left: 0; top: 66px; width: var(--cv); aspect-ratio: 1; will-change: transform; }
+  .w-sleeve { position: absolute; left: 0; top: var(--tip); width: var(--cv); aspect-ratio: 1; will-change: transform; }
   .w-sleeve:is(:hover, .is-near), .w-sleeve:focus-within { z-index: 2; }
   .w-sleeve__disc { position: absolute; left: 4%; top: 4%; width: 92%; translate: 6% 0;
     transition: translate var(--d-3) var(--e-out), opacity var(--d-1) var(--e-out); }
@@ -727,6 +798,7 @@ const stages = [
   }
   @media (prefers-reduced-motion: reduce) { .hc, .hc * { transition: none !important; animation: none !important; } }
   .rt-main > section { overflow-x: clip; }
+  html.rt-first .rt-main > :not(.rt-hero) { content-visibility: hidden; }
   @media (max-width: 600px) {
     .rt-anchor-side { position: absolute; right: -8px; top: -6px; width: 72px; }   /* ao lado de "Projetos", para descer sem passar pelas letras */
   }
@@ -747,27 +819,28 @@ const stages = [
   .fx-l { margin: clamp(16px, 2.6svh, 28px) 0 0; max-width: 40ch; font: 400 var(--t-4)/1.5 var(--text); text-wrap: balance; }
   .fx-a { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: clamp(18px, 3.4svh, 34px) 0 0; padding: 0; }
   .fx-a a { display: inline-block; padding: 16px 24px; border-radius: 999px; color: var(--ink); text-decoration: none; font: 600 var(--t-3)/1 var(--text); box-shadow: inset 0 0 0 1.5px rgb(34 54 68 / .5); transition: background-color var(--d-1) var(--e-out), color var(--d-1) var(--e-out); }
+  @media (max-width: 480px) { .fx-a { gap: 8px; } .fx-a li:not(:first-child) a { padding-inline: clamp(9px, 10.6vw - 23px, 20px); } }
   .fx-a li:first-child a, .fx-a a:hover { background: var(--ink); color: var(--paper); }
   .fx-a li:first-child a:hover { background: var(--petrol); }
   .fx-end { position: absolute; bottom: 0; height: 100lvh; width: 1px; pointer-events: none; }
   @media (max-width: 760px) { .fx-gap { height: 190svh; } .fx { height: calc(190svh + 100lvh); } .fx-copy { padding-top: 47svh; } }
   @media (prefers-reduced-motion: reduce) {
     .rt-cafe { position: relative; padding-bottom: 12vh; } .fx-gap { display: none; } .fx { position: relative; height: auto; }
-    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
     .fx-mug { position: relative; width: 440px; max-width: 100%; margin: -60px 0 -80px; visibility: visible; } .fx-shadow, .fx-disc { display: none; } .fx-copy { position: static; height: auto; padding-block: 0 10vh; }
   }
   html.calm {
     .rt-cafe { position: relative; padding-bottom: 12vh; } .fx-gap { display: none; } .fx { position: relative; height: auto; }
-    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+    .fx-stage { position: relative; height: auto; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
     .fx-mug { position: relative; width: 440px; max-width: 100%; margin: -60px 0 -80px; visibility: visible; } .fx-shadow, .fx-disc { display: none; } .fx-copy { position: static; height: auto; padding-block: 0 10vh; }
   }
 
-  .rt-split-line { display: block; overflow: hidden; padding-bottom: .06em; }
+  .rt-split-line { display: block; overflow: hidden; padding: 0 .12em .06em; margin: 0 -.12em; }
   /* folga lateral nas máscaras: com o espaçamento negativo, a última letra passava da caixa e era cortada */
   .rt-hero__name > div, .rt-split-line-mask { padding: 0 .12em .06em; margin: 0 -.12em; }
   .rt-hero__name > div, .rt-hero__title .rt-split-line-mask { padding-top: .4em; margin-top: -.4em; }
   /* 6½. a caneca vista de cima: o café toma conta */
-  .rt-cup { position: relative; height: 420svh; margin-top: -20svh; --coffee: #24150f; --choc: #4a302a; }
+  .rt-cup { position: relative; height: 300svh; margin-top: -20svh; --coffee: #24150f; --choc: #4a302a; }
   @media (max-width: 760px) { .rt-cup { margin-top: -34svh; } }  /* no celular a caneca é menor e sobrava um vazio */
   .rt-cup__stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }  /* a tela alta: no celular a barra do navegador encolhe e sobrava uma faixa clara */
   .rt-cup__mug { position: absolute; left: 50%; top: 50%; width: min(92vmin, 900px); height: auto; translate: -50% -50%;
@@ -807,10 +880,10 @@ const stages = [
   /* ---------- o Cobot: um personagem, voando entre âncoras ---------- */
   const cobot = $('[data-cobot]');
   const body = $('[data-cobot-body]');
-  const faces = new Map($$<HTMLImageElement>('[data-face]').map((im) => [im.dataset.face!, im]));
+  const faces = new Map($$<HTMLImageElement>('[data-face]', body).map((im) => [im.dataset.face!, im]));
   let shown = 'feliz';
   const show = (m: string) => {
-    if (m === shown || !faces.has(m)) return;
+    if (m === shown || !faces.get(m)?.naturalWidth) return;   // a expressão que ainda não chegou espera a próxima volta
     faces.get(shown)!.classList.remove('on');
     faces.get(m)!.classList.add('on');
     shown = m;
@@ -825,14 +898,15 @@ const stages = [
     const zones = $$('[data-cobot-zone]');
     // o último pouso é o canto da moldura de Projetos: ali quem segue é a caneca do próprio palco
     const plRun = $('[data-pl]'), plFrame = $('[data-pl-frame]');
-    let seated = false;
+    let seated = false, ready = false, live = false;
     document.documentElement.classList.add('rt-fly');
     let cx = innerWidth / 2, cy = innerHeight / 2, cw = 260, rot = 0, lastScroll = scrollY;
     let px = 0, py = 0, wide = 0, pose = ''; // cursor, -1..1
     addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; });
 
     const smooth = (t: number) => t * t * (3 - 2 * t);
-    let gone = false;
+    let gone = true; // no primeiro quadro ela já nasce no lugar, sem voar até ele
+    let sway = 0;    // o balanço com o cursor entra aos poucos, para a troca não dar salto
     // roda antes das outras animações do quadro: ele mede a página, e medir depois de alguém mexer nela obriga o navegador a refazer as contas
     gsap.ticker.add(() => {
       // escondido (Experiência, Ferramentas, Sobre, caneca de cima), não mede nem se move; ao voltar, já aparece no lugar
@@ -880,12 +954,14 @@ const stages = [
       const k = gone ? 1 : 0.16; gone = false;
       cx += (tx - cx) * k; cy += (ty - cy) * k; cw += (tw - cw) * k;
       const v = scrollY - lastScroll; lastScroll = scrollY;
-      rot += (Math.max(-14, Math.min(14, v * 0.35 + (tx - cx) * 0.04)) + (landing ? 0 : px * 3) - rot) * 0.12;
+      if (live && sway < 1) sway = Math.min(1, sway + .02);
+      rot += (Math.max(-14, Math.min(14, v * 0.35 + (tx - cx) * 0.04)) + (landing ? 0 : px * 3 * sway) - rot) * 0.12;
       const h = cw * (760 / 900);
       // só escreve o que mudou: a largura refaz o layout da página inteira
       if (Math.abs(cw - wide) > .4) { wide = cw; cobot.style.width = cw.toFixed(1) + 'px'; }
-      const to = `translate3d(${(cx - cw / 2 + (landing ? 0 : px * 6)).toFixed(1)}px, ${(cy - h / 2 + (landing ? 0 : py * 4)).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      const to = `translate3d(${(cx - cw / 2 + (landing ? 0 : px * 6 * sway)).toFixed(1)}px, ${(cy - h / 2 + (landing ? 0 : py * 4 * sway)).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
       if (to !== pose) cobot.style.transform = pose = to;
+      if (ready && !live) { live = true; document.documentElement.classList.add('rt-live'); }
       if (!blinking) show(override ?? mood);
       const sit = landing && (seated || run.bottom < vh || (Math.hypot(tx - cx, ty - cy) < 4 && Math.abs(tw - cw) < 3));
       if (sit !== seated) { seated = sit; cobot.classList.toggle('is-seated', sit); plFrame.classList.toggle('is-seated', sit); }
@@ -912,8 +988,17 @@ const stages = [
       clearTimeout(loveT);
       loveT = window.setTimeout(() => { override = cobot.matches(':hover') ? 'surpreso' : null; }, 1400);
     });
-    // entrada: cresce do nada
-    gsap.from(body, { scale: 0, rotation: -20, duration: 1.1, delay: .35, ease: 'back.out(1.8)' });
+    // a caneca parada da abertura termina de entrar e esta assume no mesmo ponto
+    // prender a primeira tela troca o bloco de lugar no documento, e isso recomeçaria as animações CSS:
+    // a entrada segue daqui em animações do script, a partir do ponto em que já estava
+    const stillMug = $('.rt-hero__still');
+    for (const a of $('[data-hero]').getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation) || !a.animationName.startsWith('rt-in-')) continue;
+      const fx = a.effect as KeyframeEffect;
+      fx.target!.animate(fx.getKeyframes() as unknown as Keyframe[], fx.getTiming()).currentTime = a.currentTime;
+    }
+    document.documentElement.classList.add('rt-in');
+    Promise.allSettled([...stillMug.getAnimations().map((a) => a.finished), faces.get('feliz')!.decode()]).then(() => { ready = true; });
   }
 
   /* ---------- títulos: linhas sobem de dentro de uma máscara ---------- */
@@ -940,37 +1025,35 @@ const stages = [
     const heroAnchor = $('.rt-hero__anchor'), phraseEl = $('[data-hero-phrase]'), idEl = $('[data-hero-id]');
 
     gsap.set(phrase.chars, { yPercent: 135 });
-    gsap.set(nameSplit.chars, { yPercent: 135 });
-    gsap.set(roleSplit.words, { yPercent: 100, opacity: 0 });
-    gsap.set(idEl, { visibility: 'visible' });
+    gsap.set(phraseEl, { visibility: 'visible' });
 
     let scene: gsap.core.Timeline | null = null;
-    const enter = (name: boolean, wait: number) => {
+    // o nome abre; na rolagem ele sai por cima e a frase entra por baixo (na volta, o caminho inverso)
+    const enter = (said: boolean, wait: number) => {
       scene?.kill();
-      phraseEl.style.pointerEvents = name ? 'none' : ''; idEl.style.pointerEvents = name ? '' : 'none';
+      idEl.style.pointerEvents = said ? 'none' : ''; phraseEl.style.pointerEvents = said ? '' : 'none';
       scene = gsap.timeline({ onComplete: () => { heroAnchor.dataset.mood = 'feliz'; } });
-      if (name) scene
-        .to(phrase.chars, { yPercent: -160, duration: .34, ease: 'power3.in', stagger: { amount: .1 } }, 0)
+      if (said) scene
+        .to(roleSplit.words, { yPercent: -100, opacity: 0, duration: .22, ease: 'power2.in' }, 0)
+        .to(nameSplit.chars, { yPercent: -160, duration: .34, ease: 'power3.in', stagger: { amount: .1 } }, 0)
+        .to(phrase.chars, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: { amount: .3 } }, wait);
+      else scene
+        .to(phrase.chars, { yPercent: 135, duration: .28, ease: 'power3.in', stagger: { amount: .06, from: 'end' } }, 0)
         .to(nameSplit.chars, { yPercent: 0, duration: .75, ease: 'expo.out', stagger: { amount: .16 } }, wait)
         .to(roleSplit.words, { yPercent: 0, opacity: 1, duration: .5, ease: 'expo.out', stagger: .04 }, wait + .2);
-      else scene
-        .to(roleSplit.words, { yPercent: 100, opacity: 0, duration: .2, ease: 'power2.in' }, 0)
-        .to(nameSplit.chars, { yPercent: 135, duration: .28, ease: 'power3.in', stagger: { amount: .06, from: 'end' } }, 0)
-        .to(phrase.chars, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: { amount: .3 } }, wait);
     };
-    enter(false, .2);
     letterWave(phraseEl, phrase.chars as HTMLElement[]); letterWave($('[data-hero-name]'), nameSplit.chars as HTMLElement[]);
 
     let swapped = false;
     const check = (st: ScrollTrigger) => {
-      const on = st.progress > .1;
+      const on = st.progress > .08;
       if (on === swapped) return;
       swapped = on; heroAnchor.dataset.mood = 'surpreso';
       enter(on, on ? .44 : .34);
     };
-    const hold = ScrollTrigger.create({ trigger: '[data-hero]', start: 'top top', end: '+=55%', pin: true, onUpdate: check, onRefresh: check });
-    // solta a abertura: o nome se despede antes de a caneca descer para a próxima cena, sem ela passar por cima dele
-    gsap.fromTo(idEl, { opacity: 1, y: 0 }, { opacity: 0, y: -50, ease: 'none',
+    const hold = ScrollTrigger.create({ trigger: '[data-hero]', start: 'top top', end: '+=90%', pin: true, onUpdate: check, onRefresh: check });
+    // solta a abertura: a frase se despede antes de a caneca descer para a próxima cena, sem ela passar por cima
+    gsap.fromTo(phraseEl, { opacity: 1, y: 0 }, { opacity: 0, y: -50, ease: 'none',
       scrollTrigger: { start: () => hold.end, end: () => hold.end + innerHeight * .2, scrub: true, invalidateOnRefresh: true } });
     for (const el of $$('[data-rise]')) {
       gsap.from(el, { y: 40, opacity: 0, duration: .9, ease, scrollTrigger: { trigger: el, start: 'top 88%' } });
@@ -988,7 +1071,6 @@ const stages = [
       const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
       for (const m of movers) { m.x(-nx * m.d * 28); m.y(-ny * m.d * 22); }
     });
-    gsap.from(frags, { opacity: 0, scale: .6, duration: .9, stagger: .05, delay: .5, ease: 'back.out(2)' });
     gsap.to('.rt-frags', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '.rt-hero', start: 'top top', end: 'bottom top', scrub: true } });
   }
 
@@ -1054,12 +1136,12 @@ const stages = [
       const tl = gsap.timeline({
         defaults: { ease: 'power2.out' },
         scrollTrigger: {
-          trigger: '[data-work]', start: 'top top', end: mobile ? '+=420%' : '+=560%', pin: true, scrub: 1,
+          trigger: '[data-work]', start: 'top top', end: mobile ? '+=290%' : '+=370%', pin: true, scrub: 1,
           onUpdate: (st) => {
             const t = st.progress * tl.duration();
             const stage = t < tl.labels.build ? 0 : t < tl.labels.ship ? 1 : 2;
             goTo(stage);
-            anchor.dataset.mood = t < 1.2 ? 'surpreso' : stage === 0 ? 'feliz' : t < 7.6 ? 'olhando-cima' : stage === 1 ? 'apaixonado' : 'feliz';
+            anchor.dataset.mood = t < .9 ? 'surpreso' : stage === 0 ? 'feliz' : t < 6.2 ? 'olhando-cima' : stage === 1 ? 'apaixonado' : 'feliz';
             segs.forEach((sg, i) => {
               const a = i === 0 ? 0 : i === 1 ? tl.labels.build : tl.labels.ship;
               const b = i === 0 ? tl.labels.build : i === 1 ? tl.labels.ship : tl.duration();
@@ -1070,74 +1152,75 @@ const stages = [
       });
 
       // ENTENDER: as dores aparecem, cada uma com o seu rótulo, e são puxadas para dentro da folha
-      tl.to(pains, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', stagger: .18 }, 0)
-        .to(obj, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' }, .5);
+      tl.to(pains, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', stagger: .13 }, 0)
+        .to(obj, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' }, .35);
       pains.forEach((pEl, i) => {
-        const at = 1.4 + i * .32;
+        const at = 1.15 + i * .24;
         tl.to(pEl, { left: '50%', top: '50%', scale: .25, opacity: 0, duration: .45, ease: 'power3.in' }, at)
           .to(obj, { scale: 1.04, duration: .1, yoyo: true, repeat: 1, ease: 'power1.out' }, at + .42);
       });
-      tl.addLabel('build', 3);
+      tl.addLabel('build', 2.35);
 
       // CONSTRUIR 1: a câmera chega perto; a leitura passa e cada linha se endireita e é conferida
-      tl.to(obj, { width: '88%', height: '84%', rotation: 0, duration: .8, ease: 'power3.inOut' }, 3)
-        .fromTo('[data-scan]', { top: '12%', opacity: 0 }, { top: '74%', opacity: 1, duration: 1.3, ease: 'none', immediateRender: false }, 3.7)
-        .to('[data-scan]', { opacity: 0, duration: .15 }, 5)
-        .to('[data-prog]', { scaleX: 1, duration: 1.3, ease: 'none' }, 3.7)
-        .set('[data-prog-l]', { textContent: $('[data-prog-l]').dataset.done! }, 5);
+      tl.to(obj, { width: '88%', height: '84%', rotation: 0, duration: .8, ease: 'power3.inOut' }, 2.35)
+        .fromTo('[data-scan]', { top: '12%', opacity: 0 }, { top: '74%', opacity: 1, duration: 1.1, ease: 'none', immediateRender: false }, 2.95)
+        .to('[data-scan]', { opacity: 0, duration: .15 }, 4.05)
+        .to('[data-prog]', { scaleX: 1, duration: 1.1, ease: 'none' }, 2.95)
+        .set('[data-prog-l]', { textContent: $('[data-prog-l]').dataset.done! }, 4.05);
       rows.forEach((r, i) => {
-        const at = 3.85 + i * .2;
+        const at = 3.05 + i * .17;
         tl.to(r, { x: 0, duration: .3, ease: 'back.out(2)' }, at)
           .to(r.querySelector('[data-tag-old]'), { opacity: 0, duration: .15 }, at + .05)
           .to(r.querySelector('[data-tag-ok]'), { opacity: 1, duration: .15 }, at + .1)
           .to(r, { backgroundColor: 'rgba(169,190,198,.35)', duration: .2 }, at + .1);
       });
-      tl.to(rows[3], { height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, marginTop: '-2.4%', duration: .35 }, 5.05);
+      tl.to(rows[3], { height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, marginTop: '-2.4%', duration: .35 }, 4.1);
 
       // CONSTRUIR 2: a planilha se dobra num relatório
-      tl.to(rows, { scaleY: 0, opacity: 0, transformOrigin: '50% 0%', duration: .3, stagger: .04, ease: 'power2.in' }, 5.3)
-        .to('.ob-sheet', { opacity: 0, duration: .2 }, 5.55)
-        .to(obj, { width: '26%', height: '62%', duration: .6, ease: 'power3.inOut' }, 5.4)
-        .to('[data-report]', { opacity: 1, duration: .3 }, 5.75)
-        .fromTo('[data-report-ico]', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .4, ease: 'back.out(2.5)', immediateRender: false }, 5.8);
+      tl.to(rows, { scaleY: 0, opacity: 0, transformOrigin: '50% 0%', duration: .3, stagger: .04, ease: 'power2.in' }, 4.4)
+        .to('.ob-sheet', { opacity: 0, duration: .2 }, 4.6)
+        .to(obj, { width: mobile ? '48%' : '26%', height: '62%', duration: .6, ease: 'power3.inOut' }, 4.45)
+        .to('[data-report]', { opacity: 1, duration: .3 }, 4.75)
+        .fromTo('[data-report-ico]', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .4, ease: 'back.out(2.5)', immediateRender: false }, 4.8);
 
       // CONSTRUIR 3: o relatório vira anexo de uma conversa com a IA; a folha escurece (o único momento de cor forte)
-      tl.to(canvas, { backgroundColor: '#2C4651', duration: .6 }, 6.3)
-        .to(obj, { width: mobile ? '86%' : '64%', height: mobile ? '90%' : '80%', duration: .6, ease: 'power3.inOut' }, 6.35)
-        .to('[data-report]', { opacity: 0, scale: .6, duration: .3 }, 6.35)
-        .to('[data-chat]', { opacity: 1, duration: .3 }, 6.6)
-        .fromTo('[data-file]', { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, 6.65)
-        .to('[data-qw]', { opacity: 1, duration: .05, stagger: .06 }, 6.9)
-        .to('[data-dots]', { opacity: 1, duration: .15 }, 7.3)
-        .to('[data-dots] i', { y: -5, duration: .15, stagger: .08, yoyo: true, repeat: 1 }, 7.35)
-        .to('[data-dots]', { opacity: 0, height: 0, padding: 0, duration: .15 }, 7.65)
-        .to('[data-aw]', { opacity: 1, duration: .05, stagger: .05 }, 7.7);
+      tl.fromTo(canvas, { backgroundColor: 'rgba(255,253,248,.82)' }, { backgroundColor: '#2C4651', duration: .6, immediateRender: false }, 5.25)
+        .to(obj, { width: mobile ? '86%' : '64%', height: mobile ? '90%' : '80%', duration: .6, ease: 'power3.inOut' }, 5.3)
+        .to('[data-report]', { opacity: 0, scale: .6, duration: .3 }, 5.3)
+        .to('[data-chat]', { opacity: 1, duration: .3 }, 5.5)
+        .fromTo('[data-file]', { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, 5.55)
+        .to('[data-qw]', { opacity: 1, duration: .05, stagger: .05 }, 5.7)
+        .to('[data-dots]', { opacity: 1, duration: .15 }, 6)
+        .to('[data-dots] i', { y: -5, duration: .15, stagger: .08, yoyo: true, repeat: 1 }, 6.02)
+        .to('[data-dots]', { opacity: 0, duration: .1 }, 6.25)
+        .fromTo('.ob-bub--a', { opacity: 0, scale: .9, transformOrigin: '0% 0%' }, { opacity: 1, scale: 1, duration: .2 }, 6.27)
+        .to('[data-aw]', { opacity: 1, duration: .05, stagger: .04 }, 6.3);
 
       // CONSTRUIR 4: a conversa se abre no sistema (a folha volta ao creme)
-      tl.to(canvas, { backgroundColor: 'rgba(255,253,248,.82)', duration: .6 }, 8.4)
-        .to(obj, { width: '90%', height: '86%', duration: .7, ease: 'power3.inOut' }, 8.4)
-        .to('[data-chat]', { opacity: 0, scale: .9, duration: .3 }, 8.4)
-        .to('[data-app]', { opacity: 1, duration: .35 }, 8.7)
-        .fromTo('[data-side] span', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .3, stagger: .06, immediateRender: false }, 8.8)
-        .fromTo(kpis, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .08, ease: 'back.out(2)', immediateRender: false }, 8.85)
-        .addLabel('ship', 8.4);
+      tl.to(canvas, { backgroundColor: 'rgba(255,253,248,.82)', duration: .6 }, 7.3)
+        .to(obj, { width: '90%', height: '86%', duration: .7, ease: 'power3.inOut' }, 7.3)
+        .to('[data-chat]', { opacity: 0, scale: .9, duration: .3 }, 7.3)
+        .to('[data-app]', { opacity: 1, duration: .35 }, 7.55)
+        .fromTo('[data-side] span', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .3, stagger: .06, immediateRender: false }, 7.65)
+        .fromTo(kpis, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .08, ease: 'back.out(2)', immediateRender: false }, 7.7)
+        .addLabel('ship', 7.3);
       $$('[data-n]').forEach((n, i) => {
         const o = { v: 0 };
-        tl.to(o, { v: Number(n.dataset.n), duration: .8, ease: 'power2.out', onUpdate: () => { n.textContent = String(Math.round(o.v)); } }, 9 + i * .08);
+        tl.to(o, { v: Number(n.dataset.n), duration: .8, ease: 'power2.out', onUpdate: () => { n.textContent = String(Math.round(o.v)); } }, 7.8 + i * .06);
       });
 
       // ENTREGAR: no ar, gráfico sobe, disponibilidade acende e as pessoas usam
-      tl.to('[data-chart]', { strokeDashoffset: 0, duration: .9, ease: 'none' }, 9.2)
-        .fromTo('[data-live]', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, 9.6)
-        .to('[data-up]', { backgroundColor: '#3F5B63', duration: .05, stagger: .03 }, 9.7);
+      tl.to('[data-chart]', { strokeDashoffset: 0, duration: .9, ease: 'none' }, 7.95)
+        .fromTo('[data-live]', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, 8.25)
+        .to('[data-up]', { backgroundColor: '#3F5B63', duration: .05, stagger: .03 }, 8.35);
       $$('[data-cur]').forEach((c, i) => {
-        const at = 10 + i * .3;
+        const at = 8.55 + i * .22;
         tl.fromTo(c, { left: `${[30, 60, 88][i]}%`, top: '115%', opacity: 0 },
           { left: `${[34, 60, 86][i]}%`, top: '26%', opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, at)
           .to(c, { scale: .8, duration: .08, yoyo: true, repeat: 1 }, at + .5)
           .to(kpis[i], { scale: .95, duration: .08, yoyo: true, repeat: 1 }, at + .5);
       });
-      tl.to({}, { duration: .6 });
+      tl.to({}, { duration: .45 });
       void canvas;
     }
   }
@@ -1165,9 +1248,7 @@ const stages = [
     const world = document.querySelector<HTMLElement>('[data-world]')!;
     document.body.appendChild(world);                                   // fora do <main> (que cria camada própria), por cima do menu
     const scroller = world.querySelector<HTMLElement>('.rt-world__scroll')!;
-    const door = world.querySelector<HTMLElement>('.rt-world__door')!;
     const back = world.querySelector<HTMLButtonElement>('[data-close]')!;
-    const toast = document.querySelector<HTMLElement>('[data-toast]')!;
     const COLORS: Record<string, [string, string]> = { arte: ['#DCD7C9', '#3b2620'], fotografia: ['#DCD7C9', '#3b2620'], cozinha: ['#DCD7C9', '#3b2620'],
       musica: ['#DCD7C9', '#3b2620'], voluntariado: ['#DCD7C9', '#3b2620'] };
     let card: HTMLElement | null = null, busy = false;
@@ -1246,23 +1327,15 @@ const stages = [
       gsap.set(scroller, { opacity: 0, y: 30 }); gsap.set(back, { opacity: 0 });
       gsap.timeline({ onComplete: () => { world.style.clipPath = ''; back.focus({ preventScroll: true }); opened(); } })
         .add(tweenClip(r, null, .8, 'power3.inOut'))
-        .fromTo(door, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out' }, .3)
-        .to(door, { opacity: 0, y: -10, duration: .3, ease: 'power2.in' }, 1.05)
-        .call(() => tell('on'), undefined, 1.05)
-        .to(scroller, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, 1.2)
-        .to(back, { opacity: 1, duration: .3 }, 1.2);
-    };
-    const showToast = () => {
-      toast.textContent = toast.dataset.text!;
-      gsap.killTweensOf(toast);
-      gsap.fromTo(toast, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out' });
-      gsap.to(toast, { opacity: 0, duration: .5, delay: 2.6 });
+        .call(() => tell('on'), undefined, .75)
+        .to(scroller, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, .8)
+        .to(back, { opacity: 1, duration: .3 }, .8);
     };
     const close = () => {
       if (busy || world.hidden) return; busy = true;
       stopRadio();
       const done = () => { behind(false); world.hidden = true; document.dispatchEvent(new Event(`${card?.dataset.open}:off`)); world.style.clipPath = ''; document.documentElement.classList.remove('is-world');
-        lenis()?.start(); busy = false; closeAfter = false; card?.focus({ preventScroll: true }); showToast(); };
+        lenis()?.start(); busy = false; closeAfter = false; card?.focus({ preventScroll: true }); };
       if (reduce || !card) { done(); return; }
       const r = card.getBoundingClientRect();
       gsap.timeline({ onComplete: done })
@@ -1360,6 +1433,15 @@ const stages = [
     // cada uma é posicionada por transform em volta de um deslocamento `off`, que o arraste e a inércia mudam.
     const crate = radio.querySelector<HTMLElement>('[data-crate]')!;
     const originals = [...crate.querySelectorAll<HTMLElement>('.w-sleeve')];
+    // capas: começam a baixar quando os cartões se aproximam; se uma falhar ou demorar, tenta uma vez em outro servidor da Apple
+    const retry = (i: EventTarget | null) => { if (i instanceof HTMLImageElement && i.src.includes('//is1-ssl.')) i.src = i.src.replace('//is1-ssl.', '//is2-ssl.'); };
+    radio.addEventListener('error', (e) => retry(e.target), true);
+    const warm = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      warm.disconnect(); radio.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; if (i.complete && !i.naturalWidth) retry(i); else i.decode().catch(() => retry(i)); });
+      setTimeout(() => radio.querySelectorAll('img').forEach((i) => { if (!i.complete || !i.naturalWidth) retry(i); }), 2500);   // servidor parado, sem dar erro
+    }, { rootMargin: '100% 0px' });
+    warm.observe(document.querySelector('#cafe')!);
     const N = originals.length;
     let all = originals.slice(), step = 0, off = 0, copies = 1;
     const songOf = (li: HTMLElement) => Number(li.dataset.song);
@@ -1492,7 +1574,10 @@ const stages = [
 
 
   // as imagens mudam a altura da página: recalcula as cenas presas quando terminam de carregar
-  addEventListener('load', () => ScrollTrigger.refresh());
+  if (document.readyState !== 'complete') addEventListener('load', () => ScrollTrigger.refresh());
+  // a abertura carrega primeiro; as imagens das outras seções vêm logo depois, na ordem da página, antes de a rolagem chegar nelas
+  const warmUp = async () => { for (const i of document.querySelectorAll<HTMLImageElement>('img[data-warm]')) { i.loading = 'eager'; if (!i.complete) await i.decode().catch(() => {}); } };
+  if (document.readyState === 'complete') warmUp(); else addEventListener('load', warmUp, { once: true });
   // atrás das barras do Safari vai a cor do que está na borda da tela: o azul do Sobre ou o café (ver src/lib/bordas.ts)
   // (cada borda por si, conforme o círculo de café a cobre; `out`: a volta, em que o café encolhe para o contato)
   type Borda = { top: string; bottom: string };

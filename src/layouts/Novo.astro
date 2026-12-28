@@ -1,9 +1,9 @@
 ---
 // Layout do site.
 // Só duas fontes: Bricolage e Inter.
-import '@fontsource-variable/bricolage-grotesque/standard.css';
-import '@fontsource-variable/inter/standard.css';
+import '../styles/fontes.css';
 import '../styles/novo.css';
+import displayFont from '../fonts/bricolage-grotesque.woff2?url';
 import Grain from '../components/novo/Grain.astro';
 import PainelAcesso from '../components/novo/PainelAcesso.astro';
 import { novo, otherPath } from '../i18n/novo';
@@ -26,12 +26,16 @@ const pair = site && !/404/.test(Astro.url.pathname) ? otherPath(Astro.url.pathn
 ---
 
 <!doctype html>
-<html lang={lang === 'en' ? 'en' : 'pt-BR'} class="novo">
+<html lang={lang === 'en' ? 'en' : 'pt-BR'} class="novo calm rt-reduce sem-js">
   <head>
+    {/* a página sai pronta no modo parado, para funcionar sem JavaScript; com ele, esse modo sai antes da primeira pintura */}
+    <script is:inline>document.documentElement.classList.remove('sem-js', 'calm', 'rt-reduce');</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {Astro.url.pathname.startsWith('/404') && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    {/* só a fonte dos títulos: o navegador segura a primeira pintura até as fontes daqui chegarem */}
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/images/icone/gr.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icone/gr-180.png" />
     <meta name="theme-color" content={palette.cream} />
@@ -61,7 +65,7 @@ const pair = site && !/404/.test(Astro.url.pathname) ? otherPath(Astro.url.pathn
         if (t === '1' || t === '2') d.dataset.text = t;
         if (hc === '1' || (hc === null && matchMedia('(prefers-contrast: more)').matches)) d.classList.add('hc');
         // troca de idioma: o conteúdo só aparece já no ponto em que a pessoa estava (PainelAcesso)
-        try { if (sessionStorage.getItem('gr-volta')) { document.documentElement.classList.add('volta'); setTimeout(function () { document.documentElement.classList.remove('volta'); }, 3000); } } catch (e) {}
+        try { if (sessionStorage.getItem('gr-volta')) { document.documentElement.classList.add('volta', 'rt-in'); setTimeout(function () { document.documentElement.classList.remove('volta'); }, 3000); } } catch (e) {}
         if (g('gr-calm') !== '1') return;
         d.classList.add('calm');
         // "menos movimento": todo script do site pergunta ao navegador, então a resposta muda aqui
@@ -89,6 +93,11 @@ const pair = site && !/404/.test(Astro.url.pathname) ? otherPath(Astro.url.pathn
     <slot />
     {site && <PainelAcesso />}
     <Grain />
+    <script>
+      // As expressões da caneca que não aparecem na abertura só são baixadas depois dela.
+      const late = () => document.querySelectorAll<HTMLImageElement>('img[data-late]').forEach((i) => { i.src = i.dataset.late!; i.removeAttribute('data-late'); });
+      if (document.readyState === 'complete') late(); else addEventListener('load', late, { once: true });
+    </script>
     <script>
       // Rolagem com inércia.
       // Sem ela, a roda do mouse no Windows anda em degraus e todo efeito ligado à rolagem "pula".

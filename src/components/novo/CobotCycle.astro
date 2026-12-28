@@ -6,24 +6,25 @@
 import { novo } from '../../i18n/novo';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
-// o comando e os campos ficam como no bot de verdade, que é em português; o resto acompanha o idioma
+// no bot de verdade o comando e os campos são em português; aqui tudo acompanha o idioma da página
 const { tx } = novo(Astro.currentLocale);
+const cmd = tx('/evento criar', '/event create');
 const event = tx('Evento de tecnologia', 'Tech event'), due = tx('sexta, 18h', 'Friday, 6 pm'), online = tx('serviço no ar', 'service running');
 const tags = tx(['presencial', 'gratuito', 'workshop'], ['in person', 'free', 'workshop']);
-const fields = [['titulo', event], ['prazo', due], ['modalidade', tags[0]], ['valor', tags[1]], ['tipo', tags[2]]];
-const logA = [['systemd', online], ['cobot', tx('/evento criar recebido', '/evento criar received')], ['cobot', tx('post montado, 3 tags', 'post built, 3 tags')], ['sqlite', tx('prazo salvo', 'deadline saved')]];
+const fields = tx(['titulo', 'prazo', 'modalidade', 'valor', 'tipo'], ['title', 'deadline', 'format', 'price', 'type']).map((k, i) => [k, [event, due, ...tags][i]]);
+const logA = [['systemd', online], ['cobot', tx('/evento criar recebido', '/event create received')], ['cobot', tx('post montado, 3 tags', 'post built, 3 tags')], ['sqlite', tx('prazo salvo', 'deadline saved')]];
 const logB = [['systemd', online], ['cobot', tx('confere prazos a cada 30 s', 'checks deadlines every 30 s')], ['sqlite', tx('inscrições encerradas', 'registration closed')], ['cobot', tx('remove o post', 'removes the post')]];
 const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
 ---
 <div class:list={['cb', { 'cb--mini': compact }]} data-cb={compact ? 'mini' : 'full'} role="img"
   aria-label={tx('O caminho de um evento no Cobot: alguém da equipe escreve /evento criar no Discord; o comando chega ao bot em Python, numa VM Ubuntu na Oracle Cloud mantida pelo systemd; o prazo é salvo no SQLite e o post sai no fórum com as tags; a cada 30 segundos o bot confere os prazos e, quando as inscrições terminam, remove o post',
-    'The life of an event in Cobot: someone on the team types /evento criar on Discord; the command reaches the Python bot, on an Ubuntu VM at Oracle Cloud kept running by systemd; the deadline is saved in SQLite and the post goes to the forum with its tags; every 30 seconds the bot checks the deadlines and, when registration closes, removes the post')}>
+    'The life of an event in Cobot: someone on the team types /event create on Discord; the command reaches the Python bot, on an Ubuntu VM at Oracle Cloud kept running by systemd; the deadline is saved in SQLite and the post goes to the forum with its tags; every 30 seconds the bot checks the deadlines and, when registration closes, removes the post')}>
   <div class="cb-world" data-cb-world>
     <section class="cb-scene">
       <div class="cb-win cb-win--chat" data-cb-chat>
         <p class="cb-head">Discord <span>{tx('canal da equipe', 'team channel')}</span></p>
         <div class="cb-body">
-          <p class="cb-cmd"><span>{[...'/evento criar'].map((c) => <i data-cb-c>{c === ' ' ? '\u00a0' : c}</i>)}</span></p>
+          <p class="cb-cmd"><span>{[...cmd].map((c) => <i data-cb-c>{c === ' ' ? '\u00a0' : c}</i>)}</span></p>
           {fields.map(([k, v]) => <p class="cb-row" data-cb-f><span>{k}</span><b>{v}</b></p>)}
         </div>
       </div>
@@ -38,8 +39,8 @@ const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
       </div>
       <div class="cb-side">
         <div class="cb-mugbox">
-          <span class="cb-pack" data-cb-pack>/evento criar</span>
-          <div class="cb-mug" data-cb-mug>{faces.map((f) => <img src={`/images/cobot/cobot-${f}.webp`} alt="" width="900" height="760" data-face={f} class:list={[{ on: f === 'feliz' }]} />)}</div>
+          <span class="cb-pack" data-cb-pack>{cmd}</span>
+          <div class="cb-mug" data-cb-mug>{faces.map((f) => <img {...{ [f === 'feliz' ? 'src' : 'data-late']: `/images/cobot/cobot-${f}.webp` }} alt="" width="900" height="760" data-face={f} class:list={[{ on: f === 'feliz' }]} />)}</div>
         </div>
         <div class="cb-db" data-cb-db><p class="cb-db__t">SQLite</p><p class="cb-row"><span>{tx('evento', 'event')}</span><b>{event}</b></p><p class="cb-row"><span>{tx('prazo', 'due')}</span><b>{due}</b></p></div>
       </div>
@@ -58,7 +59,7 @@ const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
       </div>
     </section>
   </div>
-  <div class="cb-rail"><i class="cb-line"></i><i class="cb-dot" data-cb-dot></i>{['Discord', 'VM', tx('Fórum', 'Forum')].map((t, i) => <span class:list={[{ on: i === 0 }]} data-cb-stop>{t}</span>)}</div>
+  <div class="cb-rail"><i class="cb-line"></i><i class="cb-dot" data-cb-dot></i>{['Discord', tx('Servidor', 'Server'), tx('Fórum', 'Forum')].map((t, i) => <span class:list={[{ on: i === 0 }]} data-cb-stop>{t}</span>)}</div>
 </div>
 
 <style is:global>
@@ -110,9 +111,10 @@ const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
   @container (max-width: 640px) {
     .cb-world, .cb-rail { --u: 2.1cqw; }
     .cb-win, .cb-win--vm { width: calc(var(--u) * 41); }
-    .cb-rail { width: calc(var(--u) * 41); bottom: calc(var(--u) * 2.6); }
+    /* a linha termina antes do botão de pausa, no canto direito */
+    .cb-rail { left: 0; translate: none; width: calc(100cqw - 60px); bottom: calc(var(--u) * 2.6); }
     .cb-scene--vm { grid-template-columns: auto; gap: calc(var(--u) * 2.4); }
-    .cb-row { grid-template-columns: calc(var(--u) * 12) 1fr; }
+    .cb-row { grid-template-columns: max(76px, calc(var(--u) * 12)) 1fr; }
     .cb-title { font-size: calc(var(--u) * 3.1); }
     .cb-chips span { padding-inline: calc(var(--u) * 1); }
     .cb--mini .cb-post { padding: calc(var(--u) * 1.6); }
@@ -198,7 +200,12 @@ const faces = ['feliz', 'surpreso', 'olhando-cima', 'piscando'];
     go(0, 'home', 1.5);
 
     if (cb.dataset.cb === 'mini') {   // na seção Projetos, quem manda é o palco
-      cb.addEventListener('cb:play', () => tl.restart()); cb.addEventListener('cb:stop', () => tl.pause());
-    } else new IntersectionObserver(([e]) => { e.isIntersecting ? tl.play() : tl.pause(); }, { threshold: .2 }).observe(cb);
+      cb.addEventListener('cb:play', () => tl.restart()); cb.addEventListener('cb:stop', () => tl.pause()); cb.addEventListener('cb:resume', () => tl.play());
+    } else {
+      let near = false, stopped = false;
+      const sync = () => { near && !stopped ? tl.play() : tl.pause(); };
+      cb.addEventListener('cb:stop', () => { stopped = true; sync(); }); cb.addEventListener('cb:resume', () => { stopped = false; sync(); });
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { threshold: .2 }).observe(cb);
+    }
   });
 </script>

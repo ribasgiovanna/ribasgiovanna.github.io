@@ -18,7 +18,7 @@ export async function takeData(lang: Lang = 'pt') {
       slug: slugOf(p),
       href: hasPage(p) ? projectPath(lang, slugOf(p)) : undefined,
       // clipe curto e mudo que toca no hover (public/media/<slug>/preview.mp4, quando existe)
-      clip: existsSync(`public/media/${slugOf(p)}/preview.mp4`) ? `/media/${slugOf(p)}/preview.mp4?v=3` : undefined,
+      clip: [...(lang === 'en' ? [`/media/${slugOf(p)}/en/preview.mp4`] : []), `/media/${slugOf(p)}/preview.mp4`].filter((f) => existsSync(`public${f}`)).map((f) => `${f}?v=3`)[0],
       fit: p.data.imageFit ?? 'cover',
       pos: p.data.imagePosition ?? 'center',
       order: p.data.order,

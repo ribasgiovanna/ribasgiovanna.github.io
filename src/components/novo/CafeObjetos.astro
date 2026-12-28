@@ -12,21 +12,21 @@ const face = [[81, 41.2], [88, 29.6], [81, 18.1], [74, 29.6]];
 <div class="ob-wrap" data-wrap>
   <slot />
     <button type="button" class="ob-o ob-tv" data-o="tv" aria-label={tx('Doramas', 'Asian dramas')} aria-pressed="false">
-      <span class="ob-b"><img src={O + 'tv.webp'} alt="" width="900" height="764" />
-        <span class="ob-tv__s"><span class="ob-tv__on" data-tv-on><img src={O + 'dorama.webp'} alt="" width="900" height="675" /><canvas data-rain width="260" height="190"></canvas></span></span>
+      <span class="ob-b"><img loading="lazy" decoding="async" data-warm src={O + 'tv.webp'} alt="" width="900" height="764" />
+        <span class="ob-tv__s"><span class="ob-tv__on" data-tv-on><img loading="lazy" decoding="async" data-warm src={O + 'dorama.webp'} alt="" width="900" height="675" /><canvas data-rain width="260" height="190"></canvas></span></span>
       </span>
     </button>
     <button type="button" class="ob-o ob-halter" data-o="halter" aria-label={tx('Musculação', 'Weight training')}>
-      <span class="ob-b"><img src={O + 'halter.webp'} alt="" width="900" height="543" /></span>
+      <span class="ob-b"><img loading="lazy" decoding="async" data-warm src={O + 'halter.webp'} alt="" width="900" height="543" /></span>
     </button>
     <button type="button" class="ob-o ob-controle" data-o="controle" aria-label={tx('Videogame', 'Video games')}>
-      <span class="ob-b"><img src={O + 'controle.webp'} alt="" width="900" height="546" />
-        {face.map(([x, y]) => <img class="ob-key" data-key src={O + 'controle.webp'} alt="" width="900" height="546" style={`--x:${x}%;--y:${y}%`} />)}
+      <span class="ob-b"><img loading="lazy" decoding="async" data-warm src={O + 'controle.webp'} alt="" width="900" height="546" />
+        {face.map(([x, y]) => <img loading="lazy" decoding="async" data-warm class="ob-key" data-key src={O + 'controle.webp'} alt="" width="900" height="546" style={`--x:${x}%;--y:${y}%`} />)}
       </span>
     </button>
     <button type="button" class="ob-o ob-celular" data-o="celular" aria-label="Webtoon">
-      <span class="ob-b"><img src={O + 'celular.webp'} alt="" width="553" height="900" />
-        <span class="ob-cel__s"><span class="ob-cel__t" data-strip><img src={O + 'webtoon.webp'} alt="" width="420" height="1493" /><img src={O + 'webtoon.webp'} alt="" width="420" height="1493" /></span></span>
+      <span class="ob-b"><img loading="lazy" decoding="async" data-warm src={O + 'celular.webp'} alt="" width="553" height="900" />
+        <span class="ob-cel__s"><span class="ob-cel__t" data-strip><img loading="lazy" decoding="async" data-warm src={O + 'webtoon.webp'} alt="" width="420" height="1493" /><img loading="lazy" decoding="async" data-warm src={O + 'webtoon.webp'} alt="" width="420" height="1493" /></span></span>
       </span>
     </button>
 </div>
@@ -194,6 +194,12 @@ const face = [[81, 41.2], [88, 29.6], [81, 18.1], [74, 29.6]];
   .ob-key { position: absolute; inset: 0; opacity: 0; clip-path: circle(3.9% at var(--x) var(--y)); transform-origin: var(--x) var(--y); filter: brightness(.72); }
   .ob-cel__s { position: absolute; left: 9.7%; top: 5%; width: 80.4%; height: 90.2%; overflow: hidden; border-radius: 15% / 7.8%; background: #f3ecdf; box-shadow: inset 0 0 0 1px #3b2620; }
   .ob-cel__t { display: block; will-change: transform; } .ob-cel__t img { display: block; width: 100%; height: auto; }
+  /* monitor grande: tudo cresce na mesma proporção */
+  @media (min-width: 1800px) {
+    .ob-wrap { --obw: clamp(940px, min(52vw, 98svh), 1560px); width: var(--obw); margin-top: calc(var(--obw) * .202); }
+    .ob-tv { width: calc(var(--obw) * .219); } .ob-halter { width: calc(var(--obw) * .209); }
+    .ob-controle { width: calc(var(--obw) * .228); right: calc(100% - var(--obw) * .023); } .ob-celular { width: calc(var(--obw) * .13); }
+  }
   @media (max-width: 1180px) {
     .ob-wrap { width: min(760px, 100%); margin: 220px auto 200px; }
     .ob-controle { right: auto; left: 4%; bottom: auto; top: calc(100% + 26px); }

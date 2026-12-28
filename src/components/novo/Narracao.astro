@@ -1,0 +1,23 @@
+---
+// Som de um vídeo com narração, ao lado da pausa. O vídeo toca mudo sozinho; ligar o som recomeça do início e mostra a legenda.
+// O comportamento está em src/lib/narracao.ts.
+import { novo } from '../../i18n/novo';
+const { tx } = novo(Astro.currentLocale);
+---
+<p class="nr-leg" data-nr-leg hidden></p>
+<button type="button" class="pz nr" data-nr data-som-proprio aria-pressed="false" aria-label={tx('Narração', 'Narration in Portuguese')}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><g class="nr-on"><path d="M15.5 9a4.2 4.2 0 0 1 0 6" /><path d="M18 6.5a7.8 7.8 0 0 1 0 11" /></g><path class="nr-off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+</button>
+
+<style is:global>
+  .pz.nr { right: calc(clamp(16px, 2.2vw, 30px) + 54px); }
+  .nr svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nr[aria-pressed='false'] .nr-on, .nr[aria-pressed='true'] .nr-off { display: none; }
+  .nr-leg { position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: clamp(18px, 2.6vw, 36px); width: max-content; max-width: min(60%, 34em); margin: 0; padding: .4em .8em; border-radius: var(--r-1);
+    background: rgb(34 54 68 / .9); color: var(--cream); font: 500 clamp(1rem, 1.5vw, 1.3rem)/1.35 var(--text); text-align: center; text-wrap: balance; pointer-events: none; }
+  .nr-leg[hidden], .nr-leg:empty { display: none; }
+  /* no celular a imagem é pequena: a legenda fica logo abaixo da moldura, no respiro que já existe ali */
+  @media (max-width: 860px) { .nr-leg { top: calc(100% + 14px); bottom: auto; width: 100%; max-width: none; padding: 0; background: none; color: var(--ink); font-size: clamp(.8rem, 4.1vw, 1rem); } }
+  @media (prefers-reduced-motion: reduce) { .pz.nr { display: grid; right: clamp(16px, 2.2vw, 30px); } }
+  html.calm .pz.nr { display: grid; right: clamp(16px, 2.2vw, 30px); }
+</style>

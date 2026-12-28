@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { adiantaScripts } from './src/lib/adianta-scripts.mjs';
 
 // Endereços do site antigo: os hobbies viraram a parte do café. Os de projeto continuam os mesmos.
 const redirects = Object.fromEntries([
@@ -18,5 +19,5 @@ export default defineConfig({
     locales: ['pt', 'en'],
     routing: { prefixDefaultLocale: false },
   },
-  integrations: [sitemap()],
+  integrations: [sitemap(), adiantaScripts()],
 });

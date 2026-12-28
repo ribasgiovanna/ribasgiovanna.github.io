@@ -5,10 +5,11 @@
 // da caneca, no canto da moldura, e a tela do próximo projeto se abre dentro dele, em círculo.
 // Textos de src/lib/project-stories.ts.
 import { takeData } from '../../lib/takes-data';
-import { storiesOf } from '../../lib/project-stories';
+import { storiesOf, phoneOf, phonePoster } from '../../lib/project-stories';
 import { novo } from '../../i18n/novo';
 import { links } from '../../data/profile';
 import CobotCycle from './CobotCycle.astro';
+import Pausa from './Pausa.astro';
 const { lang, tx } = novo(Astro.currentLocale);
 const stories = storiesOf(lang);
 const { projects } = await takeData(lang);
@@ -43,25 +44,29 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
               {p.slug === 'cobot' ? (
                 <CobotCycle compact />
               ) : (
-                <img src={p.image} alt={p.alt} loading="lazy" style={`object-position:${p.pos === 'center' ? '50% 0' : p.pos}`} />
+                <picture>
+                  {p.clip && <source media="(max-width: 860px)" srcset={phonePoster(p.clip)} />}
+                  <img src={p.image} alt={p.alt} loading="lazy" style={`--pos:${p.pos === 'center' ? '50% 0' : p.pos};--pos-m:${stories[p.slug].focusM ?? '50% 0'}`} />
+                </picture>
               )}
-              {p.clip && p.slug !== 'cobot' && <video data-src={p.clip} data-src-m={p.clip.replace('preview.mp4', 'preview-m.mp4')} data-from={stories[p.slug].from ?? 0} muted playsinline preload="none" style={stories[p.slug].focus && `object-position:${stories[p.slug].focus}`} aria-hidden="true" tabindex="-1"></video>}
+              {p.clip && p.slug !== 'cobot' && <video data-src={p.clip} data-src-m={phoneOf(p.clip)} data-from={stories[p.slug].from ?? 0} muted playsinline preload="none" style={`--pos:${stories[p.slug].focus ?? '50% 50%'};--pos-m:${stories[p.slug].focusM ?? '50% 0'}`} aria-hidden="true" tabindex="-1"></video>}
             </div>
           ))}
         </div>
+        <Pausa />
         <span class="pl-seat" data-cobot-anchor data-mood="feliz"></span>
-        <span class="pl-mug" data-pl-mug aria-hidden="true">{moods.map((m) => <img src={`/images/cobot/cobot-${m}.webp`} alt="" width="900" height="760" data-face={m} class:list={[{ on: m === 'feliz' }]} />)}</span>
+        <span class="pl-mug" data-pl-mug aria-hidden="true">{moods.map((m) => <img {...{ [m === 'feliz' ? 'src' : 'data-late']: `/images/cobot/cobot-${m}.webp` }} alt="" width="900" height="760" data-face={m} class:list={[{ on: m === 'feliz' }]} />)}</span>
       </div>
     </div>
   </div>
-  <a class="pl-gh" href={links.github}>{tx('Mais projetos no GitHub', 'More projects on GitHub')}</a>
+  <a class="pl-gh" href={links.github} target="_blank" rel="noopener">{tx('Mais projetos no GitHub', 'More projects on GitHub')}</a>
 </section>
 
 <style is:global>
   .pl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pl-head { padding: clamp(96px, 14vh, 160px) var(--gutter) 0; }
   .pl-h span { color: color-mix(in srgb, var(--petrol) 45%, var(--petrol-deep)); }
-  .pl-run { height: calc(var(--n) * 80svh + 100svh); }
+  .pl-run { height: calc(var(--n) * 80svh + 100svh); margin-top: var(--up, 0px); }
   .pl-stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: center; padding: calc(var(--nav-h) + 2vh) var(--gutter) 4vh; overflow: hidden; }
 
   .pl-prog { display: flex; gap: 8px; width: min(260px, 70%); margin-bottom: clamp(16px, 3vh, 28px); }
@@ -88,7 +93,7 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
   .pl-coffee, .pl-screen { position: absolute; inset: 0; clip-path: circle(0% at 100% 0); }
   .pl-coffee { background: var(--coffee, var(--coffee)); }
   .pl-screen { background: var(--white); visibility: hidden; cursor: pointer; }
-  .pl-screen > img, .pl-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pl-screen > picture > img, .pl-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); }
   .pl-screen > video { opacity: 0; transition: opacity var(--d-2) var(--e-out); }
   .pl-screen > video.play { opacity: 1; }
   .pl-mug, .pl-seat { position: absolute; left: 97%; top: 3%; width: 16%; aspect-ratio: 900 / 760; translate: -50% -50%; pointer-events: none; z-index: 3; transform-origin: 50% 90%; }
@@ -105,7 +110,10 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
     .pl-say { min-height: 4.05em; }
     .pl-kind { margin: 8px 0 16px; }
     .pl-frame { justify-self: stretch; width: 100%; max-width: 74svh; border-radius: var(--r-3); }
-    .pl-view { aspect-ratio: 4 / 3; border-radius: var(--r-2); }
+    .pl-frame { container-type: inline-size; }
+    /* 4:3 na tela baixa; onde sobra altura, cresce até ficar quadrada */
+    .pl-view { width: 100%; aspect-ratio: 4 / 3; min-height: min(100cqw, 100svh - 510px); border-radius: var(--r-2); }
+    .pl-screen > picture > img, .pl-screen > video { object-position: var(--pos-m); }
     .pl-mug, .pl-seat { left: 90%; top: 0; width: 24%; }
   }
 </style>
@@ -114,6 +122,7 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { cafeWipe } from '../../lib/cafe-wipe';
+  import { pausa } from '../../lib/pausa';
   gsap.registerPlugin(ScrollTrigger);
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const $$ = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -124,7 +133,7 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
   const videos = screens.map((s) => s.querySelector('video'));
   const N = items.length, OPEN = 'circle(142% at 100% 0)', SHUT = 'circle(0% at 100% 0)';
   const cobot = screens.findIndex((s) => s.dataset.plScreen === 'cobot'), cycle = screens[cobot]?.querySelector('[data-cb]');
-  let cur = -1, z = 1, seen = false, acting = false;
+  let cur = -1, z = 1, seen = false, acting = false, stopped = false;
 
   const face = (m: string) => mug.querySelectorAll<HTMLElement>('img').forEach((i) => i.classList.toggle('on', i.dataset.face === m));
 
@@ -133,17 +142,23 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
   const load = (i: number) => { const v = videos[i]; if (v && !v.src) { v.src = lite ? v.dataset.srcM! : v.dataset.src!; v.preload = 'auto'; } };
   videos.forEach((v) => {
     if (!v) return;
-    const at = Number(v.dataset.from);
+    const at = lite ? 0 : Number(v.dataset.from);
     v.addEventListener('loadedmetadata', () => { if (at) v.currentTime = at; });
     v.addEventListener('playing', () => v.classList.add('play'));
     v.addEventListener('ended', () => { v.currentTime = at; v.play().catch(() => {}); });
   });
   const media = () => {
-    videos.forEach((v, i) => { if (!v) return; if (i === cur && seen && !still) { load(i); v.play().catch(() => {}); } else v.pause(); });
+    videos.forEach((v, i) => { if (!v) return; if (i === cur && seen && !still && !stopped) { load(i); v.play().catch(() => {}); } else v.pause(); });
     const act = cur === cobot && seen && !still;
-    if (act !== acting) { acting = act; cycle?.dispatchEvent(new Event(act ? 'cb:play' : 'cb:stop')); }
+    if (act !== acting) { acting = act; if (!act || !stopped) cycle?.dispatchEvent(new Event(act ? 'cb:play' : 'cb:stop')); }
     if (cur >= 0 && seen && !still && cur + 1 < N) load(cur + 1);
   };
+
+  // a pausa vale para o palco inteiro: trocar de projeto não volta a tocar
+  pausa(run.querySelector('[data-pz]'), (off) => {
+    stopped = off; media();
+    if (cur === cobot) cycle?.dispatchEvent(new Event(off ? 'cb:stop' : 'cb:resume'));
+  });
 
   // as imagens do palco ficam prontas duas telas antes, para a entrada não engasgar
   const ready = new IntersectionObserver(([e]) => {
@@ -184,6 +199,14 @@ const mood: Record<string, string> = { cobot: 'apaixonado', 'amostra-47': 'surpr
       onComplete: () => screens.forEach((x, k) => { if (k !== cur && cur === i) gsap.set(x, { visibility: 'hidden' }); }) });
     media();
   };
+
+  // o palco centraliza o conteúdo na altura da tela; a sobra de cima é descontada para o título ficar perto dos projetos
+  const stage = $('.pl-stage'), copy = $('.pl-copy'), frame = $('[data-pl-frame]');
+  const near = () => {
+    const top = Math.min(copy.offsetTop, frame.offsetTop), gap = Math.min(72, Math.max(40, stage.offsetHeight * .07));
+    run.style.setProperty('--up', `${Math.min(0, Math.round(gap - top))}px`);
+  };
+  near(); ScrollTrigger.addEventListener('refreshInit', near);
 
   const read = (st: ScrollTrigger) => {
     const p = st.progress * N;

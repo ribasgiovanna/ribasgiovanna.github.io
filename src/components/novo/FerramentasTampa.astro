@@ -18,10 +18,10 @@ const items = groups.flatMap((g, gi) => g.items.map((t) => ({ t, gi })));
     </div>
   </div>
   <button type="button" class="ft-mug" aria-label="Cobot">
-    <img class="ft-sh" src="/images/marcas/cobot-sombra.webp" alt="" />
-    <img src="/images/marcas/cobot.webp" alt="" width="1073" height="902" draggable="false" />
+    <img loading="lazy" decoding="async" data-warm class="ft-sh" src="/images/marcas/cobot-sombra.webp" alt="" />
+    <img loading="lazy" decoding="async" data-warm src="/images/marcas/cobot.webp" alt="" width="1073" height="902" draggable="false" />
     {['piscando', 'surpreso', 'apaixonado', 'olhando-cima'].map((f) => <img class="ft-face" data-look={f} data-src={`/images/cobot/cobot-${f}.webp`} alt="" draggable="false" />)}
-    <img class="ft-lid" src="/images/marcas/tampa.webp" draggable="false" alt="" width="798" height="284" />
+    <img loading="lazy" decoding="async" data-warm class="ft-lid" src="/images/marcas/tampa.webp" draggable="false" alt="" width="798" height="284" />
   </button>
   <ul class="ft-pile">
     {items.map((x, i) => <li data-tone={x.gi} data-layer={[1, 2, 0][i % 3]}><i></i><span>{x.t}</span></li>)}

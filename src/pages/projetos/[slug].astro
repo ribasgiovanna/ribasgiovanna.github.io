@@ -4,13 +4,15 @@ import Novo from '../../layouts/Novo.astro';
 import GradientCanvas from '../../components/novo/GradientCanvas.astro';
 import CeuHora from '../../components/novo/CeuHora.astro';
 import { projectPages } from '../../lib/project-pages';
-import { storiesOf } from '../../lib/project-stories';
+import { storiesOf, phoneOf, phonePoster } from '../../lib/project-stories';
 import { novo } from '../../i18n/novo';
 import { getProjects, slugOf } from '../../lib/projects';
 import { links } from '../../data/profile';
 import CobotCycle from '../../components/novo/CobotCycle.astro';
 import Preferencias from '../../components/novo/Preferencias.astro';
 import Marca from '../../components/novo/Marca.astro';
+import Pausa from '../../components/novo/Pausa.astro';
+import Narracao from '../../components/novo/Narracao.astro';
 
 export async function getStaticPaths() {
   return projectPages('pt');
@@ -48,6 +50,7 @@ const words = s.hook.split(' ');
       <div class="pp-hero__top" data-pp-fade>
         <span class="pp-kind">{p.kind}</span>
         {statusLabel[p.status] && <span class="pp-status" data-s={p.status}>{statusLabel[p.status]}</span>}
+        {s.original === 'pt' && <span class="pp-status">original in Portuguese</span>}
       </div>
       <h1 class="pp-title" data-pp-title style={`--len:${Math.max(p.title.length, 8)}`}>
         <span class="sr">{p.title}</span><span aria-hidden="true">{p.title.split(' ').map((w, k) => <>{k > 0 && ' '}<span class="pp-word">{[...w].map((c) => <span class="pp-ch"><span>{c}</span></span>)}</span></>)}</span>
@@ -57,18 +60,18 @@ const words = s.hook.split(' ');
       </p>
       <div class="pp-ctas" data-pp-fade>
         {repo && (
-          <a class="pp-btn pp-btn--main" href={repo.url}>
+          <a class="pp-btn pp-btn--main" href={repo.url} target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ghIcon} />
-            <span>{tx('Código no GitHub', 'Code on GitHub')}</span>
+            <span>{s.repo?.label ?? tx('Código no GitHub', 'Code on GitHub')}</span>
           </a>
         )}
         {!repo && s.post && (
-          <a class="pp-btn pp-btn--main" href={s.post.url}>
+          <a class="pp-btn pp-btn--main" href={s.post.url} target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true" set:html={inIcon} />
             <span>{s.post.label}</span>
           </a>
         )}
-        {live && <a class="pp-btn" href={live.url}>{live.label} <span aria-hidden="true">↗</span></a>}
+        {live && <a class="pp-btn" href={live.url} target="_blank" rel="noopener">{live.label} <span aria-hidden="true">↗</span></a>}
       </div>
     </section>
 
@@ -76,12 +79,19 @@ const words = s.hook.split(' ');
       <div class="pp-frame" data-pp-frame>
         <div class:list={['pp-view', { 'is-cycle': s.diagram }]}>
           {s.diagram === 'cobot' ? <CobotCycle /> : s.hero
-            ? <video src={s.hero} poster={p.image} muted playsinline autoplay data-from={s.from ?? 0} style={s.focus && `object-position:${s.focus}`} aria-label={p.alt} data-pp-hero></video>
+            ? <><picture><source media="(max-width: 860px)" srcset={phonePoster(s.hero)} /><img src={p.image} alt="" /></picture>
+              <video data-src={s.hero} data-src-m={phoneOf(s.hero)} muted playsinline data-from={s.from ?? 0} style={s.focus && `object-position:${s.focus}`} aria-label={p.alt} data-pp-hero></video></>
             : <img src={p.image} alt={p.alt} style={`object-fit:${p.fit};object-position:${p.pos}`} />}
         </div>
+        {(s.diagram || s.hero) && <Pausa />}
         {!s.diagram && <span class="pp-mug" data-pp-mug aria-hidden="true"><img class="on" src="/images/cobot/cobot-feliz.webp" alt="" width="900" height="760" /><img src="/images/cobot/cobot-piscando.webp" alt="" width="900" height="760" /></span>}
       </div>
     </figure>
+
+    <dl class="pp-facts" data-pp-facts>
+      <div><dt>{tx('Equipe', 'Team')}</dt><dd>{s.facts.team}</dd></div>
+      <div><dt>{tx('Tecnologias', 'Technologies')}</dt><dd>{s.facts.stack.join(', ')}</dd></div>
+    </dl>
 
     <div class="pp-chapters">
       {s.chapters.map((c) => (<>
@@ -96,7 +106,7 @@ const words = s.hook.split(' ');
             )}
           </div>
         </section>
-        {c.video && <div class="pp-frame pp-mid" data-pp-mid><video src={c.video.src} poster={c.video.poster} muted loop playsinline preload="none" aria-label={c.video.alt} data-pp-play></video></div>}
+        {c.video && <div class="pp-frame pp-mid" data-pp-mid><video src={c.video.src} poster={c.video.poster} muted loop playsinline preload="none" aria-label={c.video.alt} data-pp-play>{c.video.voice && <track kind="subtitles" src={c.video.voice} srclang={lang === 'en' ? 'en' : 'pt-BR'} label={tx('Português', 'English')} />}</video>{c.video.voice && <Narracao />}<Pausa /></div>}
         {c.reel && s.reel && (
       <section class="pp-reel" data-pp-reel aria-label={tx('O MKpause por perfil', 'MKpause by role')}>
         <div class="pp-reel__tabs">
@@ -105,10 +115,11 @@ const words = s.hook.split(' ');
           ))}
         </div>
         <div class="pp-frame"><div class="pp-reel__screen">
+          <picture><source media="(max-width: 860px)" srcset={phoneOf(s.reel[0].poster)} /><img src={s.reel[0].poster} alt="" loading="lazy" /></picture>
           {s.reel.map((r, k) => (
-            <video class:list={['pp-reel__v', { on: k === 0 }]} data-reel-v={k} src={r.src} poster={r.poster} muted loop playsinline preload={k === 0 ? 'auto' : 'none'} aria-label={r.label}></video>
+            <video class:list={['pp-reel__v', { on: k === 0 }]} data-reel-v={k} data-src={r.src} data-src-m={phoneOf(r.src)} data-poster={r.poster} data-poster-m={phoneOf(r.poster)} muted loop playsinline preload="none" aria-label={r.label}></video>
           ))}
-        </div></div>
+        </div><Pausa /></div>
       </section>
         )}
       </>))}
@@ -128,10 +139,10 @@ const words = s.hook.split(' ');
         <h2 class="pp-others__h">{tx('Outros projetos', 'Other projects')}</h2>
         <ul class="pp-others__list">
           {others.map((o) => (
-            <li><a href={o.url}><span class="pp-others__t">{o.title}</span><span class="pp-others__k">{o.kind}</span><span class="pp-others__go" aria-hidden="true">↗</span></a></li>
+            <li><a href={o.url} target="_blank" rel="noopener"><span class="pp-others__t">{o.title}</span><span class="pp-others__k">{o.kind}</span><span class="pp-others__go" aria-hidden="true">↗</span></a></li>
           ))}
         </ul>
-        <a href={links.github} class="pp-btn pp-btn--main pp-others__gh">
+        <a href={links.github} target="_blank" rel="noopener" class="pp-btn pp-btn--main pp-others__gh">
           <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ghIcon} />
           <span>{tx('Tudo no GitHub', 'Everything on GitHub')}</span>
         </a>
@@ -191,12 +202,16 @@ const words = s.hook.split(' ');
   .pp-shot .pp-frame { width: min(100%, calc(84svh * 16 / 9)); margin: 0 auto; }
   .pp-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper); }
   .pp-view.is-cycle { aspect-ratio: 2 / 1; }
-  .pp-view > img, .pp-view > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pp-view > img, .pp-view > picture > img, .pp-view > video, .pp-reel__screen > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pp-view > video { opacity: 0; } .pp-view > video.play { opacity: 1; }
   .pp-mug { position: absolute; left: 98%; top: 1%; width: clamp(84px, 12%, 150px); aspect-ratio: 900 / 760; translate: -60% -55%; pointer-events: none; }
   .pp-mug img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .pp-mug img.on { opacity: 1; }
   .pp-mid video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 
+  .pp-facts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px clamp(24px, 5vw, 90px); margin: clamp(36px, 6vh, 72px) 0 0; }
+  .pp-facts dt { font: 500 var(--t-2)/1.3 var(--text); color: var(--ink); }
+  .pp-facts dd { margin: 6px 0 0; font: 700 clamp(1.15rem, 1.6vw, 1.5rem)/1.25 var(--display); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
   .pp-chapters { display: grid; gap: clamp(70px, 12vh, 140px); margin-top: clamp(56px, 10vh, 120px); }
   .pp-ch-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 90px); align-items: start; }
   .pp-ch-title { position: sticky; top: calc(var(--nav-h) + 24px); margin: 0; font: 800 clamp(2rem, 4.2vw, 4rem)/1 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
@@ -251,7 +266,10 @@ const words = s.hook.split(' ');
     .pp-mug { left: 92%; }
     .pp-hero { min-height: 80svh; }
     .pp-frame { border-radius: var(--r-3); } .pp-view, .pp-reel__screen, .pp-mid video { border-radius: var(--r-2); }
-    .pp-view { aspect-ratio: 4 / 3; } .pp-view.is-cycle { aspect-ratio: 3 / 4.6; }
+    .pp-view, .pp-reel__screen { aspect-ratio: 4 / 5; } .pp-view.is-cycle { aspect-ratio: 3 / 4.6; }
+    /* no tablet a moldura em pé não passa da altura da tela */
+    .pp-shot .pp-frame:not(:has(.is-cycle)), .pp-reel .pp-frame { width: min(100%, 58svh + 60px); margin-inline: auto; }
+    .pp-facts { grid-template-columns: 1fr; gap: 18px; }
     .pp-ch-row { grid-template-columns: 1fr; gap: 18px; }
     .pp-ch-title { position: static; }
     .pp-next__t { white-space: normal; }
@@ -265,6 +283,8 @@ const words = s.hook.split(' ');
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { cafeWipe } from '../../lib/cafe-wipe';
+  import { pausa } from '../../lib/pausa';
+  import { narracao } from '../../lib/narracao';
   gsap.registerPlugin(ScrollTrigger);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = <T extends Element = HTMLElement>(q: string) => Array.from(document.querySelectorAll<T>(q));
@@ -281,6 +301,7 @@ const words = s.hook.split(' ');
     $$('[data-pp-mid], .pp-reel').forEach((f) => gsap.from(f, { opacity: 0, y: 60, scale: .96, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: f, start: 'top 85%' } }));
 
     // cada capítulo: título sobe, texto e itens entram em cascata
+    gsap.from('[data-pp-facts] > div', { opacity: 0, y: 24, duration: .7, stagger: .09, ease: 'power3.out', scrollTrigger: { trigger: '[data-pp-facts]', start: 'top 88%' } });
     $$('[data-pp-chapter]').forEach((c) => {
       const st = { trigger: c, start: 'top 78%' };
       gsap.from(c.querySelector('.pp-ch-title'), { opacity: 0, y: 40, duration: .9, ease: 'power3.out', scrollTrigger: st });
@@ -300,15 +321,29 @@ const words = s.hook.split(' ');
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 6) return; nav.classList.toggle('up', y > last && y > 120); last = y; }, { passive: true });
 
   // vídeo do topo: pula a abertura em branco e recomeça do mesmo ponto
+  // no celular, a versão gravada na tela do telefone
+  const lite = matchMedia('(max-width: 860px)').matches;
   const hero = document.querySelector<HTMLVideoElement>('[data-pp-hero]');
   if (hero) {
-    const at = Number(hero.dataset.from), start = () => { if (at && hero.currentTime < at) hero.currentTime = at; };
+    const at = lite ? 0 : Number(hero.dataset.from), start = () => { if (at && hero.currentTime < at) hero.currentTime = at; };
     hero.readyState ? start() : hero.addEventListener('loadedmetadata', start, { once: true });
     hero.addEventListener('ended', () => { hero.currentTime = at; hero.play().catch(() => {}); });
-    if (reduce) { hero.autoplay = false; hero.pause(); }
+    hero.addEventListener('playing', () => hero.classList.add('play'));
+    hero.src = lite ? hero.dataset.srcM! : hero.dataset.src!;
+    if (!reduce) hero.play().catch(() => {});
+    pausa(hero.closest('.pp-frame')!.querySelector('[data-pz]'), (off) => { off ? hero.pause() : hero.play().catch(() => {}); });
   }
+  const cycle = document.querySelector('.pp-shot [data-cb]');
+  if (cycle) pausa(document.querySelector('.pp-shot [data-pz]'), (off) => cycle.dispatchEvent(new Event(off ? 'cb:stop' : 'cb:resume')));
   // vídeos no meio do texto tocam só enquanto aparecem
-  $$<HTMLVideoElement>('[data-pp-play]').forEach((v) => { if (!reduce) new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: .3 }).observe(v); });
+  $$<HTMLVideoElement>('[data-pp-play]').forEach((v) => {
+    let near = false, stopped = false, talking = false;
+    const box = v.parentElement!, stop = box.querySelector<HTMLElement>('[data-pz]');
+    const sync = () => { near && !stopped && (talking || !reduce) ? v.play().catch(() => {}) : v.pause(); };
+    pausa(stop, (off) => { stopped = off; sync(); });
+    narracao(v, box.querySelector('[data-nr]'), box.querySelector('[data-nr-leg]'), (on) => { talking = on; if (on && stopped) stop?.click(); else sync(); });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { threshold: .3 }).observe(v);
+  });
 
   // o Cobot pisca de vez em quando
   const mugFaces = $$('[data-pp-mug] img');
@@ -325,9 +360,12 @@ const words = s.hook.split(' ');
   if (reel) {
     const tabs = Array.from(reel.querySelectorAll<HTMLButtonElement>('[data-reel-tab]'));
     const vids = Array.from(reel.querySelectorAll<HTMLVideoElement>('[data-reel-v]'));
+    vids.forEach((v, k) => { const d = v.dataset; v.poster = lite ? d.posterM! : d.poster!; v.src = lite ? d.srcM! : d.src!; if (!k && !lite) v.preload = 'auto'; });
     const screen = reel.querySelector<HTMLElement>('.pp-reel__screen')!, cafe = document.createElement('span');
     cafe.className = 'pp-reel__cafe'; screen.append(cafe);
-    let cur = 0, z = 1;
+    let cur = 0, z = 1, near = false, stopped = false;
+    const sync = () => { near && !stopped ? vids[cur].play().catch(() => {}) : vids[cur].pause(); };
+    pausa(reel.querySelector('[data-pz]'), (off) => { stopped = off; sync(); });
     const pick = (k: number) => {
       if (k === cur) return;
       cur = k; const v = vids[k];
@@ -336,14 +374,14 @@ const words = s.hook.split(' ');
       v.classList.add('on');
       const done = () => vids.forEach((o, j) => { if (j !== cur) o.classList.remove('on'); });
       if (reduce) { done(); return; }
-      v.currentTime = 0; v.play().catch(() => {});
+      v.currentTime = 0; if (!stopped) v.play().catch(() => {});
       const s = screen.getBoundingClientRect(), t = tabs[k].getBoundingClientRect(), at = `at ${(t.left + t.width / 2 - s.left) / s.width * 100}% 0%`;
       gsap.set(cafe, { zIndex: ++z }); gsap.set(v, { zIndex: ++z });
       gsap.fromTo(cafe, { clipPath: `circle(0% ${at})` }, { clipPath: `circle(142% ${at})`, duration: .9, ease: 'power2.inOut', overwrite: true });
       gsap.fromTo(v, { clipPath: `circle(0% ${at})` }, { clipPath: `circle(142% ${at})`, duration: .9, delay: .15, ease: 'power2.inOut', overwrite: true, onComplete: done });
     };
     tabs.forEach((t, k) => t.addEventListener('click', () => pick(k)));
-    if (!reduce) new IntersectionObserver(([e]) => { const v = vids[cur]; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: .3 }).observe(reel);
+    if (!reduce) new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { threshold: .3 }).observe(reel);
   }
 
   // galeria: vídeos tocam no hover; arrastar com o mouse rola a faixa
