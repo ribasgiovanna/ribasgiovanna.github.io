@@ -233,8 +233,8 @@ const stages = [
     </section>
 
     <!-- Pausa para o café: cartões compactos, um por hobby; cada um abre o mundo dele na mesma página -->
-    <div class="rt-fim" data-fim>
-    <section class="rt-cafe" id="cafe" data-cafe aria-label={tx('Hora do café', 'Coffee break')}>
+    <div class="rt-fim" id="cafe" data-fim>
+    <section class="rt-cafe" data-cafe aria-label={tx('Hora do café', 'Coffee break')}>
       <CafeObjetos>
       <div class="rt-cafe__grid" data-grid>
         <button type="button" class="hc hc--musica" data-open="musica" style={`--bg:${roomBg.musica}`}>
@@ -1293,9 +1293,10 @@ const stages = [
     const stopRadio = () => { audio?.pause(); setPlaying(false); };
 
     // cada sala aberta vale uma entrada no histórico: o voltar do celular (ou do navegador) fecha a sala em vez de sair da página
-    let leaving = false, closeAfter = false;
-    const opened = () => { busy = false; if (closeAfter) { closeAfter = false; close(); } };
+    let leaving = false, closeAfter = false, leaveAfter = false;      // o que for pedido no meio da abertura vale quando ela termina
+    const opened = () => { busy = false; if (closeAfter) { closeAfter = false; close(); } else if (leaveAfter) leave(); };
     const leave = () => {
+      if (busy) leaveAfter = true;
       if (busy || world.hidden || leaving) return;
       if (history.state?.room) { leaving = true; history.back(); } else close();
     };
@@ -1307,7 +1308,8 @@ const stages = [
     });
 
     const open = (btn: HTMLElement) => {
-      if (busy) return; busy = true; closeAfter = false; card = btn;
+      if (busy) return; busy = true; closeAfter = leaveAfter = false; card = btn;
+      history.scrollRestoration = 'manual';                         // ao voltar, a página fica onde estava (com #cafe no endereço, o navegador rolaria até a seção)
       history.pushState({ room: btn.dataset.open }, '');
       const id = btn.dataset.open!; const [bg, fg] = COLORS[id];
       world.style.setProperty('--wbg', bg); world.style.setProperty('--wfg', fg);
@@ -1334,8 +1336,8 @@ const stages = [
     const close = () => {
       if (busy || world.hidden) return; busy = true;
       stopRadio();
-      const done = () => { behind(false); world.hidden = true; document.dispatchEvent(new Event(`${card?.dataset.open}:off`)); world.style.clipPath = ''; document.documentElement.classList.remove('is-world');
-        lenis()?.start(); busy = false; closeAfter = false; card?.focus({ preventScroll: true }); };
+      const done = () => { history.scrollRestoration = 'auto'; behind(false); world.hidden = true; document.dispatchEvent(new Event(`${card?.dataset.open}:off`)); world.style.clipPath = '';
+        card?.focus({ preventScroll: true }); document.documentElement.classList.remove('is-world'); lenis()?.start(); busy = false; closeAfter = false; };
       if (reduce || !card) { done(); return; }
       const r = card.getBoundingClientRect();
       gsap.timeline({ onComplete: done })
@@ -1441,7 +1443,7 @@ const stages = [
       warm.disconnect(); radio.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; if (i.complete && !i.naturalWidth) retry(i); else i.decode().catch(() => retry(i)); });
       setTimeout(() => radio.querySelectorAll('img').forEach((i) => { if (!i.complete || !i.naturalWidth) retry(i); }), 2500);   // servidor parado, sem dar erro
     }, { rootMargin: '100% 0px' });
-    warm.observe(document.querySelector('#cafe')!);
+    warm.observe(document.querySelector('[data-cafe]')!);
     const N = originals.length;
     let all = originals.slice(), step = 0, off = 0, copies = 1;
     const songOf = (li: HTMLElement) => Number(li.dataset.song);
@@ -1668,7 +1670,7 @@ const stages = [
     // teclado: a parte que recebe o foco aparece
     const jump = (y: number) => { const L = (window as any).__lenis; if (L) L.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
     copy.addEventListener('focusin', () => { if (p < .85) jump(st.end); });
-    cafe.addEventListener('focusin', () => { if (p > .06) jump(st.start - 2); });
+    cafe.addEventListener('focusin', () => { if (p > .06 && !document.documentElement.classList.contains('is-world')) jump(st.start - 2); });
   }
 
   // 6½. a caneca vista de cima: aproxima, o café cresce até cobrir a tela e, dentro dele, o texto esfria.
